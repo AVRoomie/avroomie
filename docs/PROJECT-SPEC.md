@@ -331,7 +331,7 @@ Also a portfolio piece for AV + cybersecurity:
 
 ## 18. Legal
 
-- **Code license:** MIT (recommended: simple and permissive) or Apache 2.0 (adds an explicit patent grant). Decide before the first public commit.
+- **Code license:** MIT (decided 2026-12-06). Copyright line: "Jonathan Romero and AVRoomie contributors".
 - **Catalog data license:** consider CC BY 4.0 so others can reuse the dataset with attribution
 - **Trademarks:** product and brand names used factually to identify products. No logos. README disclaimer: "Not affiliated with or endorsed by any manufacturer. All trademarks belong to their owners."
 - **Planning-only disclaimer:** not a substitute for a site survey or a certified integrator
@@ -402,7 +402,7 @@ Act as an instructor first, coder second.
 ## 21. Open Items
 
 - [x] **Name:** AVRoomie (chosen 2026-12-05). npm name `avroomie` was free on that date; confirm GitHub repo/org name when creating the repo.
-- [ ] Code license: MIT vs Apache 2.0
+- [x] **Code license:** MIT (chosen 2026-12-06)
 - [ ] Exact Crestron and Yealink models in scope
 - [ ] Logitech Extend: confirm exactly what it is and which bars/modes it applies to
 - [ ] Per-brand USB-C table solution and PD capability (§9)

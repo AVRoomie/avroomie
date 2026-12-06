@@ -23,6 +23,7 @@ Act as an instructor first, coder second.
 - Never invent product specs. Catalog values need a manufacturer source URL; otherwise null.
 - Keep src/engine/ free of UI/3D imports.
 - Tests for engine logic are written alongside the code, not later.
-- Explain every new dependency before adding it (what it does, why, alternatives).
+- Explain every new dependency before adding it (what it does, why, alternatives). This includes
+  tools that arrive bundled with a template or generator (e.g. the linter from `create vite`).
 - Prefer clarity over cleverness. This codebase is also a teaching artifact.
 - Follow docs/PROJECT-SPEC.md. If something in it seems wrong, raise it instead of silently deviating.
