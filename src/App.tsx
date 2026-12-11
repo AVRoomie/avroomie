@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { planRoom, type Mode } from './engine/layout'
 import { RoomPlanView } from './RoomPlanView'
 import { Recommendations } from './Recommendations'
@@ -12,6 +12,9 @@ import { farthestSeatFt } from './engine/recommend'
 import { RoomScene } from './RoomScene'
 import { TierPicker } from './TierPicker'
 import { useReveal, Words } from './reveal'
+
+// three.js is only downloaded when someone opens the 3D tab.
+const Room3D = lazy(() => import('./Room3D'))
 import './App.css'
 
 /** Empty text box → undefined; otherwise a number. */
@@ -30,7 +33,10 @@ function App() {
   // Chosen setup and mic pod count; undefined = follow the recommendation.
   const [barId, setBarId] = useState<string | undefined>(initial.get('bar') ?? undefined)
   const [pods, setPods] = useState<number | undefined>(initial.has('pods') ? Number(initial.get('pods')) : undefined)
-  const [stageView, setStageView] = useState<'room' | 'plan'>('room')
+  const [stageView, setStageView] = useState<'room' | '3d' | 'plan'>(() => {
+    const v = initial.get('stage')
+    return v === '3d' || v === 'plan' ? v : 'room'
+  })
   const [showCoverage, setShowCoverage] = useState(true)
   useReveal()
 
@@ -42,6 +48,7 @@ function App() {
   params.set('mode', mode)
   if (barId) params.set('bar', barId)
   if (pods !== undefined) params.set('pods', String(pods))
+  if (stageView !== 'room') params.set('stage', stageView)
   const query = params.toString()
   if (view) params.set('view', view)
   const fullQuery = params.toString()
@@ -153,9 +160,9 @@ function App() {
 
         <section className={`drawing ${stageView}`}>
           <div className="stage-tabs">
-            {(['room', 'plan'] as const).map((v) => (
+            {(['room', '3d', 'plan'] as const).map((v) => (
               <button key={v} className={stageView === v ? 'on' : ''} onClick={() => setStageView(v)}>
-                {v === 'room' ? 'Room' : 'Plan'}
+                {v === 'room' ? 'Room' : v === '3d' ? '3D' : 'Plan'}
               </button>
             ))}
             <label className="cov-toggle">
@@ -178,6 +185,25 @@ function App() {
               showCoverage={showCoverage}
               className="main-scene"
             />
+          ) : stageView === '3d' && display && selected ? (
+            <Suspense fallback={<p className="empty">Loading 3D…</p>}>
+              <Room3D
+                plan={plan}
+                mode={mode}
+                displays={displays}
+                displaySizeIn={display.sizeIn}
+                displayWidthFt={display.widthIn / 12}
+                displayHeightFt={display.heightIn / 12}
+                barName={`${selected.product.brand} ${selected.product.model}`}
+                controllerName={selected.product.companions.controller.model}
+                tableConnName={selected.product.companions.table_connectivity.options.find((o) => o.usb_pd === true)?.model ?? null}
+                podName={selected.micPods.model}
+                micPodPositionsFt={selected.coverage.podPositionsFt}
+                barRangeFt={selected.coverage.barRangeFt}
+                podRangeFt={selected.coverage.podRangeFt}
+                showCoverage={showCoverage}
+              />
+            </Suspense>
           ) : (
             <RoomPlanView
               plan={plan}

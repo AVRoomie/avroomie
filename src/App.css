@@ -830,3 +830,45 @@ dd {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ---------- 3D view ---------- */
+.drawing.\33 d {
+  background: radial-gradient(ellipse at 50% 35%, #ffffff 0%, #eceef1 60%, #d9dde3 100%);
+}
+.room3d {
+  position: relative;
+  width: 100%;
+  height: min(70vh, 640px);
+  touch-action: none;
+}
+.room3d canvas {
+  display: block;
+  cursor: grab;
+}
+.room3d canvas:active {
+  cursor: grabbing;
+}
+.tip3d {
+  position: absolute;
+  transform: translate(14px, -50%);
+  pointer-events: none;
+  background: rgb(13 20 32 / 0.92);
+  color: var(--ink);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+}
+.hint3d {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: #5a6375;
+  background: rgb(255 255 255 / 0.7);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
