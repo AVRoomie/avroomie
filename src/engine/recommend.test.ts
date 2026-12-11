@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+import { PRODUCTS } from '../catalog'
+import type { Product } from '../catalog/types'
+import { planRoom } from './layout'
+import { hardFailures, micPodsNeeded, recommend } from './recommend'
+
+const largeMtr = { plan: planRoom({ seats: 16, displays: 1, mode: 'MTR' })!, mode: 'MTR' as const, displays: 1 as const }
+
+const bar = (over: Partial<Product> = {}): Product => ({
+  id: 'test-bar',
+  brand: 'Test',
+  model: 'Bar',
+  status: 'active',
+  coverage: { room_types: ['large'], max_seats: null, max_room_length_ft: null, mic_pickup_range_ft: 20 },
+  modes: { byod: true, mtr: true, mtr_compute: 'appliance' },
+  displays: { max_in_byod: 2, max_in_mtr: 2 },
+  companions: {
+    mic_pods: { supported: true, model: 'Pod', max: 3 },
+    controller: { model: 'Tap', included: true },
+    table_connectivity: { options: [] },
+  },
+  ...over,
+})
+
+describe('catalog', () => {
+  it('loads the product files', () => {
+    expect(PRODUCTS.length).toBeGreaterThanOrEqual(3)
+    for (const p of PRODUCTS) expect(p.id).toMatch(/^[a-z0-9-]+$/)
+  })
+})
+
+describe('hard filters', () => {
+  it('rejects a bar made for a different room size', () => {
+    const small = planRoom({ seats: 3, displays: 1, mode: 'MTR' })!
+    expect(hardFailures(bar(), { ...largeMtr, plan: small })[0]).toMatch(/not huddle/)
+  })
+
+  it('treats unknown (null) mode support as not supported', () => {
+    const p = bar({ modes: { byod: null, mtr: true, mtr_compute: 'appliance' } })
+    expect(hardFailures(p, { ...largeMtr, mode: 'BYOD' })).toContain('BYOD support not confirmed by the manufacturer')
+  })
+
+  it('treats unknown two-display support as not supported', () => {
+    const p = bar({ displays: { max_in_byod: null, max_in_mtr: 2 } })
+    expect(hardFailures(p, { ...largeMtr, mode: 'BYOD', displays: 2 })[0]).toMatch(/not confirmed/)
+  })
+
+  it('enforces a published max seat count', () => {
+    const p = bar({ coverage: { ...bar().coverage, max_seats: 12 } })
+    expect(hardFailures(p, largeMtr)).toContain('Rated for up to 12 people')
+  })
+})
+
+describe('room dimensions', () => {
+  const ratedTo28 = bar({ coverage: { ...bar().coverage, max_room_length_ft: 28 } })
+
+  it('entered dimensions beyond the rating exclude the bar', () => {
+    const plan = planRoom({ seats: 16, lengthFt: 32, widthFt: 15, displays: 1, mode: 'MTR' })!
+    expect(hardFailures(ratedTo28, { ...largeMtr, plan })).toContain('Rated for rooms up to 28 ft long')
+  })
+
+  it('estimated dimensions only warn', () => {
+    expect(largeMtr.plan.lengthFt.value).toBeGreaterThan(28)
+    expect(hardFailures(ratedTo28, largeMtr)).toEqual([])
+  })
+})
+
+describe('mic pods', () => {
+  it('adds pods only when the farthest seat is beyond the pickup range', () => {
+    expect(micPodsNeeded(bar({ coverage: { ...bar().coverage, mic_pickup_range_ft: 50 } }), largeMtr.plan)).toBe(0)
+    expect(micPodsNeeded(bar({ coverage: { ...bar().coverage, mic_pickup_range_ft: 15 } }), largeMtr.plan)).toBeGreaterThan(0)
+  })
+})
+
+describe('recommend with the real catalog', () => {
+  it('a 16-seat MTR room gets all three large-room bars', () => {
+    const { recommended } = recommend(PRODUCTS, largeMtr)
+    expect(recommended.map((r) => r.product.id).sort()).toEqual([
+      'logitech-rally-bar-tap-ip',
+      'poly-studio-x72',
+      'yealink-meetingbar-a50',
+    ])
+  })
+
+  it('every recommendation explains itself', () => {
+    for (const r of recommend(PRODUCTS, largeMtr).recommended) expect(r.notes.length).toBeGreaterThan(0)
+  })
+
+  it('a huddle room gets no large-room bars and says why', () => {
+    const huddle = { ...largeMtr, plan: planRoom({ seats: 3, displays: 1, mode: 'MTR' })! }
+    const { recommended, excluded } = recommend(PRODUCTS, huddle)
+    expect(recommended).toHaveLength(0)
+    expect(excluded.every((e) => e.reasons.length > 0)).toBe(true)
+  })
+
+  it('lists a device that is both controller and table USB-C only once', () => {
+    const yealink = recommend(PRODUCTS, largeMtr).recommended.find((r) => r.product.id === 'yealink-meetingbar-a50')!
+    expect(yealink.addOns.filter((a) => a.item.includes('CTP25'))).toHaveLength(1)
+  })
+})

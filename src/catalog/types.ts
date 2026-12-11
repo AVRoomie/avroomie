@@ -1,0 +1,43 @@
+// Shape of a product file in data/products/*.json (spec §8).
+// Only the fields the engine reads are typed; the files hold more (ports, power, mounting...).
+// null always means "not stated by the manufacturer", never "no".
+
+export interface TableOption {
+  model: string
+  part_number?: string
+  included: boolean
+  included_in_kit?: string
+  usb_pd?: boolean | null
+  usb_pd_watts?: number | null
+  pd_requires?: string
+  laptop_requires?: string
+}
+
+export interface Product {
+  id: string
+  brand: string
+  model: string
+  status: 'active' | 'discontinued'
+  coverage: {
+    room_types: string[]
+    max_seats: number | null
+    max_room_length_ft: number | null
+    max_room_width_ft?: number | null
+    mic_pickup_range_ft: number | null
+  }
+  modes: {
+    byod: boolean | null
+    byod_connection?: string
+    mtr: boolean | null
+    mtr_compute: string | null
+  }
+  displays: {
+    max_in_byod: number | null
+    max_in_mtr: number | null
+  }
+  companions: {
+    mic_pods: { supported: boolean | null; model: string | null; max: number | null }
+    controller: { model: string | null; included: boolean; included_in_kit?: string }
+    table_connectivity: { options: TableOption[] }
+  }
+}

@@ -102,17 +102,20 @@
     },
     "controller": {
       "model": "Yealink CTP25",
-      "included": "only in kit A50-031",
+      "included": false,
       "connection": "Cat5e from the bar (power + network)",
       "source": "datasheet + product_page",
-      "verified": "2026-12-11"
+      "verified": "2026-12-11",
+      "included_in_kit": "A50-031"
     },
     "table_connectivity": {
       "options": [
         {
           "model": "Yealink CTP25 (USB-C)",
-          "included": "kit A50-031",
-          "usb_pd_watts": null
+          "included": false,
+          "usb_pd_watts": null,
+          "usb_pd": true,
+          "included_in_kit": "A50-031"
         }
       ],
       "notes": "Product page says the CTP25 USB-C supports 'PD charging'. Kit includes a '65W PD power adapter' for the CTP25; the wattage delivered to the laptop is not stated.",

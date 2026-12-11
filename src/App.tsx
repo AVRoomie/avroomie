@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { planRoom, type Mode } from './engine/layout'
 import { RoomPlanView } from './RoomPlanView'
+import { Recommendations } from './Recommendations'
+import { recommend } from './engine/recommend'
+import { PRODUCTS } from './catalog'
 import './App.css'
 
 /** Empty text box → undefined; otherwise a number. */
@@ -33,6 +36,7 @@ function App() {
     displays,
     mode,
   })
+  const recs = plan ? recommend(PRODUCTS, { plan, mode, displays }) : null
 
   return (
     <div className="app">
@@ -123,13 +127,14 @@ function App() {
               </ul>
 
               <p className="note">
-                Layout rules and tier ranges are starting defaults, not yet validated. Video bar recommendations arrive
-                once the product catalog has sourced specs.
+                Layout rules and tier ranges are starting defaults, not yet validated. Catalog: {PRODUCTS.length} bars so far, for medium and large rooms; more sizes coming.
               </p>
             </>
           )}
         </section>
       </main>
+
+      {plan && recs && <Recommendations result={recs} tierLabel={plan.tier.label} />}
     </div>
   )
 }

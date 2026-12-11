@@ -112,7 +112,8 @@
           "max_run_requires": "Cat6a cable",
           "laptop_requires": "USB-C port with DisplayPort Alt Mode",
           "source": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)",
-          "verified": "2026-12-11"
+          "verified": "2026-12-11",
+          "usb_pd": true
         },
         {
           "model": "Logitech Swytch",
@@ -120,7 +121,8 @@
           "usb_pd_watts": null,
           "notes": "Datasheets route PC-based rooms to Swytch; Extend is the option for Android/BYOD Rally Bar rooms.",
           "source": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)",
-          "verified": "2026-12-11"
+          "verified": "2026-12-11",
+          "usb_pd": null
         }
       ],
       "field_note": {
