@@ -1,0 +1,9 @@
+{
+  "_status": "Starting defaults from PROJECT-SPEC §6. NOT validated: check against manufacturer room guidance and field experience.",
+  "tiers": [
+    { "id": "huddle", "label": "Huddle", "minSeats": 2, "maxSeats": 4, "displays": [1], "micPods": 0 },
+    { "id": "small", "label": "Small", "minSeats": 5, "maxSeats": 6, "displays": [1], "micPods": 0 },
+    { "id": "medium", "label": "Medium", "minSeats": 7, "maxSeats": 12, "displays": [1, 2], "micPods": 1 },
+    { "id": "large", "label": "Large", "minSeats": 13, "maxSeats": 20, "displays": [1, 2], "micPods": 2 }
+  ]
+}

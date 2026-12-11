@@ -1,0 +1,104 @@
+// Top-down floor plan drawn from a RoomPlan. Display wall at the top, table running away from it.
+import type { RoomPlan } from './engine/layout'
+import { ASSUMPTIONS } from './engine/layout'
+
+const PX = 24 // pixels per foot
+const MARGIN = 2.5 // feet of empty space around the room for labels
+
+interface Props {
+  plan: RoomPlan
+  displays: 1 | 2
+  mode: 'BYOD' | 'MTR'
+}
+
+export function RoomPlanView({ plan, displays, mode }: Props) {
+  const roomL = plan.lengthFt.value
+  const roomW = plan.widthFt.value
+  const { table } = plan
+  const drawW = Math.max(roomW, table.widthFt + 2)
+  const drawL = Math.max(roomL, table.frontGapFt + table.lengthFt + 1)
+  const vbW = (drawW + MARGIN * 2) * PX
+  const vbH = (drawL + MARGIN * 2) * PX
+
+  // Everything below is in feet; f() converts to pixels inside the margin.
+  const f = (ft: number) => (ft + MARGIN) * PX
+  const cx = drawW / 2
+  const tableX = cx - table.widthFt / 2
+  const tableY = table.frontGapFt
+  const seats = plan.seats.value
+  const left = Math.ceil(seats / 2)
+  const right = seats - left
+  const seatY = (i: number) => tableY + ASSUMPTIONS.tableEndFt / 2 + ASSUMPTIONS.seatWidthFt * (i + 0.5)
+
+  const displayW = 4.5 // drawing size only, not a product spec
+  const displayXs = displays === 1 ? [cx] : [cx - displayW / 2 - 0.4, cx + displayW / 2 + 0.4]
+  const podYs =
+    plan.micPods === 0 ? [] : plan.micPods === 1 ? [tableY + table.lengthFt * 0.65] : [0.45, 0.8].map((p) => tableY + table.lengthFt * p)
+  const cubbyY = tableY + table.lengthFt * 0.25
+
+  return (
+    <svg className="plan" viewBox={`0 0 ${vbW} ${vbH}`} role="img" aria-label="Top-down room plan">
+      <defs>
+        <pattern id="grid" width={PX} height={PX} patternUnits="userSpaceOnUse">
+          <path d={`M ${PX} 0 L 0 0 0 ${PX}`} className="grid-line" />
+        </pattern>
+      </defs>
+      <rect width={vbW} height={vbH} fill="url(#grid)" />
+
+      {/* Room walls */}
+      <rect x={f(0)} y={f(0)} width={roomW * PX} height={roomL * PX} className="wall" />
+      <text x={f(roomW / 2)} y={f(0) - 10} className="dim">
+        {roomW.toFixed(1)} ft
+      </text>
+      <text x={f(0) - 10} y={f(roomL / 2)} className="dim" transform={`rotate(-90 ${f(0) - 10} ${f(roomL / 2)})`}>
+        {roomL.toFixed(1)} ft
+      </text>
+
+      {/* Display wall: displays and the video bar under them */}
+      {displayXs.map((x) => (
+        <rect key={x} x={f(x - displayW / 2)} y={f(0.15)} width={displayW * PX} height={0.35 * PX} className="display" />
+      ))}
+      <rect x={f(cx - 1.4)} y={f(0.7)} width={2.8 * PX} height={0.3 * PX} rx={3} className="bar" />
+      <text x={f(cx)} y={f(1.6)} className="label">
+        {displays === 2 ? 'Displays' : 'Display'} + video bar
+      </text>
+
+      {/* Camera field of view toward the table */}
+      <path
+        d={`M ${f(cx)} ${f(1)} L ${f(cx - drawW * 0.45)} ${f(drawL)} L ${f(cx + drawW * 0.45)} ${f(drawL)} Z`}
+        className="fov"
+      />
+
+      {/* Table and chairs */}
+      <rect x={f(tableX)} y={f(tableY)} width={table.widthFt * PX} height={table.lengthFt * PX} rx={6} className="table" />
+      {Array.from({ length: left }, (_, i) => (
+        <circle key={`l${i}`} cx={f(tableX - 0.9)} cy={f(seatY(i))} r={0.7 * PX} className="chair" />
+      ))}
+      {Array.from({ length: right }, (_, i) => (
+        <circle key={`r${i}`} cx={f(tableX + table.widthFt + 0.9)} cy={f(seatY(i))} r={0.7 * PX} className="chair" />
+      ))}
+
+      {/* Table devices */}
+      <rect x={f(cx - 0.35)} y={f(cubbyY - 0.25)} width={0.7 * PX} height={0.5 * PX} rx={2} className="cubby" />
+      <text x={f(cx)} y={f(cubbyY + 0.8)} className="label">
+        USB-C
+      </text>
+      {mode === 'MTR' && (
+        <>
+          <rect x={f(cx - 0.4)} y={f(cubbyY + 1.3)} width={0.8 * PX} height={0.55 * PX} rx={3} className="tablet" />
+          <text x={f(cx)} y={f(cubbyY + 2.5)} className="label">
+            Touch
+          </text>
+        </>
+      )}
+      {podYs.map((y) => (
+        <g key={y}>
+          <circle cx={f(cx)} cy={f(y)} r={0.32 * PX} className="pod" />
+          <text x={f(cx)} y={f(y + 0.9)} className="label">
+            Mic
+          </text>
+        </g>
+      ))}
+    </svg>
+  )
+}
