@@ -4,9 +4,27 @@ import type { Product, TableOption } from '../catalog/types'
 import type { Mode, RoomPlan } from './layout'
 
 export type Tone = 'ok' | 'warn' | 'info'
+
+/** What a note is about, so two setups can be compared aspect by aspect. */
+export type Aspect = 'mics' | 'room' | 'pods' | 'platform' | 'controller' | 'displays' | 'charging' | 'laptop'
+
+export const ASPECT_LABEL: Record<Aspect, string> = {
+  mics: 'Microphone reach',
+  room: 'Room size rating',
+  pods: 'Extra mics',
+  platform: 'Teams Rooms',
+  controller: 'Touch controller',
+  displays: 'Displays',
+  charging: 'Laptop at the table',
+  laptop: 'Laptop requirement',
+}
+
 export interface Note {
+  aspect: Aspect
   tone: Tone
   text: string
+  /** Points this note takes off the score (0 or negative). The ranking is 100 + the sum of impacts. */
+  impact?: number
 }
 
 export interface AddOn {
@@ -14,12 +32,37 @@ export interface AddOn {
   why: string
 }
 
+export interface MicPods {
+  supported: boolean
+  model: string | null
+  /** Pods the engine recommends for this room. */
+  recommended: number
+  /** Pods actually in this setup (the user may change it). */
+  chosen: number
+  /** Most pods the user can pick: the published max, or 1 when expansion exists but no max is published. */
+  pickerMax: number
+  /** True when the published max is unknown. */
+  maxUnknown: boolean
+}
+
+export interface Coverage {
+  barRangeFt: number | null
+  podRangeFt: number | null
+  farthestSeatFt: number
+  /** Distance of each pod from the display wall. */
+  podPositionsFt: number[]
+  /** How far from the display wall voices are picked up; null when a range is unpublished. */
+  reachFt: number | null
+  coversTable: boolean | null
+}
+
 export interface Recommendation {
   product: Product
   score: number
   notes: Note[]
   addOns: AddOn[]
-  micPodsNeeded: number
+  micPods: MicPods
+  coverage: Coverage
 }
 
 export interface Excluded {
@@ -86,76 +129,144 @@ export function roomSizeIssues(p: Product, plan: RoomPlan): string[] {
   return issues
 }
 
-/** How many extra mic pods reach the farthest seat (0 if the bar's own mics reach). */
+/**
+ * How many extra mic pods reach the farthest seat (0 if the bar's own mics reach).
+ * Uses the pod's own published range when known; otherwise assumes each pod covers about as far
+ * as the bar does (an estimate, flagged in the notes).
+ */
 export function micPodsNeeded(p: Product, plan: RoomPlan): number {
   const range = p.coverage.mic_pickup_range_ft
   const distance = farthestSeatFt(plan)
   if (range === null) return plan.micPods // unknown range: fall back to the tier default
   if (distance <= range) return 0
-  return Math.ceil((distance - range) / range)
+  const podRange = p.companions.mic_pods.pickup_range_ft ?? range
+  return Math.ceil((distance - range) / (2 * podRange)) || 1
+}
+
+/** Where pods sit on the table: spread evenly over the part the bar doesn't reach. */
+export function podPositions(count: number, plan: RoomPlan, barRangeFt: number | null): number[] {
+  if (count <= 0) return []
+  const tableStart = plan.table.frontGapFt
+  const tableEnd = tableStart + plan.table.lengthFt
+  let start = barRangeFt !== null ? Math.max(tableStart, Math.min(barRangeFt, tableEnd)) : tableStart
+  if (tableEnd - start < 1) start = tableStart
+  return Array.from({ length: count }, (_, i) => start + ((tableEnd - start) * (i + 0.5)) / count)
+}
+
+export function coverageFor(p: Product, plan: RoomPlan, pods: number): Coverage {
+  const barRangeFt = p.coverage.mic_pickup_range_ft
+  const podRangeFt = p.companions.mic_pods.pickup_range_ft ?? null
+  const farthest = farthestSeatFt(plan)
+  const positions = podPositions(pods, plan, barRangeFt)
+  let reachFt: number | null = barRangeFt
+  if (barRangeFt !== null && pods > 0) {
+    reachFt = podRangeFt !== null ? Math.max(barRangeFt, ...positions.map((y) => y + podRangeFt)) : null
+  }
+  return {
+    barRangeFt,
+    podRangeFt,
+    farthestSeatFt: farthest,
+    podPositionsFt: positions,
+    reachFt,
+    coversTable: reachFt === null ? null : reachFt >= farthest,
+  }
 }
 
 function tableOptionNote(o: TableOption): Note {
   if (o.usb_pd === true && o.usb_pd_watts) {
     return {
+      aspect: 'charging',
       tone: 'ok',
       text: `Laptop charging up to ${o.usb_pd_watts}W via ${o.model}${o.pd_requires ? ` (needs ${lowerFirst(o.pd_requires)})` : ''}`,
     }
   }
   if (o.usb_pd === true) {
-    return { tone: 'warn', text: `${o.model} charges the laptop, but the wattage isn't published` }
+    return { aspect: 'charging', tone: 'warn', text: `${o.model} charges the laptop, but the wattage isn't published` }
   }
-  return { tone: 'warn', text: `Laptop charging through ${o.model} not stated` }
+  return { aspect: 'charging', tone: 'warn', text: `Laptop charging through ${o.model} not stated` }
 }
 
 /** "Standard USB-C adapter" → "standard USB-C adapter", but leave acronyms like "USB-C port" alone. */
 const lowerFirst = (s: string) => (/^[A-Z]{2}/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1))
 
-export function explain(p: Product, input: RecommendInput): Recommendation {
+export interface ExplainOptions {
+  /** Pod count the user picked; omitted = use the recommended count. */
+  micPods?: number
+}
+
+export function explain(p: Product, input: RecommendInput, opts: ExplainOptions = {}): Recommendation {
   const { plan, mode } = input
   const notes: Note[] = []
   const addOns: AddOn[] = []
-  let score = 100
 
-  // Coverage
+  // Coverage by the bar alone
   const range = p.coverage.mic_pickup_range_ft
   const distance = Math.round(farthestSeatFt(plan))
   if (range !== null) {
-    notes.push({ tone: distance <= range ? 'ok' : 'warn', text: `Mics reach ${range} ft; farthest seat ≈ ${distance} ft` })
+    notes.push({
+      aspect: 'mics',
+      tone: distance <= range ? 'ok' : 'warn',
+      text: `Bar mics reach ${range} ft; farthest seat ≈ ${distance} ft`,
+    })
   } else {
-    notes.push({ tone: 'warn', text: 'Mic pickup range not published' })
+    notes.push({ aspect: 'mics', tone: 'warn', text: 'Mic pickup range not published' })
   }
 
   if (plan.lengthFt.source === 'estimated') {
     for (const issue of roomSizeIssues(p, plan)) {
-      notes.push({ tone: 'warn', text: `${issue}; the estimated room is larger, so enter real dimensions to confirm` })
-      score -= 15
+      notes.push({
+        aspect: 'room',
+        tone: 'warn',
+        text: `${issue}; the estimated room is larger, so enter real dimensions to confirm`,
+        impact: -15,
+      })
     }
+  } else if (roomSizeIssues(p, plan).length === 0 && p.coverage.max_room_length_ft != null) {
+    notes.push({ aspect: 'room', tone: 'ok', text: `Room is within the ${p.coverage.max_room_length_ft} ft rating` })
   }
 
   // Mic pods
-  const pods = micPodsNeeded(p, plan)
   const pod = p.companions.mic_pods
-  if (pods > 0) {
-    if (pod.supported && pod.max !== null && pods > pod.max) {
-      notes.push({ tone: 'warn', text: `Needs ${pods} mic pods but supports only ${pod.max}` })
-      score -= 40
-    } else if (pod.supported) {
-      addOns.push({ item: `${pods} × ${pod.model ?? 'expansion mic'}`, why: 'Reach the far end of the table' })
-      if (pod.max === null) notes.push({ tone: 'warn', text: 'Maximum number of extra mics not published' })
-      score -= 5 * pods
+  const needed = micPodsNeeded(p, plan)
+  const supported = pod.supported === true
+  const pickerMax = supported ? (pod.max ?? 1) : 0
+  if (needed > 0) {
+    if (supported && pod.max !== null && needed > pod.max) {
+      notes.push({ aspect: 'pods', tone: 'warn', text: `Needs ${needed} mic pods but supports only ${pod.max}`, impact: -40 })
+    } else if (supported) {
+      const estimate = pod.pickup_range_ft == null ? ' (estimate: pod pickup range not published)' : ''
+      notes.push({
+        aspect: 'pods',
+        tone: 'info',
+        text: `${needed} extra mic${needed > 1 ? 's' : ''} recommended${estimate}`,
+        impact: -5 * needed,
+      })
     } else {
-      notes.push({ tone: 'warn', text: 'Room needs extra mics; expansion not confirmed' })
-      score -= 40
+      notes.push({ aspect: 'pods', tone: 'warn', text: 'Room needs extra mics; expansion not confirmed', impact: -40 })
     }
   }
-  if (pod.supported && pod.max !== null) {
-    notes.push({ tone: 'info', text: `Expandable to ${pod.max} extra mics` })
+  if (supported) {
+    notes.push(
+      pod.max !== null
+        ? { aspect: 'pods', tone: 'ok', text: `Expandable to ${pod.max} extra mics` }
+        : { aspect: 'pods', tone: 'ok', text: 'Supports extra mics (maximum not published)', impact: -3 },
+    )
+  } else if (needed === 0) {
+    notes.push({ aspect: 'pods', tone: 'info', text: 'No extra mic expansion listed' })
+  }
+  const recommendedPods = Math.min(needed, pickerMax)
+  const chosen = Math.max(0, Math.min(opts.micPods ?? recommendedPods, pickerMax))
+  if (chosen > 0) {
+    addOns.push({
+      item: `${chosen} × ${pod.model ?? 'expansion mic'}`,
+      why: opts.micPods !== undefined && chosen !== recommendedPods ? 'Your choice' : 'Reach the far end of the table',
+    })
   }
 
-  // Mode specifics
+  // Platform and controller
   if (mode === 'MTR') {
     notes.push({
+      aspect: 'platform',
       tone: 'ok',
       text: p.modes.mtr_compute === 'appliance' ? 'Runs Teams Rooms on the bar, no PC needed' : 'Teams Rooms needs a separate PC',
     })
@@ -165,22 +276,29 @@ export function explain(p: Product, input: RecommendInput): Recommendation {
         item: ctl.model,
         why: ctl.included_in_kit ? `Touch controller (or buy kit ${ctl.included_in_kit})` : 'Touch controller, sold separately',
       })
-      score -= 5
+      notes.push({ aspect: 'controller', tone: 'info', text: `${ctl.model} sold separately`, impact: -5 })
     } else if (ctl.model) {
-      notes.push({ tone: 'ok', text: `${ctl.model} touch controller included` })
+      notes.push({ aspect: 'controller', tone: 'ok', text: `${ctl.model} touch controller included` })
     }
   }
 
-  if (mode === 'BYOD' && input.displays === 2) {
-    notes.push({ tone: 'info', text: 'Extended desktop: laptop screen is display 1, room displays are 2 and 3' })
+  if (input.displays === 2) {
+    notes.push({
+      aspect: 'displays',
+      tone: 'ok',
+      text: mode === 'BYOD' ? 'Two displays as extended desktop: laptop is display 1, room displays 2 and 3' : 'Drives two displays',
+    })
   }
 
   // Table USB-C (spec §9): one cable that also charges the laptop
-  const options = p.companions.table_connectivity.options
-  const pdOption = options.find((o) => o.usb_pd === true)
+  const pdOption = p.companions.table_connectivity.options.find((o) => o.usb_pd === true)
   if (pdOption) {
-    notes.push(tableOptionNote(pdOption))
-    if (pdOption.laptop_requires) notes.push({ tone: 'info', text: `Laptop needs ${lowerFirst(pdOption.laptop_requires)}` })
+    const chargingNote = tableOptionNote(pdOption)
+    chargingNote.impact = pdOption.usb_pd_watts == null ? -5 : 0
+    notes.push(chargingNote)
+    if (pdOption.laptop_requires) {
+      notes.push({ aspect: 'laptop', tone: 'info', text: `Laptop needs ${lowerFirst(pdOption.laptop_requires)}` })
+    }
     // One device can be both the touch controller and the table USB-C (e.g. Yealink CTP25): list it once.
     const sameAsController = addOns.find((a) => pdOption.model.startsWith(a.item))
     if (sameAsController) {
@@ -190,16 +308,35 @@ export function explain(p: Product, input: RecommendInput): Recommendation {
         item: pdOption.model,
         why: pdOption.included_in_kit ? `Table USB-C (or buy kit ${pdOption.included_in_kit})` : 'Single USB-C cable at the table',
       })
-      score -= 10
+      chargingNote.impact -= 10
     }
     if (pdOption.pd_requires) addOns.push({ item: 'USB-C power adapter', why: 'Powers laptop charging at the table' })
-    if (pdOption.usb_pd_watts == null) score -= 5
   } else {
-    notes.push({ tone: 'warn', text: 'No table USB-C with laptop charging stated; laptop connects at the bar' })
-    score -= 25
+    notes.push({
+      aspect: 'charging',
+      tone: 'warn',
+      text: 'No table USB-C with laptop charging stated; laptop connects at the bar',
+      impact: -25,
+    })
   }
 
-  return { product: p, score, notes, addOns, micPodsNeeded: pods }
+  const score = 100 + notes.reduce((sum, n) => sum + (n.impact ?? 0), 0)
+
+  return {
+    product: p,
+    score,
+    notes,
+    addOns,
+    micPods: {
+      supported,
+      model: pod.model,
+      recommended: recommendedPods,
+      chosen,
+      pickerMax,
+      maxUnknown: supported && pod.max === null,
+    },
+    coverage: coverageFor(p, plan, chosen),
+  }
 }
 
 export function recommend(products: Product[], input: RecommendInput): RecommendResult {

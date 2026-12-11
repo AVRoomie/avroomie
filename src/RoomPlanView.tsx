@@ -1,6 +1,7 @@
 // Top-down floor plan drawn from a RoomPlan. Display wall at the top, table running away from it.
 import type { RoomPlan } from './engine/layout'
 import { ASSUMPTIONS } from './engine/layout'
+import type { Coverage } from './engine/recommend'
 
 const PX = 24 // pixels per foot
 const MARGIN = 2.5 // feet of empty space around the room for labels
@@ -9,15 +10,17 @@ interface Props {
   plan: RoomPlan
   displays: 1 | 2
   mode: 'BYOD' | 'MTR'
+  /** Mic coverage of the selected setup: bar pickup range and pod positions. */
+  coverage?: Coverage
 }
 
-export function RoomPlanView({ plan, displays, mode }: Props) {
+export function RoomPlanView({ plan, displays, mode, coverage }: Props) {
   const roomL = plan.lengthFt.value
   const roomW = plan.widthFt.value
   const { table } = plan
   const drawW = Math.max(roomW, table.widthFt + 2)
   const drawL = Math.max(roomL, table.frontGapFt + table.lengthFt + 1)
-  const vbW = (drawW + MARGIN * 2) * PX
+  const vbW = (drawW + MARGIN * 2 + 2.5) * PX // extra room on the right for the mic range label
   const vbH = (drawL + MARGIN * 2) * PX
 
   // Everything below is in feet; f() converts to pixels inside the margin.
@@ -32,8 +35,9 @@ export function RoomPlanView({ plan, displays, mode }: Props) {
 
   const displayW = 4.5 // drawing size only, not a product spec
   const displayXs = displays === 1 ? [cx] : [cx - displayW / 2 - 0.4, cx + displayW / 2 + 0.4]
-  const podYs =
-    plan.micPods === 0 ? [] : plan.micPods === 1 ? [tableY + table.lengthFt * 0.65] : [0.45, 0.8].map((p) => tableY + table.lengthFt * p)
+  const podYs = coverage?.podPositionsFt ?? []
+  const barRange = coverage?.barRangeFt ?? null
+  const podRange = coverage?.podRangeFt ?? null
   const cubbyY = tableY + table.lengthFt * 0.25
 
   return (
@@ -68,6 +72,20 @@ export function RoomPlanView({ plan, displays, mode }: Props) {
         d={`M ${f(cx)} ${f(1)} L ${f(cx - drawW * 0.45)} ${f(drawL)} L ${f(cx + drawW * 0.45)} ${f(drawL)} Z`}
         className="fov"
       />
+
+      {/* Mic pickup: the bar's published range, and each pod's when published. Clipped to the room. */}
+      <clipPath id="room-clip">
+        <rect x={f(0)} y={f(0)} width={roomW * PX} height={roomL * PX} />
+      </clipPath>
+      <g clipPath="url(#room-clip)">
+        {barRange !== null && <circle cx={f(cx)} cy={f(0.85)} r={barRange * PX} className="pickup" />}
+        {podRange !== null && podYs.map((y) => <circle key={y} cx={f(cx)} cy={f(y)} r={podRange * PX} className="pickup pod-pickup" />)}
+      </g>
+      {barRange !== null && barRange < drawL && (
+        <text x={f(roomW) + 6} y={f(barRange + 0.85)} className="label range-label">
+          ◂ bar mics {barRange} ft
+        </text>
+      )}
 
       {/* Table and chairs */}
       <rect x={f(tableX)} y={f(tableY)} width={table.widthFt * PX} height={table.lengthFt * PX} rx={6} className="table" />

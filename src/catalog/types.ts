@@ -36,7 +36,7 @@ export interface Product {
     max_in_mtr: number | null
   }
   companions: {
-    mic_pods: { supported: boolean | null; model: string | null; max: number | null }
+    mic_pods: { supported: boolean | null; model: string | null; max: number | null; pickup_range_ft?: number | null }
     controller: { model: string | null; included: boolean; included_in_kit?: string }
     table_connectivity: { options: TableOption[] }
   }

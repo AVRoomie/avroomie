@@ -2,28 +2,50 @@ import type { RecommendResult } from './engine/recommend'
 
 const ICON = { ok: '✓', warn: '!', info: 'i' } as const
 
-export function Recommendations({ result, tierLabel }: { result: RecommendResult; tierLabel: string }) {
+interface Props {
+  result: RecommendResult
+  tierLabel: string
+  selectedId: string | undefined
+  onSelect: (id: string) => void
+}
+
+/** Make a non-button element clickable with mouse and keyboard. */
+const clickable = (onClick: () => void) => ({
+  role: 'button',
+  tabIndex: 0,
+  onClick,
+  onKeyDown: (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onClick()
+    }
+  },
+})
+
+export function Recommendations({ result, tierLabel, selectedId, onSelect }: Props) {
   const { recommended, excluded } = result
 
   return (
     <section className="recs">
       <div className="recs-head">
         <h2>Recommended video bars</h2>
-        <span className="hint">
-          Brand-neutral · ranked by fit and fewest add-ons · every value from manufacturer data
-        </span>
+        <span className="hint">Click any setup to see its pros and cons, its bill of materials, and how it compares</span>
       </div>
 
       {recommended.length === 0 && (
         <p className="recs-empty">
           No bar in the catalog fits this {tierLabel.toLowerCase()} room yet.
-          {excluded.length > 0 && ' Here is why each one was ruled out.'}
+          {excluded.length > 0 && ' Click one below to see why it was ruled out.'}
         </p>
       )}
 
       <div className="cards">
         {recommended.map((r, i) => (
-          <article key={r.product.id} className={`card ${i === 0 ? 'top' : ''}`}>
+          <article
+            key={r.product.id}
+            className={`card ${i === 0 ? 'top' : ''} ${selectedId === r.product.id ? 'selected' : ''}`}
+            {...clickable(() => onSelect(r.product.id))}
+          >
             <header>
               <span className="brand-name">{r.product.brand}</span>
               <h3 className="model">{r.product.model}</h3>
@@ -54,21 +76,24 @@ export function Recommendations({ result, tierLabel }: { result: RecommendResult
       </div>
 
       {excluded.length > 0 && (
-        <details className="excluded" open={recommended.length === 0}>
-          <summary>
-            {excluded.length} bar{excluded.length > 1 ? 's' : ''} ruled out
-          </summary>
-          <ul>
+        <>
+          <h3 className="ruled-title">
+            Ruled out for this room ({excluded.length})
+          </h3>
+          <div className="ruled">
             {excluded.map((e) => (
-              <li key={e.product.id}>
-                <strong>
-                  {e.product.brand} {e.product.model}
-                </strong>
-                : {e.reasons.join('; ')}
-              </li>
+              <article
+                key={e.product.id}
+                className={`ruled-card ${selectedId === e.product.id ? 'selected' : ''}`}
+                {...clickable(() => onSelect(e.product.id))}
+              >
+                <span className="brand-name">{e.product.brand}</span>
+                <strong>{e.product.model}</strong>
+                <span className="why">{e.reasons[0]}</span>
+              </article>
             ))}
-          </ul>
-        </details>
+          </div>
+        </>
       )}
     </section>
   )

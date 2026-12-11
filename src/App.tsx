@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { planRoom, type Mode } from './engine/layout'
 import { RoomPlanView } from './RoomPlanView'
 import { Recommendations } from './Recommendations'
-import { recommend } from './engine/recommend'
+import { explain, hardFailures, recommend } from './engine/recommend'
 import { PRODUCTS } from './catalog'
+import { SetupDetail } from './SetupDetail'
 import './App.css'
 
 /** Empty text box → undefined; otherwise a number. */
@@ -18,6 +19,9 @@ function App() {
   const [width, setWidth] = useState(initial.get('width') ?? '')
   const [displays, setDisplays] = useState<1 | 2>(initial.get('displays') === '2' ? 2 : 1)
   const [mode, setMode] = useState<Mode>(initial.get('mode') === 'MTR' ? 'MTR' : 'BYOD')
+  // Chosen setup and mic pod count; undefined = follow the recommendation.
+  const [barId, setBarId] = useState<string | undefined>(initial.get('bar') ?? undefined)
+  const [pods, setPods] = useState<number | undefined>(initial.has('pods') ? Number(initial.get('pods')) : undefined)
 
   useEffect(() => {
     const params = new URLSearchParams()
@@ -26,8 +30,10 @@ function App() {
     if (width) params.set('width', width)
     params.set('displays', String(displays))
     params.set('mode', mode)
+    if (barId) params.set('bar', barId)
+    if (pods !== undefined) params.set('pods', String(pods))
     window.history.replaceState(null, '', `?${params}`)
-  }, [seats, length, width, displays, mode])
+  }, [seats, length, width, displays, mode, barId, pods])
 
   const plan = planRoom({
     seats: toNumber(seats),
@@ -36,7 +42,18 @@ function App() {
     displays,
     mode,
   })
-  const recs = plan ? recommend(PRODUCTS, { plan, mode, displays }) : null
+  const input = plan ? { plan, mode, displays } : null
+  const recs = input ? recommend(PRODUCTS, input) : null
+  const best = recs?.recommended[0]
+
+  // The selected setup: the user's pick (even a ruled-out bar), otherwise the best fit.
+  const chosenProduct = PRODUCTS.find((p) => p.id === barId) ?? best?.product
+  const selected = input && chosenProduct ? explain(chosenProduct, input, { micPods: pods }) : undefined
+  const ruledOut = input && chosenProduct ? hardFailures(chosenProduct, input) : []
+  const selectBar = (id: string) => {
+    setBarId(id === best?.product.id ? undefined : id)
+    setPods(undefined)
+  }
 
   return (
     <div className="app">
@@ -91,7 +108,7 @@ function App() {
 
         <section className="drawing">
           {plan ? (
-            <RoomPlanView plan={plan} displays={displays} mode={mode} />
+            <RoomPlanView plan={plan} displays={displays} mode={mode} coverage={selected?.coverage} />
           ) : (
             <p className="empty">Enter seats or a room size to draw the plan.</p>
           )}
@@ -110,7 +127,13 @@ function App() {
               <dl className="facts">
                 <Fact label="Seats" value={plan.seats.value} source={plan.seats.source} />
                 <Fact label="Room" value={`${plan.lengthFt.value.toFixed(1)} × ${plan.widthFt.value.toFixed(1)} ft`} source={plan.lengthFt.source} />
-                <Fact label="Mic pods" value={plan.micPods} source="estimated" />
+                {selected && (
+                  <Fact
+                    label="Mic pods"
+                    value={selected.micPods.chosen}
+                    source={pods !== undefined && pods !== selected.micPods.recommended ? 'your choice' : 'recommended'}
+                  />
+                )}
               </dl>
 
               {plan.warnings.map((w) => (
@@ -124,27 +147,40 @@ function App() {
                 {plan.reasons.map((r) => (
                   <li key={r}>{r}</li>
                 ))}
+                {selected && (
+                  <li>
+                    {selected.micPods.chosen > 0
+                      ? `${selected.micPods.chosen} extra mic${selected.micPods.chosen > 1 ? 's' : ''} with the ${selected.product.model}`
+                      : `The ${selected.product.model}'s built-in mics, no extra mics`}
+                    {selected.micPods.chosen === selected.micPods.recommended ? ' (recommended).' : ' (your choice).'}
+                  </li>
+                )}
               </ul>
 
               <p className="note">
-                Layout rules and tier ranges are starting defaults, not yet validated. Catalog: {PRODUCTS.length} video bars, every value sourced from manufacturer datasheets.
+                Room sizes are calibrated to manufacturer room classes; tier ranges are starting defaults. Catalog: {PRODUCTS.length} video bars, every value sourced from manufacturer datasheets.
               </p>
             </>
           )}
         </section>
       </main>
 
-      {plan && recs && <Recommendations result={recs} tierLabel={plan.tier.label} />}
+      {plan && recs && (
+        <Recommendations result={recs} tierLabel={plan.tier.label} selectedId={selected?.product.id} onSelect={selectBar} />
+      )}
+      {plan && selected && (
+        <SetupDetail selected={selected} best={best} ruledOut={ruledOut} plan={plan} mode={mode} displays={displays} onPods={setPods} />
+      )}
     </div>
   )
 }
 
-function Fact({ label, value, source }: { label: string; value: string | number; source: 'entered' | 'estimated' }) {
+function Fact({ label, value, source }: { label: string; value: string | number; source: string }) {
   return (
     <>
       <dt>{label}</dt>
       <dd>
-        {value} <span className={`badge ${source}`}>{source}</span>
+        {value} <span className={`badge ${source.replace(' ', '-')}`}>{source}</span>
       </dd>
     </>
   )

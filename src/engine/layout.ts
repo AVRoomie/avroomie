@@ -122,9 +122,6 @@ export function planRoom(input: RoomInput): RoomPlan | null {
   const table = tableForSeats(seats.value)
   const reasons = [
     `${seats.value} seats → ${tier.label} tier (${tier.minSeats}–${tier.maxSeats} seats).`,
-    tier.micPods > 0
-      ? `${tier.micPods} table mic pod${tier.micPods > 1 ? 's' : ''} to reach the far end of the table.`
-      : 'The video bar’s built-in mics should cover the table; no extra mic pods.',
     `Farthest seat is about ${Math.round(ASSUMPTIONS.frontGapFt + table.lengthFt)} ft from the display wall.`,
     input.mode === 'MTR'
       ? 'MTR: the room runs Microsoft Teams on its own; a touch controller sits on the table.'
