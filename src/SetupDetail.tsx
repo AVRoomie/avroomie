@@ -49,7 +49,7 @@ export function SetupDetail({ selected, best, ruledOut, plan, mode, displays, on
         </a>
       </div>
 
-      <div className="detail-grid">
+      <div className="detail-grid" data-reveal="">
         {/* Mic pods */}
         <div className="box">
           <h3>Extra microphones</h3>
@@ -123,7 +123,7 @@ export function SetupDetail({ selected, best, ruledOut, plan, mode, displays, on
 
       {/* Compared with the best fit */}
       {comparison && best && best.product.id !== selected.product.id && (
-        <div className="box">
+        <div className="box" data-reveal="">
           <h3>Compared with the best fit</h3>
           <p className="headline">{comparison.headline}</p>
           {comparison.differences.length > 0 && (
@@ -152,7 +152,7 @@ export function SetupDetail({ selected, best, ruledOut, plan, mode, displays, on
       )}
 
       {/* Bill of materials */}
-      <div className="box">
+      <div className="box" data-reveal="">
         <div className="bom-head">
           <h3>Bill of materials</h3>
           <button className="csv" onClick={downloadCsv}>

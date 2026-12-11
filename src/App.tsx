@@ -9,6 +9,9 @@ import { SchematicView } from './Schematic'
 import { buildSchematic } from './engine/schematic'
 import { sizeDisplay } from './engine/display'
 import { farthestSeatFt } from './engine/recommend'
+import { RoomScene } from './RoomScene'
+import { TierPicker } from './TierPicker'
+import { useReveal, Words } from './reveal'
 import './App.css'
 
 /** Empty text box → undefined; otherwise a number. */
@@ -27,6 +30,9 @@ function App() {
   // Chosen setup and mic pod count; undefined = follow the recommendation.
   const [barId, setBarId] = useState<string | undefined>(initial.get('bar') ?? undefined)
   const [pods, setPods] = useState<number | undefined>(initial.has('pods') ? Number(initial.get('pods')) : undefined)
+  const [stageView, setStageView] = useState<'room' | 'plan'>('room')
+  const [showCoverage, setShowCoverage] = useState(true)
+  useReveal()
 
   const params = new URLSearchParams()
   if (seats) params.set('seats', seats)
@@ -85,6 +91,24 @@ function App() {
         <p className="tagline">Brand-neutral conference room planner</p>
       </header>
 
+      <section className="hero">
+        <Words as="h1" text="Plan the room. Pick the gear. Get the drawings." />
+        <p className="hero-sub" data-reveal="">
+          Pick a room size or enter your own. AVRoomie recommends video bars from manufacturer data, then draws the room, the BOM and the schematic.
+        </p>
+        <TierPicker
+          current={plan?.tier.id}
+          mode={mode}
+          onPick={(n) => {
+            setSeats(String(n))
+            setLength('')
+            setWidth('')
+            setBarId(undefined)
+            setPods(undefined)
+          }}
+        />
+      </section>
+
       <main className="layout">
         <section className="panel">
           <h2>Room</h2>
@@ -127,17 +151,41 @@ function App() {
           </p>
         </section>
 
-        <section className="drawing">
-          {plan ? (
+        <section className={`drawing ${stageView}`}>
+          <div className="stage-tabs">
+            {(['room', 'plan'] as const).map((v) => (
+              <button key={v} className={stageView === v ? 'on' : ''} onClick={() => setStageView(v)}>
+                {v === 'room' ? 'Room' : 'Plan'}
+              </button>
+            ))}
+            <label className="cov-toggle">
+              <input type="checkbox" checked={showCoverage} onChange={(e) => setShowCoverage(e.target.checked)} /> Mic coverage
+            </label>
+          </div>
+          {!plan ? (
+            <p className="empty">Enter seats or a room size to draw the plan.</p>
+          ) : stageView === 'room' && display ? (
+            <RoomScene
+              key={`${plan.lengthFt.value}-${plan.widthFt.value}-${plan.seats.value}-${displays}-${mode}-${selected?.product.id}-${selected?.micPods.chosen}`}
+              plan={plan}
+              mode={mode}
+              displays={displays}
+              displayWidthFt={display.widthIn / 12}
+              displayHeightFt={display.heightIn / 12}
+              micPodPositionsFt={selected?.coverage.podPositionsFt}
+              barRangeFt={selected?.coverage.barRangeFt}
+              podRangeFt={selected?.coverage.podRangeFt}
+              showCoverage={showCoverage}
+              className="main-scene"
+            />
+          ) : (
             <RoomPlanView
               plan={plan}
               displays={displays}
               mode={mode}
-              coverage={selected?.coverage}
+              coverage={showCoverage ? selected?.coverage : undefined}
               displayWidthFt={display ? display.widthIn / 12 : undefined}
             />
-          ) : (
-            <p className="empty">Enter seats or a room size to draw the plan.</p>
           )}
         </section>
 

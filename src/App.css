@@ -643,3 +643,190 @@ dd {
   text-decoration: none;
   font-size: 14px;
 }
+
+/* ---------- Hero and room-size cards ---------- */
+.hero {
+  padding: 44px 28px 12px;
+  display: grid;
+  gap: 14px;
+}
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  max-width: 18ch;
+}
+.hero-sub {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+.tier-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+.tier-card {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 18px 14px 20px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  background: linear-gradient(180deg, #ffffff, #f1f2f4);
+  color: #1c2230;
+  cursor: pointer;
+  font: inherit;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+}
+.tier-card[data-reveal] {
+  transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--rd, 0ms), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--rd, 0ms),
+    border-color 0.2s, box-shadow 0.2s;
+}
+.tier-card:hover {
+  border-color: var(--accent);
+}
+.tier-card.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(79 209 197 / 0.35), 0 10px 30px rgb(0 0 0 / 0.25);
+}
+.tier-card strong {
+  font-size: 19px;
+  margin-top: 8px;
+}
+.tier-card span {
+  color: #4a5262;
+}
+.scene.mini {
+  width: 100%;
+  height: 150px;
+}
+
+/* ---------- Stage ---------- */
+.drawing {
+  position: relative;
+}
+.drawing.room {
+  background: radial-gradient(ellipse at 50% 40%, #ffffff 0%, #eef0f3 55%, #dfe3e8 100%);
+}
+.stage-tabs {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  z-index: 1;
+}
+.stage-tabs button {
+  border: 1px solid var(--line);
+  background: rgb(13 20 32 / 0.85);
+  color: var(--ink-soft);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font: 600 12px var(--mono);
+  cursor: pointer;
+}
+.stage-tabs button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.cov-toggle {
+  margin-left: auto;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(13 20 32 / 0.85);
+  color: var(--ink-soft);
+}
+.scene.main-scene {
+  width: 100%;
+  height: 100%;
+  max-height: min(66vh, 620px);
+  padding: 46px 10px 10px;
+}
+
+/* ---------- Scene build animation ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .scene.animated .a-rise {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: scene-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) both;
+  }
+  .scene.animated .a-pop {
+    animation: scene-pop 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) both;
+  }
+}
+@keyframes scene-rise {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes scene-pop {
+  from {
+    transform: translateY(-0.9px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ---------- Scroll reveal ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--rd, 0ms), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--rd, 0ms);
+  }
+  [data-reveal][data-shown] {
+    opacity: 1;
+    transform: none;
+  }
+  .card[data-reveal] {
+    transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--rd, 0ms), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--rd, 0ms),
+      border-color 0.15s, box-shadow 0.15s;
+  }
+  .words[data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  .words .w {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+  .words .w > span {
+    display: inline-block;
+    transform: translateY(110%);
+    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .words[data-shown] .w > span {
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .tier-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

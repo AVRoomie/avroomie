@@ -1,4 +1,5 @@
 import type { RecommendResult } from './engine/recommend'
+import { Words } from './reveal'
 
 const ICON = { ok: '✓', warn: '!', info: 'i' } as const
 
@@ -28,7 +29,7 @@ export function Recommendations({ result, tierLabel, selectedId, onSelect }: Pro
   return (
     <section className="recs">
       <div className="recs-head">
-        <h2>Recommended video bars</h2>
+        <Words text="Recommended video bars" />
         <span className="hint">Click any setup to see its pros and cons, its bill of materials, and how it compares</span>
       </div>
 
@@ -43,6 +44,8 @@ export function Recommendations({ result, tierLabel, selectedId, onSelect }: Pro
         {recommended.map((r, i) => (
           <article
             key={r.product.id}
+            data-reveal=""
+            style={{ '--rd': `${i * 80}ms` } as React.CSSProperties}
             className={`card ${i === 0 ? 'top' : ''} ${selectedId === r.product.id ? 'selected' : ''}`}
             {...clickable(() => onSelect(r.product.id))}
           >
