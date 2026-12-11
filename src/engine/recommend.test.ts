@@ -60,8 +60,9 @@ describe('room dimensions', () => {
   })
 
   it('estimated dimensions only warn', () => {
-    expect(largeMtr.plan.lengthFt.value).toBeGreaterThan(28)
-    expect(hardFailures(ratedTo28, largeMtr)).toEqual([])
+    const plan = planRoom({ seats: 20, displays: 1, mode: 'MTR' })!
+    expect(plan.lengthFt.value).toBeGreaterThan(28)
+    expect(hardFailures(ratedTo28, { ...largeMtr, plan })).toEqual([])
   })
 })
 

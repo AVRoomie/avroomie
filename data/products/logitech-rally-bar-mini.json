@@ -40,12 +40,17 @@
     "verified": "2026-12-11"
   },
   "displays": {
-    "max_in_byod": null,
+    "max_in_byod": 2,
     "max_in_mtr": 2,
     "max_resolution": "1080p",
     "source": "datasheet",
     "notes": "'HDMI Out: 2 (up to 1080p)'. Not broken down by mode.",
-    "verified": "2026-12-11"
+    "verified": "2026-12-11",
+    "byod_field_note": {
+      "by": "Project owner (AV field experience)",
+      "date": "2026-12-11",
+      "note": "BYOD with 2 displays works as an extended desktop: the laptop screen is display 1, the two room displays are 2 and 3."
+    }
   },
   "ports": {
     "value": [

@@ -1,0 +1,131 @@
+{
+  "id": "poly-studio-x52",
+  "brand": "HP Poly",
+  "model": "Studio X52",
+  "category": "video-bar",
+  "status": "active",
+  "sources": {
+    "datasheet": "Poly Studio X52 All-In-One Video Bar Datasheet (HP, February 2026)",
+    "datasheet_2023": "https://www.poly.com/studio-x52 (Poly Studio X52 Data Sheet, 2023)",
+    "series_page": "https://www.hp.com/us-en/poly/video-conferencing/all-in-one.html"
+  },
+  "part_numbers": {
+    "value": {
+      "Studio X52": "8D8K2AA",
+      "Expansion microphone": "2200-69631-001"
+    },
+    "source": "datasheet + datasheet_2023",
+    "verified": "2026-12-11"
+  },
+  "coverage": {
+    "room_types": [
+      "medium"
+    ],
+    "max_seats": null,
+    "max_room_length_ft": 20,
+    "max_room_width_ft": 15,
+    "mic_pickup_range_ft": 20,
+    "source": "series_page + datasheet",
+    "notes": "Series page: 'Mid-sized rooms', 20 ft x 15 ft. Datasheet: 'Microphone Pickup Range: Up to 6.09 m Up to 20 ft'; 'Camera range: Up to 20 ft'.",
+    "verified": "2026-12-11"
+  },
+  "modes": {
+    "byod": true,
+    "byod_connection": "USB-C on the bar ('USB Device mode')",
+    "mtr": true,
+    "mtr_compute": "appliance",
+    "mtr_platform": "Native Microsoft Teams on the bar (certified)",
+    "source": "datasheet",
+    "notes": "'Google Meet, Microsoft Teams, Zoom certified'; 'built-in cloud video apps'; 'connect to any cloud video platform from your PC by connecting over USB'.",
+    "verified": "2026-12-11"
+  },
+  "displays": {
+    "max_in_byod": 2,
+    "max_in_mtr": 2,
+    "max_resolution": "4K",
+    "source": "datasheet",
+    "notes": "'2 HDMI-out 2.0 (video)'.",
+    "byod_field_note": {
+      "by": "Project owner (AV field experience)",
+      "date": "2026-12-11",
+      "note": "BYOD with 2 displays works as an extended desktop: the laptop screen is display 1, the two room displays are 2 and 3."
+    },
+    "verified": "2026-12-11"
+  },
+  "ports": {
+    "value": [
+      {
+        "type": "HDMI out 2.0",
+        "qty": 2
+      },
+      {
+        "type": "HDMI in 2.0",
+        "qty": 1
+      },
+      {
+        "type": "USB Type-C 5Gbps",
+        "qty": 1
+      },
+      {
+        "type": "USB Type-A 5Gbps",
+        "qty": 2
+      },
+      {
+        "type": "Ethernet 10/100/1G",
+        "qty": 1
+      },
+      {
+        "type": "Expansion mic line in",
+        "qty": 1
+      }
+    ],
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "power": {
+    "bar": "External auto-sensing AC adapter, 37 VA; 25 W heavily loaded, 8 W idle",
+    "controller": null,
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "companions": {
+    "mic_pods": {
+      "supported": true,
+      "model": "Poly Studio Table Microphone / expansion microphone 2200-69631-001",
+      "max": null,
+      "notes": "'Input for optional expansion microphone' (one input listed); maximum count not stated.",
+      "source": "datasheet_2023",
+      "verified": "2026-12-11"
+    },
+    "controller": {
+      "model": "Poly TC10",
+      "included": false,
+      "notes": "Datasheet options list Poly TC8 and Poly TC10.",
+      "source": "datasheet_2023",
+      "verified": "2026-12-11"
+    },
+    "table_connectivity": {
+      "options": [],
+      "notes": "Laptop connects via USB-C Device Mode on the bar; no table accessory or charging stated.",
+      "source": "datasheet",
+      "verified": "2026-12-11"
+    },
+    "extend_kit": {
+      "model": null,
+      "notes": "Secondary cameras can be added via USB and HDMI."
+    }
+  },
+  "mounting": {
+    "options": [
+      "monitor clamp (included)",
+      "VESA mount kit",
+      "wall mount",
+      "table stand"
+    ],
+    "source": "datasheet_2023",
+    "verified": "2026-12-11"
+  },
+  "where_to_buy": {
+    "manufacturer": "https://www.hp.com/us-en/shop/pdp/poly-studio-x52-all-in-one-video-bar"
+  }
+}

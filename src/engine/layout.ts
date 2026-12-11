@@ -38,15 +38,18 @@ export interface RoomPlan {
   reasons: string[]
 }
 
-// PLACEHOLDER layout assumptions. Not from a standard or manufacturer: to be validated by Jonathan.
+// Layout assumptions. No manufacturer publishes these, so they are CALIBRATED so that the
+// room sizes HP Poly publishes per bar class come out right (series page, 2026-12-11):
+//   15 x 10 ft (X32, huddle/small) -> 4 seats; 20 x 15 ft (X52, medium) -> 8; 28 x 15 ft (X72, large) -> 16.
+// Still assumptions: adjust from field experience.
 export const ASSUMPTIONS = {
   seatWidthFt: 2.5, // table edge per person
   tableEndFt: 1, // extra table length beyond the seats
   narrowTableFt: 3.5, // table width for 6 seats or fewer
   wideTableFt: 4.5,
-  sideClearanceFt: 4, // table edge to side wall (chair + walkway)
-  backClearanceFt: 4, // table end to back wall
-  frontGapFt: 6, // table end to display wall (viewing distance)
+  sideClearanceFt: 3, // table edge to side wall (chair + walkway)
+  backClearanceFt: 3, // table end to back wall
+  frontGapFt: 4, // table end to display wall
 }
 
 export const TIERS: Tier[] = tierData.tiers

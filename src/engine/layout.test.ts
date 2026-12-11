@@ -22,6 +22,12 @@ describe('room size ↔ seats', () => {
     }
   })
 
+  it('matches the manufacturer room classes it is calibrated to (HP Poly series page)', () => {
+    expect(seatsForRoom(15, 10)).toBe(4)
+    expect(seatsForRoom(20, 15)).toBe(8)
+    expect(seatsForRoom(28, 15)).toBe(16)
+  })
+
   it('a room too narrow for a table still returns the minimum of 2', () => {
     expect(seatsForRoom(20, 6)).toBe(2)
   })

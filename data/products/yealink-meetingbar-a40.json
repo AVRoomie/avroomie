@@ -38,12 +38,17 @@
     "verified": "2026-12-11"
   },
   "displays": {
-    "max_in_byod": null,
+    "max_in_byod": 2,
     "max_in_mtr": 2,
     "max_resolution": "4K30",
     "source": "datasheet",
     "notes": "'2x HDMI-out'.",
-    "verified": "2026-12-11"
+    "verified": "2026-12-11",
+    "byod_field_note": {
+      "by": "Project owner (AV field experience)",
+      "date": "2026-12-11",
+      "note": "BYOD with 2 displays works as an extended desktop: the laptop screen is display 1, the two room displays are 2 and 3."
+    }
   },
   "ports": {
     "value": [
@@ -107,9 +112,14 @@
           "model": "Yealink CTP25 (USB-C)",
           "included": false,
           "included_in_kit": "A40-031",
-          "usb_pd": null,
+          "usb_pd": true,
           "usb_pd_watts": null,
-          "notes": "Kit includes a USB C to C cable and 65W PD adapter for the CTP25, but laptop charging is not stated in the A40 datasheet."
+          "notes": "Kit includes a USB C to C cable and 65W PD adapter for the CTP25, but laptop charging is not stated in the A40 datasheet.",
+          "field_note": {
+            "by": "Project owner (AV field experience)",
+            "date": "2026-12-11",
+            "note": "A40 + CTP25 charges a connected laptop: power delivery is handled by the CTP25 touch console, not the bar."
+          }
         }
       ],
       "source": "datasheet",

@@ -37,12 +37,17 @@
     "byod_connection": "Via Logitech Extend (sold separately): single USB-C at the table, BYOD Passthrough in Teams Rooms on Android"
   },
   "displays": {
-    "max_in_byod": null,
+    "max_in_byod": 2,
     "max_in_mtr": 2,
     "max_resolution": "4K",
     "source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rally-bar-tap-ip-bundle-datasheet.pdf",
     "notes": "Datasheet: 'Displays Supported: 2', 'HDMI Out: 2'. Not broken down by mode.",
-    "verified": "2026-12-11"
+    "verified": "2026-12-11",
+    "byod_field_note": {
+      "by": "Project owner (AV field experience)",
+      "date": "2026-12-11",
+      "note": "BYOD with 2 displays works as an extended desktop: the laptop screen is display 1, the two room displays are 2 and 3."
+    }
   },
   "ports": {
     "value": [

@@ -171,6 +171,10 @@ export function explain(p: Product, input: RecommendInput): Recommendation {
     }
   }
 
+  if (mode === 'BYOD' && input.displays === 2) {
+    notes.push({ tone: 'info', text: 'Extended desktop: laptop screen is display 1, room displays are 2 and 3' })
+  }
+
   // Table USB-C (spec §9): one cable that also charges the laptop
   const options = p.companions.table_connectivity.options
   const pdOption = options.find((o) => o.usb_pd === true)
