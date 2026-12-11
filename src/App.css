@@ -637,3 +637,9 @@ dd {
   fill: rgb(246 173 85 / 0.85);
   text-anchor: start;
 }
+
+.schematic-link {
+  margin-left: auto;
+  text-decoration: none;
+  font-size: 14px;
+}

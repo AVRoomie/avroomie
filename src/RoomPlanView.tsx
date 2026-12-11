@@ -12,9 +12,11 @@ interface Props {
   mode: 'BYOD' | 'MTR'
   /** Mic coverage of the selected setup: bar pickup range and pod positions. */
   coverage?: Coverage
+  /** Real display width from the sizing rule; drawn generic when omitted. */
+  displayWidthFt?: number
 }
 
-export function RoomPlanView({ plan, displays, mode, coverage }: Props) {
+export function RoomPlanView({ plan, displays, mode, coverage, displayWidthFt }: Props) {
   const roomL = plan.lengthFt.value
   const roomW = plan.widthFt.value
   const { table } = plan
@@ -33,7 +35,7 @@ export function RoomPlanView({ plan, displays, mode, coverage }: Props) {
   const right = seats - left
   const seatY = (i: number) => tableY + ASSUMPTIONS.tableEndFt / 2 + ASSUMPTIONS.seatWidthFt * (i + 0.5)
 
-  const displayW = 4.5 // drawing size only, not a product spec
+  const displayW = displayWidthFt ?? 4.5
   const displayXs = displays === 1 ? [cx] : [cx - displayW / 2 - 0.4, cx + displayW / 2 + 0.4]
   const podYs = coverage?.podPositionsFt ?? []
   const barRange = coverage?.barRangeFt ?? null

@@ -1,0 +1,469 @@
+// Printable AV drawing set for one setup, in integrator style: single-line diagram, elevation and riser,
+// cable schedule with power and data requirements. Opens in its own tab (?view=schematic).
+import { displayDimensions } from './engine/display'
+import type { RoomPlan } from './engine/layout'
+import { SIGNAL_LABEL, ZONE_LABEL, ZONES, type Cable, type Device, type Schematic, type Signal } from './engine/schematic'
+import './Schematic.css'
+
+const COLOR: Record<Signal, string> = {
+  video: '#7b2fd0',
+  usb: '#2b8a3e',
+  network: '#1864ab',
+  power: '#d6336c',
+  audio: '#e8590c',
+}
+
+interface Props {
+  s: Schematic
+  plan: RoomPlan
+  setupName: string
+}
+
+export function SchematicView({ s, plan, setupName }: Props) {
+  const date = new Date().toISOString().slice(0, 10)
+  const sheet = (no: string, title: string, children: React.ReactNode) => (
+    <section className="sheet" key={no}>
+      <div className="sheet-body">{children}</div>
+      <TitleBlock no={no} title={title} project={s.title} setup={setupName} date={date} />
+    </section>
+  )
+
+  return (
+    <div className="dwg">
+      <div className="dwg-toolbar">
+        <strong>AVRoomie drawing set</strong>
+        <span>{setupName}</span>
+        <button onClick={() => window.print()}>Print / save PDF</button>
+      </div>
+      {sheet('AV-101', 'AV single line diagram', <SingleLine s={s} />)}
+      {sheet('AV-201', 'AV elevation and cable riser', <ElevationAndRiser s={s} plan={plan} bar={setupName} />)}
+      {sheet('AV-301', 'Cable schedule and infrastructure', <Schedules s={s} />)}
+    </div>
+  )
+}
+
+function TitleBlock({ no, title, project, setup, date }: { no: string; title: string; project: string; setup: string; date: string }) {
+  return (
+    <aside className="title-block">
+      <div className="tb-logo">
+        AV<span>Roomie</span>
+      </div>
+      <div className="tb-status">PLANNING DRAWING · NOT FOR CONSTRUCTION</div>
+      <div className="tb-field">
+        <label>Project</label>
+        {project}
+      </div>
+      <div className="tb-field">
+        <label>Setup</label>
+        {setup}
+      </div>
+      <div className="tb-title">{title}</div>
+      <div className="tb-grid">
+        <div>
+          <label>Scale</label>NTS
+        </div>
+        <div>
+          <label>Date</label>
+          {date}
+        </div>
+      </div>
+      <div className="tb-no">
+        <label>Drawing #</label>
+        {no}
+      </div>
+    </aside>
+  )
+}
+
+/* ---------- AV-101 single line diagram ---------- */
+
+const COL_W = 210
+const GAP = 170
+const ROW = 18
+const HEAD = 58
+const X0 = 30
+
+interface Placed {
+  d: Device
+  x: number
+  y: number
+  h: number
+  left: string[]
+  right: string[]
+}
+
+function SingleLine({ s }: { s: Schematic }) {
+  const colOf = (tag: string) => ZONES.indexOf(s.devices.find((d) => d.tag === tag)!.zone)
+  // Which side each port sits on: toward the device at the other end of its cable.
+  const side = new Map<string, 'left' | 'right'>()
+  for (const c of s.cables) {
+    const a = colOf(c.from.tag)
+    const b = colOf(c.to.tag)
+    side.set(`${c.from.tag}|${c.from.port}`, b < a ? 'left' : 'right')
+    side.set(`${c.to.tag}|${c.to.port}`, a < b ? 'left' : a === b ? 'right' : 'right')
+  }
+
+  const placed = new Map<string, Placed>()
+  const colBottom: number[] = ZONES.map(() => 70)
+  for (const d of s.devices) {
+    const col = ZONES.indexOf(d.zone)
+    const left = d.ports.filter((p) => side.get(`${d.tag}|${p.label}`) === 'left').map((p) => p.label)
+    const right = d.ports.filter((p) => side.get(`${d.tag}|${p.label}`) !== 'left').map((p) => p.label)
+    const h = Math.max(left.length, right.length, 1) * ROW + 14
+    const y = colBottom[col] + HEAD
+    placed.set(d.tag, { d, x: X0 + col * (COL_W + GAP), y, h, left, right })
+    colBottom[col] = y + h + 46
+  }
+  // Cables that skip a zone run along a bus below the devices instead of cutting through them.
+  const devBottom = Math.max(...colBottom)
+  const long = s.cables.filter((c) => Math.abs(colOf(c.from.tag) - colOf(c.to.tag)) > 1)
+  const busY = new Map(long.map((c, i) => [c.id, devBottom + 6 + i * 12]))
+  const height = devBottom + long.length * 12 + 60
+  const edge = (col: number, dir: 1 | -1) => X0 + col * (COL_W + GAP) + (dir === 1 ? COL_W : 0)
+  const width = X0 * 2 + ZONES.length * COL_W + (ZONES.length - 1) * GAP
+
+  const portXY = (tag: string, port: string) => {
+    const p = placed.get(tag)!
+    const onLeft = p.left.includes(port)
+    const i = onLeft ? p.left.indexOf(port) : p.right.indexOf(port)
+    return { x: onLeft ? p.x : p.x + COL_W, y: p.y + 14 + i * ROW, onLeft }
+  }
+
+  return (
+    <svg className="sld" viewBox={`0 0 ${width} ${height}`} width="100%">
+      {ZONES.map((z, i) => {
+        const used = s.devices.some((d) => d.zone === z)
+        if (!used) return null
+        const x = X0 + i * (COL_W + GAP) - 24
+        return (
+          <g key={z}>
+            <rect x={x} y={40} width={COL_W + 48} height={height - 60} className="zone" />
+            <text x={x + 8} y={height - 28} className="zone-label">
+              {ZONE_LABEL[z].toUpperCase()}
+            </text>
+          </g>
+        )
+      })}
+
+      {s.cables.map((c, k) => (
+        <Wire
+          key={c.id}
+          c={c}
+          k={k}
+          a={portXY(c.from.tag, c.from.port)}
+          b={portXY(c.to.tag, c.to.port)}
+          crossZone={colOf(c.from.tag) !== colOf(c.to.tag)}
+          bus={
+            busY.has(c.id)
+              ? (() => {
+                  const ca = colOf(c.from.tag)
+                  const cb = colOf(c.to.tag)
+                  const dir = cb > ca ? 1 : -1
+                  const lane = 48 + (k % 5) * 8
+                  return { y: busY.get(c.id)!, x1: edge(ca, dir) + dir * lane, x2: edge(cb, dir === 1 ? -1 : 1) - dir * lane }
+                })()
+              : undefined
+          }
+        />
+      ))}
+
+      {[...placed.values()].map((p) => (
+        <g key={p.d.tag}>
+          <text x={p.x + COL_W / 2} y={p.y - 36} className="dev-title">
+            {p.d.title.toUpperCase()}
+          </text>
+          <text x={p.x + COL_W / 2} y={p.y - 23} className="dev-sub">
+            {p.d.maker.toUpperCase()}
+          </text>
+          <text x={p.x + COL_W / 2} y={p.y - 10} className="dev-sub">
+            {p.d.model.toUpperCase()}
+          </text>
+          <rect x={p.x} y={p.y} width={COL_W} height={p.h} className={`dev ${p.d.byOthers ? 'others' : ''}`} />
+          {p.left.map((l, i) => (
+            <PortLabel key={l} x={p.x} y={p.y + 14 + i * ROW} label={l} conn={p.d.ports.find((x) => x.label === l)!.conn} side="left" />
+          ))}
+          {p.right.map((l, i) => (
+            <PortLabel key={l} x={p.x + COL_W} y={p.y + 14 + i * ROW} label={l} conn={p.d.ports.find((x) => x.label === l)!.conn} side="right" />
+          ))}
+          <text x={p.x + COL_W / 2} y={p.y + p.h + 14} className="dev-tag">
+            {p.d.tag}
+          </text>
+          {p.d.note && (
+            <text x={p.x + COL_W / 2} y={p.y + p.h + 27} className="dev-note">
+              {p.d.note}
+            </text>
+          )}
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+function PortLabel({ x, y, label, conn, side }: { x: number; y: number; label: string; conn: string; side: 'left' | 'right' }) {
+  const inside = side === 'left' ? x + 6 : x - 6
+  const pill = side === 'left' ? x - 40 : x + 2
+  return (
+    <g>
+      <text x={inside} y={y + 4} className="port" textAnchor={side === 'left' ? 'start' : 'end'}>
+        {label}
+      </text>
+      {conn !== '—' && (
+        <>
+          <rect x={pill} y={y - 7} width={38} height={14} rx={7} className="conn" />
+          <text x={pill + 19} y={y + 3.5} className="conn-text">
+            {conn}
+          </text>
+        </>
+      )}
+    </g>
+  )
+}
+
+interface WireProps {
+  c: Cable
+  k: number
+  a: { x: number; y: number; onLeft: boolean }
+  b: { x: number; y: number; onLeft: boolean }
+  crossZone: boolean
+  bus?: { y: number; x1: number; x2: number }
+}
+
+function Wire({ c, k, a, b, crossZone, bus }: WireProps) {
+  const out = (p: typeof a) => (p.onLeft ? p.x - 40 : p.x + 40)
+  const ax = out(a)
+  const bx = out(b)
+  const lane = ((k % 7) - 3) * 9
+  const mid = a.onLeft === b.onLeft ? Math.max(ax, bx) + 30 + Math.abs(lane) : (ax + bx) / 2 + lane
+  const d = bus
+    ? `M ${ax} ${a.y} H ${bus.x1} V ${bus.y} H ${bus.x2} V ${b.y} H ${bx}`
+    : `M ${ax} ${a.y} H ${mid} V ${b.y} H ${bx}`
+  const labelX = (ax + (bus ? bus.x1 : mid)) / 2
+  return (
+    <g>
+      <path d={d} stroke={COLOR[c.signal]} className={`wire ${crossZone ? 'dashed' : ''}`} />
+      <g transform={`translate(${labelX} ${a.y})`}>
+        <rect x={-20} y={-7} width={40} height={14} rx={7} className="cable-id" stroke={COLOR[c.signal]} />
+        <text y={3.5} className="cable-id-text">
+          {c.id}
+        </text>
+      </g>
+    </g>
+  )
+}
+
+/* ---------- AV-201 elevation and riser ---------- */
+
+const IN = 5 // px per inch on the elevation
+
+function ElevationAndRiser({ s, plan, bar }: { s: Schematic; plan: RoomPlan; bar: string }) {
+  const e = s.elevation
+  const wallIn = plan.widthFt.value * 12
+  const { widthIn, heightIn } = displayDimensions(s.display.sizeIn)
+  const W = wallIn * IN
+  const Hh = e.ceilingAffIn * IN
+  const y = (aff: number) => 30 + Hh - aff * IN
+  const cx = 60 + W / 2
+  const xs = s.display.count === 1 ? [cx] : [cx - (widthIn / 2 + 2) * IN, cx + (widthIn / 2 + 2) * IN]
+  const dim = (x: number, from: number, to: number, label: string) => (
+    <g className="dim">
+      <line x1={x} y1={y(from)} x2={x} y2={y(to)} />
+      <line x1={x - 5} y1={y(to)} x2={x + 5} y2={y(to)} />
+      <line x1={x - 5} y1={y(from)} x2={x + 5} y2={y(from)} />
+      <text x={x - 6} y={(y(from) + y(to)) / 2} transform={`rotate(-90 ${x - 6} ${(y(from) + y(to)) / 2})`}>
+        {label}
+      </text>
+    </g>
+  )
+  const ftIn = (v: number) => `${Math.floor(v / 12)}'-${Math.round(v % 12)}"`
+
+  // Riser: side section, wall on the right, table to the left
+  const tableIn = plan.table.frontGapFt * 12
+  const RW = 520
+  const rx = (inFromWall: number) => 40 + RW - inFromWall * (RW / Math.max(tableIn + 60, 120))
+  const tableCables = s.requirements.find((r) => r.location === 'Between table and wall')?.detail
+
+  return (
+    <div className="elev-grid">
+      <figure>
+        <svg viewBox={`0 0 ${W + 440} ${Hh + 70}`} width="100%">
+          <rect x={60} y={30} width={W} height={Hh} className="wall-face" />
+          <line x1={20} y1={y(0)} x2={W + 100} y2={y(0)} className="floor" />
+          <text x={W + 100} y={y(0) + 14} className="note" textAnchor="end">
+            FLOOR
+          </text>
+          {/* Junction box and conduit */}
+          <line x1={cx} y1={30} x2={cx} y2={y(0)} className="conduit" />
+          {xs.map((x) => (
+            <rect key={x} x={x - (widthIn * IN) / 2} y={y(e.displayTopAffIn)} width={widthIn * IN} height={heightIn * IN} className="display-face" />
+          ))}
+          <rect x={cx - 14} y={y(e.boxAffIn) - 10} width={28} height={20} className="box hidden-line" />
+          <rect x={cx - 20 * IN} y={y(e.lensAffIn) - 2 * IN} width={40 * IN} height={4 * IN} rx={4} className="bar-face" />
+          <circle cx={cx} cy={y(e.lensAffIn)} r={3} className="lens" />
+          {dim(48, 0, e.ceilingAffIn, `${ftIn(e.ceilingAffIn)} CEILING (VERIFY)`)}
+          {dim(xs[0] - (widthIn * IN) / 2 - 22, 0, e.displayBottomAffIn, `${e.displayBottomAffIn}" BOTTOM OF DISPLAY`)}
+          {dim(xs[0] - (widthIn * IN) / 2 - 52, 0, e.lensAffIn, `℄ ${e.lensAffIn}" TO LENS`)}
+          {dim(cx + 30, 0, e.boxAffIn, `℄ ${Math.round(e.boxAffIn)}" TO BOX`)}
+          <text x={cx} y={y(e.displayTopAffIn) - 8} className="note" textAnchor="middle">
+            {s.display.count} × {s.display.sizeIn}" DISPLAY ({Math.round(widthIn)}" × {Math.round(heightIn)}")
+          </text>
+          <line x1={cx + 14} y1={y(e.boxAffIn)} x2={60 + W + 6} y2={y(e.boxAffIn) - 60} className="leader" />
+          <text x={60 + W + 10} y={y(e.boxAffIn) - 64} className="note left">
+            2-GANG BOX BEHIND DISPLAY:
+          </text>
+          <text x={60 + W + 10} y={y(e.boxAffIn) - 50} className="note left">
+            DUPLEX RECEPTACLE + DATA
+          </text>
+          <text x={60 + W + 10} y={y(e.lensAffIn)} className="note left">
+            ◂ VIDEO BAR: {bar.toUpperCase()}
+          </text>
+        </svg>
+        <figcaption>
+          <span className="callout">1</span> DISPLAY WALL ELEVATION <small>{e.source}</small>
+        </figcaption>
+      </figure>
+
+      <figure>
+        <svg viewBox={`0 0 ${RW + 80} 300`} width="100%">
+          <line x1={20} y1={260} x2={RW + 70} y2={260} className="floor" />
+          <rect x={rx(0)} y={20} width={14} height={240} className="wall-section" />
+          <rect x={rx(0) - 6} y={260 - e.displayTopAffIn * 1.1} width={6} height={s.display.heightIn * 1.1} className="display-face" />
+          <rect x={rx(0) - 10} y={260 - e.lensAffIn * 1.1 - 4} width={10} height={8} className="bar-face" />
+          {/* table */}
+          <rect x={rx(tableIn + 48)} y={260 - 30 * 1.1} width={rx(tableIn) - rx(tableIn + 48)} height={5} className="table-section" />
+          <line x1={rx(tableIn + 24)} y1={260 - 30 * 1.1 + 5} x2={rx(tableIn + 24)} y2={258} className="conduit" />
+          <path d={`M ${rx(tableIn + 24)} 258 H ${rx(2)} V ${260 - e.boxAffIn * 1.1}`} className="raceway" />
+          <text x={(rx(tableIn + 24) + rx(2)) / 2} y={252} className="note" textAnchor="middle">
+            RACEWAY / CONDUIT ≈ {s.tableRunFt} FT
+          </text>
+          <text x={(rx(tableIn + 24) + rx(2)) / 2} y={278} className="note" textAnchor="middle">
+            {tableCables}
+          </text>
+          <text x={rx(tableIn + 24)} y={260 - 30 * 1.1 - 10} className="note" textAnchor="middle">
+            TABLE
+          </text>
+        </svg>
+        <figcaption>
+          <span className="callout">2</span> CABLE RISER (SIDE SECTION) <small>Table to display wall, {plan.table.frontGapFt} ft clear.</small>
+        </figcaption>
+      </figure>
+
+      <div className="sizing">
+        <h4>Display sizing</h4>
+        <p>
+          {s.display.count} × {s.display.sizeIn}" ({Math.ceil(s.display.requiredIn)}" minimum). {s.display.rule}
+        </p>
+        {s.display.warnings.map((w) => (
+          <p key={w} className="warn">
+            ⚠ {w}
+          </p>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/* ---------- AV-301 schedules ---------- */
+
+function Schedules({ s }: { s: Schematic }) {
+  const name = (tag: string) => s.devices.find((d) => d.tag === tag)!
+  const signals = [...new Set(s.cables.map((c) => c.signal))]
+  return (
+    <div className="schedules">
+      <h4>Cable schedule</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Signal</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Cable type</th>
+            <th>Length</th>
+            <th>Basis</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {s.cables.map((c) => (
+            <tr key={c.id}>
+              <td>
+                <span className="swatch" style={{ background: COLOR[c.signal] }} />
+                {c.id}
+              </td>
+              <td>{SIGNAL_LABEL[c.signal]}</td>
+              <td>
+                {c.from.tag} · {c.from.port}
+                <small>{name(c.from.tag).title}</small>
+              </td>
+              <td>
+                {c.to.tag} · {c.to.port}
+                <small>{name(c.to.tag).title}</small>
+              </td>
+              <td>{c.type}</td>
+              <td>{c.lengthFt !== null ? `≈ ${c.lengthFt} ft` : '—'}</td>
+              <td className={`basis ${c.basis.replace(' ', '-')}`}>{c.basis}</td>
+              <td>{c.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <div className="sched-row">
+        <div>
+          <h4>Power and data requirements</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Location</th>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody>
+              {s.requirements.map((r) => (
+                <tr key={r.item + r.location}>
+                  <td>{r.location}</td>
+                  <td>{r.item}</td>
+                  <td>{r.qty}</td>
+                  <td>{r.detail}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h4>Signal legend</h4>
+          <table>
+            <tbody>
+              {signals.map((sig) => (
+                <tr key={sig}>
+                  <td>
+                    <span className="swatch line" style={{ background: COLOR[sig] }} />
+                  </td>
+                  <td>{SIGNAL_LABEL[sig]}</td>
+                </tr>
+              ))}
+              <tr>
+                <td>
+                  <span className="swatch line dashed" />
+                </td>
+                <td>Dashed: runs between zones</td>
+              </tr>
+            </tbody>
+          </table>
+          <h4>General notes</h4>
+          <ol className="gen-notes">
+            <li>Planning drawing generated from manufacturer datasheets. Verify with a certified AV integrator before purchase or construction.</li>
+            <li>Lengths marked "estimate" include a 10 ft routing allowance; field verify.</li>
+            <li>"Not stated": the manufacturer's datasheet does not specify this connection.</li>
+            <li>Provide pull string in all conduit. Display backing per mount manufacturer and local code.</li>
+            {s.notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  )
+}

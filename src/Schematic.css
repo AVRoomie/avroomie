@@ -1,0 +1,351 @@
+/* Drawing set: white paper, black linework, like an integrator's CAD sheets. */
+.dwg {
+  background: #e9ecef;
+  color: #111;
+  min-height: 100vh;
+  padding: 0 0 40px;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+.dwg-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 10px 24px;
+  background: #0d1420;
+  color: #e6edf7;
+  font-size: 14px;
+}
+.dwg-toolbar button {
+  margin-left: auto;
+  border: 1px solid #4fd1c5;
+  background: transparent;
+  color: #4fd1c5;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.sheet {
+  display: flex;
+  width: min(1500px, calc(100vw - 48px));
+  aspect-ratio: 17 / 11;
+  margin: 24px auto 0;
+  background: #fff;
+  border: 2px solid #111;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.15);
+}
+.sheet-body {
+  flex: 1;
+  padding: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.title-block {
+  width: 190px;
+  border-left: 2px solid #111;
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+}
+.title-block > div {
+  border-bottom: 1px solid #111;
+  padding: 8px 10px;
+}
+.title-block label {
+  display: block;
+  font-size: 9px;
+  text-transform: uppercase;
+  color: #555;
+  margin-bottom: 2px;
+}
+.tb-logo {
+  font: 700 22px 'JetBrains Mono', ui-monospace, monospace;
+  text-align: center;
+}
+.tb-logo span {
+  color: #0c8a80;
+}
+.tb-status {
+  font-weight: 700;
+  font-size: 10px;
+  color: #c92a2a;
+  text-align: center;
+}
+.tb-title {
+  flex: 1;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 20px;
+  font-weight: 600;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tb-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.tb-no {
+  font: 700 26px Arial, sans-serif;
+}
+
+/* Single line diagram */
+.sld {
+  font-family: Arial, sans-serif;
+}
+.zone {
+  fill: none;
+  stroke: #111;
+  stroke-width: 2.5;
+  stroke-dasharray: 14 6;
+}
+.zone-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+.dev {
+  fill: #fff;
+  stroke: #111;
+  stroke-width: 1.2;
+}
+.dev.others {
+  stroke-dasharray: 4 3;
+}
+.dev-title,
+.dev-sub,
+.dev-tag,
+.dev-note {
+  text-anchor: middle;
+  font-size: 11px;
+}
+.dev-title {
+  font-weight: 600;
+}
+.dev-tag {
+  font-size: 12px;
+}
+.dev-note {
+  font-size: 9.5px;
+  fill: #c92a2a;
+}
+.port {
+  font-size: 9.5px;
+}
+.conn {
+  fill: #fff;
+  stroke: #555;
+}
+.conn-text,
+.cable-id-text {
+  font-size: 8.5px;
+  text-anchor: middle;
+}
+.wire {
+  fill: none;
+  stroke-width: 1.4;
+}
+.wire.dashed {
+  stroke-dasharray: 10 5;
+}
+.cable-id {
+  fill: #fff;
+}
+
+/* Elevation and riser */
+.elev-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 18px 30px;
+  align-items: start;
+}
+.elev-grid figure {
+  margin: 0;
+}
+figcaption {
+  font-size: 15px;
+  font-weight: 600;
+  border-top: 1px solid #111;
+  padding-top: 6px;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+figcaption small {
+  font-weight: 400;
+  font-size: 11px;
+  color: #555;
+}
+.callout {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid #111;
+  border-radius: 50%;
+  font-size: 12px;
+}
+.wall-face {
+  fill: #fafafa;
+  stroke: #111;
+}
+.wall-section {
+  fill: #ddd;
+  stroke: #111;
+}
+.floor {
+  stroke: #111;
+  stroke-width: 2;
+}
+.conduit {
+  stroke: #111;
+  stroke-width: 2.5;
+}
+.raceway {
+  fill: none;
+  stroke: #111;
+  stroke-width: 2.5;
+  stroke-dasharray: 8 4;
+}
+.box {
+  fill: #ccc;
+  stroke: #111;
+}
+.display-face {
+  fill: #f1f3f5;
+  stroke: #111;
+  stroke-width: 1.5;
+}
+.bar-face {
+  fill: #495057;
+  stroke: #111;
+}
+.lens {
+  fill: #fff;
+  stroke: #111;
+}
+.table-section {
+  fill: #868e96;
+}
+.dim line {
+  stroke: #111;
+}
+.dwg svg text {
+  font-family: Arial, sans-serif;
+  fill: #111;
+}
+.dim text,
+.note {
+  font-size: 13px;
+  text-anchor: middle;
+}
+.note.left {
+  text-anchor: start;
+}
+.hidden-line {
+  stroke-dasharray: 4 3;
+  fill: none;
+}
+.leader {
+  stroke: #111;
+}
+.sizing {
+  grid-column: 1 / -1;
+  font-size: 13px;
+}
+.sizing h4,
+.schedules h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+.sizing .warn {
+  color: #c92a2a;
+}
+
+/* Schedules */
+.schedules {
+  font-size: 11.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.schedules table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.schedules th,
+.schedules td {
+  border: 1px solid #111;
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+.schedules th {
+  background: #f1f3f5;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.schedules small {
+  display: block;
+  color: #555;
+}
+.sched-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 24px;
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.swatch.line {
+  width: 36px;
+  height: 3px;
+  border-radius: 0;
+}
+.swatch.line.dashed {
+  background: repeating-linear-gradient(90deg, #111 0 8px, transparent 8px 12px);
+}
+.basis.estimate {
+  color: #9c6500;
+}
+.basis.not-stated {
+  color: #c92a2a;
+}
+.gen-notes {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+@media print {
+  @page {
+    size: 17in 11in;
+    margin: 0.25in;
+  }
+  .dwg {
+    background: #fff;
+    padding: 0;
+  }
+  .dwg-toolbar {
+    display: none;
+  }
+  .sheet {
+    width: 100%;
+    margin: 0;
+    box-shadow: none;
+    break-after: page;
+  }
+}

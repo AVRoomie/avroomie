@@ -5,6 +5,10 @@ import { Recommendations } from './Recommendations'
 import { explain, hardFailures, recommend } from './engine/recommend'
 import { PRODUCTS } from './catalog'
 import { SetupDetail } from './SetupDetail'
+import { SchematicView } from './Schematic'
+import { buildSchematic } from './engine/schematic'
+import { sizeDisplay } from './engine/display'
+import { farthestSeatFt } from './engine/recommend'
 import './App.css'
 
 /** Empty text box → undefined; otherwise a number. */
@@ -12,6 +16,7 @@ const toNumber = (s: string) => (s.trim() === '' ? undefined : Number(s))
 
 // The room settings live in the URL (?seats=8&displays=2&mode=MTR) so a plan can be shared as a link.
 const initial = new URLSearchParams(window.location.search)
+const view = initial.get('view')
 
 function App() {
   const [seats, setSeats] = useState(initial.get('seats') ?? (initial.has('length') ? '' : '8'))
@@ -23,17 +28,20 @@ function App() {
   const [barId, setBarId] = useState<string | undefined>(initial.get('bar') ?? undefined)
   const [pods, setPods] = useState<number | undefined>(initial.has('pods') ? Number(initial.get('pods')) : undefined)
 
+  const params = new URLSearchParams()
+  if (seats) params.set('seats', seats)
+  if (length) params.set('length', length)
+  if (width) params.set('width', width)
+  params.set('displays', String(displays))
+  params.set('mode', mode)
+  if (barId) params.set('bar', barId)
+  if (pods !== undefined) params.set('pods', String(pods))
+  const query = params.toString()
+  if (view) params.set('view', view)
+  const fullQuery = params.toString()
   useEffect(() => {
-    const params = new URLSearchParams()
-    if (seats) params.set('seats', seats)
-    if (length) params.set('length', length)
-    if (width) params.set('width', width)
-    params.set('displays', String(displays))
-    params.set('mode', mode)
-    if (barId) params.set('bar', barId)
-    if (pods !== undefined) params.set('pods', String(pods))
-    window.history.replaceState(null, '', `?${params}`)
-  }, [seats, length, width, displays, mode, barId, pods])
+    window.history.replaceState(null, '', `?${fullQuery}`)
+  }, [fullQuery])
 
   const plan = planRoom({
     seats: toNumber(seats),
@@ -50,6 +58,19 @@ function App() {
   const chosenProduct = PRODUCTS.find((p) => p.id === barId) ?? best?.product
   const selected = input && chosenProduct ? explain(chosenProduct, input, { micPods: pods }) : undefined
   const ruledOut = input && chosenProduct ? hardFailures(chosenProduct, input) : []
+  const display = plan ? sizeDisplay(farthestSeatFt(plan), displays, plan.widthFt.value) : null
+
+  if (view === 'schematic') {
+    if (!plan || !selected) return <p className="empty">Nothing to draw: open the schematic from a planned room.</p>
+    return (
+      <SchematicView
+        s={buildSchematic(selected, plan, mode, displays)}
+        plan={plan}
+        setupName={`${selected.product.brand} ${selected.product.model}`}
+      />
+    )
+  }
+
   const selectBar = (id: string) => {
     setBarId(id === best?.product.id ? undefined : id)
     setPods(undefined)
@@ -108,7 +129,13 @@ function App() {
 
         <section className="drawing">
           {plan ? (
-            <RoomPlanView plan={plan} displays={displays} mode={mode} coverage={selected?.coverage} />
+            <RoomPlanView
+              plan={plan}
+              displays={displays}
+              mode={mode}
+              coverage={selected?.coverage}
+              displayWidthFt={display ? display.widthIn / 12 : undefined}
+            />
           ) : (
             <p className="empty">Enter seats or a room size to draw the plan.</p>
           )}
@@ -127,6 +154,7 @@ function App() {
               <dl className="facts">
                 <Fact label="Seats" value={plan.seats.value} source={plan.seats.source} />
                 <Fact label="Room" value={`${plan.lengthFt.value.toFixed(1)} × ${plan.widthFt.value.toFixed(1)} ft`} source={plan.lengthFt.source} />
+                {display && <Fact label="Display" value={`${displays} × ${display.sizeIn}"`} source="estimated" />}
                 {selected && (
                   <Fact
                     label="Mic pods"
@@ -136,7 +164,7 @@ function App() {
                 )}
               </dl>
 
-              {plan.warnings.map((w) => (
+              {[...plan.warnings, ...(display?.warnings ?? [])].map((w) => (
                 <p key={w} className="warning">
                   ⚠️ {w}
                 </p>
@@ -169,7 +197,16 @@ function App() {
         <Recommendations result={recs} tierLabel={plan.tier.label} selectedId={selected?.product.id} onSelect={selectBar} />
       )}
       {plan && selected && (
-        <SetupDetail selected={selected} best={best} ruledOut={ruledOut} plan={plan} mode={mode} displays={displays} onPods={setPods} />
+        <SetupDetail
+          selected={selected}
+          best={best}
+          ruledOut={ruledOut}
+          plan={plan}
+          mode={mode}
+          displays={displays}
+          onPods={setPods}
+          schematicHref={`?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(query)), bar: selected.product.id, view: 'schematic' })}`}
+        />
       )}
     </div>
   )

@@ -1,7 +1,8 @@
 // Bill of materials for one setup (spec §14). Pure logic.
 // Catalog items come from manufacturer data; cable lengths and display sizes are labelled estimates.
+import { sizeDisplay } from './display'
 import type { Mode, RoomPlan } from './layout'
-import type { Recommendation } from './recommend'
+import { farthestSeatFt, type Recommendation } from './recommend'
 
 export interface BomLine {
   category: 'Video bar' | 'Display' | 'Microphones' | 'Control' | 'Table connectivity' | 'Cabling' | 'Network & power'
@@ -27,7 +28,7 @@ export function buildBom(r: Recommendation, plan: RoomPlan, mode: Mode, displays
   lines.push({ category: 'Video bar', item: `${p.brand} ${p.model}`, qty: 1, purpose: 'Camera, microphones and speakers', basis: 'catalog' })
   lines.push({
     category: 'Display',
-    item: 'Commercial display (size pending AVIXA DISCAS sizing)',
+    item: `${sizeDisplay(farthestSeatFt(plan), displays, plan.widthFt.value).sizeIn}" commercial 4K display (any brand)`,
     qty: displays,
     purpose: displays === 2 ? 'Far-end people and content side by side' : 'Far-end people and content',
     basis: 'estimate',

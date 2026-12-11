@@ -12,9 +12,10 @@ interface Props {
   mode: Mode
   displays: 1 | 2
   onPods: (n: number) => void
+  schematicHref: string
 }
 
-export function SetupDetail({ selected, best, ruledOut, plan, mode, displays, onPods }: Props) {
+export function SetupDetail({ selected, best, ruledOut, plan, mode, displays, onPods, schematicHref }: Props) {
   const name = `${selected.product.brand} ${selected.product.model}`
   const { pros, cons, info } = prosAndCons(selected)
   const comparison = best ? compare(best, selected, ruledOut) : null
@@ -43,6 +44,9 @@ export function SetupDetail({ selected, best, ruledOut, plan, mode, displays, on
         ) : (
           <span className="tag">Alternative</span>
         )}
+        <a className="csv schematic-link" href={schematicHref} target="_blank" rel="noopener">
+          Open schematic ↗
+        </a>
       </div>
 
       <div className="detail-grid">

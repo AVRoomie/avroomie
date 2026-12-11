@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest'
+import { PRODUCTS } from '../catalog'
+import { displayDimensions, sizeDisplay, STANDARD_SIZES_IN } from './display'
+import { planRoom } from './layout'
+import { explain } from './recommend'
+import { buildSchematic } from './schematic'
+
+const byId = (id: string) => PRODUCTS.find((p) => p.id === id)!
+const setup = (id: string, seats: number, mode: 'BYOD' | 'MTR', displays: 1 | 2, micPods?: number) => {
+  const plan = planRoom({ seats, displays, mode })!
+  const r = explain(byId(id), { plan, mode, displays }, { micPods })
+  return buildSchematic(r, plan, mode, displays)
+}
+
+describe('display sizing', () => {
+  it('rounds up to a standard size', () => {
+    expect(STANDARD_SIZES_IN).toContain(sizeDisplay(15, 1, 12).sizeIn)
+    expect(sizeDisplay(10, 1, 12).sizeIn).toBe(55)
+    expect(sizeDisplay(25, 1, 12).sizeIn).toBe(85)
+  })
+
+  it('caps at the largest standard size and warns', () => {
+    const d = sizeDisplay(40, 1, 20)
+    expect(d.sizeIn).toBe(98)
+    expect(d.warnings.length).toBeGreaterThan(0)
+  })
+
+  it('warns when two displays are too wide for the wall', () => {
+    expect(sizeDisplay(25, 2, 10).warnings.some((w) => w.includes('wide'))).toBe(true)
+  })
+
+  it('computes 16:9 dimensions', () => {
+    const { widthIn, heightIn } = displayDimensions(85)
+    expect(widthIn).toBeCloseTo(74.1, 1)
+    expect(heightIn).toBeCloseTo(41.7, 1)
+  })
+})
+
+describe('schematic', () => {
+  it('every cable connects two existing devices and has a unique ID', () => {
+    for (const p of PRODUCTS) {
+      for (const mode of ['BYOD', 'MTR'] as const) {
+        const s = setup(p.id, 10, mode, 2, 1)
+        const tags = new Set(s.devices.map((d) => d.tag))
+        for (const c of s.cables) {
+          expect(tags.has(c.from.tag), `${p.id} ${c.id} from`).toBe(true)
+          expect(tags.has(c.to.tag), `${p.id} ${c.id} to`).toBe(true)
+        }
+        expect(new Set(s.cables.map((c) => c.id)).size).toBe(s.cables.length)
+      }
+    }
+  })
+
+  it('Logitech Extend: Cat6a link, table power adapter and receptacle', () => {
+    const s = setup('logitech-rally-bar-tap-ip', 16, 'MTR', 1)
+    const link = s.cables.find((c) => c.from.tag === 'TX-01' && c.to.tag === 'RX-01')!
+    expect(link.type).toBe('Cat6a cable')
+    expect(link.lengthFt).toBe(s.tableRunFt)
+    expect(s.devices.some((d) => d.tag === 'REC-02')).toBe(true)
+    expect(s.requirements.some((r) => r.item.startsWith('Data port (PoE)'))).toBe(true) // Tap IP
+  })
+
+  it('Yealink A50: one CTP25 console on Cat5e from the bar', () => {
+    const s = setup('yealink-meetingbar-a50', 16, 'MTR', 1)
+    expect(s.devices.filter((d) => d.model === 'Yealink CTP25')).toHaveLength(1)
+    expect(s.cables.find((c) => c.from.tag === 'TP-01' && c.to.tag === 'VB-01')?.type).toMatch(/Cat5e/)
+  })
+
+  it('Poly X32: powered over the network, laptop runs to the bar', () => {
+    const s = setup('poly-studio-x32', 4, 'BYOD', 1)
+    expect(s.cables.some((c) => c.from.tag === 'VB-01' && c.to.tag === 'REC-01')).toBe(false)
+    expect(s.cables.find((c) => c.from.tag === 'LAP-01')?.to.tag).toBe('VB-01')
+  })
+
+  it('draws one table microphone per chosen pod', () => {
+    const s = setup('logitech-rally-bar-tap-ip', 16, 'MTR', 1, 3)
+    expect(s.devices.filter((d) => d.tag.startsWith('MIC-'))).toHaveLength(3)
+    expect(s.cables.filter((c) => c.signal === 'audio')).toHaveLength(3)
+  })
+
+  it('places the display bottom above the camera lens', () => {
+    const s = setup('poly-studio-x52', 8, 'BYOD', 1)
+    expect(s.elevation.displayBottomAffIn).toBeGreaterThan(s.elevation.lensAffIn)
+    expect(s.elevation.displayTopAffIn).toBeLessThan(s.elevation.ceilingAffIn)
+  })
+})
