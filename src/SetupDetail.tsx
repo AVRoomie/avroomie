@@ -1,5 +1,6 @@
 // The selected setup: mic pod choice, coverage, pros/cons, comparison with the best fit, and the BOM.
-import { buildBom, bomToCsv, BOM_DISCLAIMER } from './engine/bom'
+import { buildBom, BOM_DISCLAIMER } from './engine/bom'
+import { BomTable, downloadBomCsv } from './PartsList'
 import { compare, prosAndCons } from './engine/compare'
 import type { Mode, RoomPlan } from './engine/layout'
 import type { Recommendation } from './engine/recommend'
@@ -22,15 +23,12 @@ export function SetupDetail({ selected, best, ruledOut, plan, mode, displays, on
   const bom = buildBom(selected, plan, mode, displays)
   const { micPods: pods, coverage } = selected
 
-  const downloadCsv = () => {
-    const title = `AVRoomie: ${name}, ${plan.seats.value} seats, ${mode}, ${displays} display${displays > 1 ? 's' : ''}`
-    const blob = new Blob([bomToCsv(bom, title)], { type: 'text/csv' })
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = `avroomie-${selected.product.id}-${plan.seats.value}-seats.csv`
-    a.click()
-    URL.revokeObjectURL(a.href)
-  }
+  const downloadCsv = () =>
+    downloadBomCsv(
+      bom,
+      `AVRoomie: ${name}, ${plan.seats.value} seats, ${mode}, ${displays} display${displays > 1 ? 's' : ''}`,
+      `avroomie-${selected.product.id}-${plan.seats.value}-seats.csv`,
+    )
 
   return (
     <section className="detail">
@@ -159,29 +157,7 @@ export function SetupDetail({ selected, best, ruledOut, plan, mode, displays, on
             Download CSV
           </button>
         </div>
-        <table className="bom">
-          <thead>
-            <tr>
-              <th>Category</th>
-              <th>Item</th>
-              <th>Qty</th>
-              <th>Purpose</th>
-            </tr>
-          </thead>
-          <tbody>
-            {bom.map((l) => (
-              <tr key={l.item}>
-                <td>{l.category}</td>
-                <td>
-                  {l.item}
-                  {l.basis !== 'catalog' && <span className={`badge ${l.basis === 'estimate' ? 'estimated' : 'note'}`}>{l.basis}</span>}
-                </td>
-                <td>{l.qty || '—'}</td>
-                <td>{l.purpose}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <BomTable bom={bom} />
         <p className="note">{BOM_DISCLAIMER}</p>
       </div>
     </section>

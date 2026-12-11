@@ -835,7 +835,8 @@ dd {
 }
 
 /* ---------- Stage toolbar: schematic link and room-size chips ---------- */
-.tab-link {
+.stage-tabs .tab-link {
+  cursor: pointer;
   border: 1px solid var(--accent);
   background: rgb(13 20 32 / 0.85);
   color: var(--accent);
@@ -844,7 +845,7 @@ dd {
   font: 600 12px var(--mono);
   text-decoration: none;
 }
-.tab-link:hover {
+.stage-tabs .tab-link:hover {
   background: var(--accent);
   color: var(--bg);
 }
@@ -886,9 +887,10 @@ dd {
 }
 .card3d {
   position: absolute;
-  right: 16px;
-  top: 64px;
-  width: min(320px, calc(100% - 32px));
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(340px, calc(100% - 40px));
   background: rgb(13 20 32 / 0.94);
   color: var(--ink);
   border: 1px solid var(--accent);
@@ -924,6 +926,117 @@ dd {
 @keyframes card3d-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translate(24px, -50%);
+  }
+}
+.card3d h4 {
+  font-size: 18px;
+}
+
+/* ---------- Parts list dialog ---------- */
+.parts-dialog {
+  width: min(980px, calc(100vw - 40px));
+  max-height: calc(100vh - 60px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.parts-dialog::backdrop {
+  background: rgb(5 8 14 / 0.7);
+  backdrop-filter: blur(3px);
+}
+.parts-sheet {
+  padding: 22px 26px;
+}
+.parts-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.parts-head h2 {
+  margin: 4px 0 2px;
+}
+.parts-head p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.parts-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.parts-close {
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+/* Printing with the parts list open prints only the list, black on white. */
+@media print {
+  body:has(.parts-dialog[open]) > * {
+    display: none !important;
+  }
+  body:has(.parts-dialog[open]) #root {
+    display: block !important;
+  }
+  body:has(.parts-dialog[open]) #root > * > *:not(.parts-dialog) {
+    display: none !important;
+  }
+  .parts-dialog[open] {
+    position: static;
+    width: 100%;
+    max-height: none;
+    border: 0;
+    background: #fff;
+    color: #000;
+  }
+  .parts-dialog .parts-actions {
+    display: none;
+  }
+  .parts-dialog .bom th,
+  .parts-dialog .bom td {
+    color: #000;
+    border-color: #999;
+  }
+  .parts-dialog .parts-head p,
+  .parts-dialog .note {
+    color: #333;
+  }
+}
+.parts-head h2 {
+  font-size: 22px;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--ink);
+}
+@media print {
+  .parts-dialog .parts-head h2 {
+    color: #000;
+  }
+}
+.bom .badge {
+  display: inline-block;
+  white-space: nowrap;
+}
+@media print {
+  html:has(.parts-dialog[open]),
+  body:has(.parts-dialog[open]) {
+    background: #fff !important;
+  }
+  .parts-dialog[open] {
+    border-radius: 0;
+  }
+}
+@media print {
+  .parts-dialog::backdrop {
+    background: #fff;
+    backdrop-filter: none;
   }
 }

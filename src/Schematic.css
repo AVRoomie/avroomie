@@ -331,21 +331,35 @@ figcaption small {
 }
 
 @media print {
-  @page {
+  /* Named page: only drawing sheets print at 17x11 (tabloid); other prints, like the parts list, keep the default. */
+  @page dwg {
     size: 17in 11in;
     margin: 0.25in;
   }
   .dwg {
+    page: dwg;
     background: #fff;
     padding: 0;
   }
   .dwg-toolbar {
     display: none;
   }
+  /* Fill the printable area exactly (17x11 minus 0.25in margins) so no sheet spills onto a second page. */
   .sheet {
-    width: 100%;
+    box-sizing: border-box;
+    width: 16.5in;
+    height: 10.45in; /* a hair under 10.5in so rounding never pushes a sheet onto an extra page */
+    aspect-ratio: auto;
     margin: 0;
     box-shadow: none;
     break-after: page;
+    break-inside: avoid;
+  }
+  .sheet:last-child {
+    break-after: auto;
+  }
+  html:has(.dwg),
+  body:has(.dwg) {
+    background: #fff !important;
   }
 }

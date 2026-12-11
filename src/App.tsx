@@ -13,6 +13,8 @@ import { RoomScene } from './RoomScene'
 import { TierPicker } from './TierPicker'
 import { useReveal, Words } from './reveal'
 import { deviceInfo } from './deviceInfo'
+import { PartsListDialog } from './PartsList'
+import { buildBom } from './engine/bom'
 
 // three.js is only downloaded when someone opens the 3D tab.
 const Room3D = lazy(() => import('./Room3D'))
@@ -34,6 +36,7 @@ function App() {
   // Chosen setup and mic pod count; undefined = follow the recommendation.
   const [barId, setBarId] = useState<string | undefined>(initial.get('bar') ?? undefined)
   const [pods, setPods] = useState<number | undefined>(initial.has('pods') ? Number(initial.get('pods')) : undefined)
+  const [partsOpen, setPartsOpen] = useState(false)
   const [stageView, setStageView] = useState<'room' | '3d' | 'plan'>(() => {
     const v = initial.get('stage')
     return v === '3d' || v === 'plan' ? v : 'room'
@@ -165,6 +168,11 @@ function App() {
                 Schematic ↗
               </a>
             )}
+            {selected && (
+              <button className="tab-link" onClick={() => setPartsOpen(true)}>
+                Parts list
+              </button>
+            )}
             <TierPicker
               current={plan?.tier.id}
               onPick={(n) => {
@@ -289,6 +297,16 @@ function App() {
           displays={displays}
           onPods={setPods}
           schematicHref={schematicHref!}
+        />
+      )}
+      {selected && plan && (
+        <PartsListDialog
+          open={partsOpen}
+          onClose={() => setPartsOpen(false)}
+          bom={buildBom(selected, plan, mode, displays)}
+          title={`${selected.product.brand} ${selected.product.model}`}
+          subtitle={`${plan.seats.value} seats · ${plan.lengthFt.value} × ${plan.widthFt.value} ft · ${mode} · ${displays} display${displays > 1 ? 's' : ''}`}
+          fileName={`avroomie-${selected.product.id}-${plan.seats.value}-seats.csv`}
         />
       )}
     </div>

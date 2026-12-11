@@ -29,6 +29,8 @@ const WALL_H = 8.5
 const TABLE_TOP = 2.45
 const DISPLAY_BOTTOM = 51 / 12
 const LENS = 48 / 12
+/** How far in front of the camera a clicked device is shown, in feet. */
+const FOCUS_DIST = 9
 
 interface Reveal {
   obj: THREE.Object3D
@@ -46,7 +48,9 @@ export default function Room3D(props: Room3DProps) {
   const key = JSON.stringify(sceneProps)
 
   // The coverage toggle shows/hides the zones without rebuilding the room.
+  const showCoverageRef = useRef(showCoverage)
   useEffect(() => {
+    showCoverageRef.current = showCoverage
     if (coverageRef.current) coverageRef.current.visible = showCoverage ?? true
   }, [showCoverage])
 
@@ -136,6 +140,14 @@ export default function Room3D(props: Room3DProps) {
       lens: mat('#0d0f12', { roughness: 0.1, metalness: 0.6 }),
     }
 
+    // Invisible, slightly larger click targets for thin or small devices
+    const hitMat = new THREE.MeshBasicMaterial({ visible: false })
+    const hitPad = (w: number, h: number, d: number, x: number, y: number, z: number) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), hitMat)
+      mesh.position.set(x, y, z)
+      return mesh
+    }
+
     const reveals: Reveal[] = []
     const pickable: THREE.Object3D[] = []
     const add = (obj: THREE.Object3D, delay: number, kind: Reveal['kind'] = 'drop', device?: DeviceKey, parent: THREE.Object3D = scene) => {
@@ -147,7 +159,8 @@ export default function Room3D(props: Room3DProps) {
       })
       if (device) {
         obj.userData.info = p.info[device]
-        obj.userData.lift = device === 'bar' || device === 'display' ? 'out' : 'up'
+        // wall: faces you as is; desk: tips toward you so its top shows; none: too big to fly, card only
+        obj.userData.lift = device === 'bar' || device === 'display' ? 'wall' : device === 'table' ? 'none' : 'desk'
         pickable.push(obj)
       }
       parent.add(obj)
@@ -219,6 +232,7 @@ export default function Room3D(props: Room3DProps) {
     const lens = new THREE.Mesh(new THREE.CircleGeometry(0.1, 24), m.lens)
     lens.position.set(cx, LENS, 0.525)
     bar.add(lens)
+    bar.add(hitPad(3.6, 0.9, 0.9, cx, LENS, 0.45))
     add(bar, 440, 'drop', 'bar')
 
     // Mic coverage: filled zones, crisp edges, a sonar pulse and labels. Clipped to the room.
@@ -304,6 +318,7 @@ export default function Room3D(props: Room3DProps) {
       ring.rotation.x = Math.PI / 2
       ring.position.y = 0.05
       pod.add(ring)
+      pod.add(hitPad(1.1, 0.5, 1.1, 0, 0.15, 0))
       pod.position.set(cx, TABLE_TOP + 0.08, z)
       add(pod, 760 + i * 60, 'drop', 'pod')
     })
@@ -311,7 +326,7 @@ export default function Room3D(props: Room3DProps) {
     // Laptop on the near (right) side, facing the person in that chair, with its USB-C cable to the table connection
     if (p.laptop) {
       const lx = cx + halfW * 0.55
-      const lz = cubbyZ + 0.2
+      const lz = cubbyZ + ASSUMPTIONS.seatWidthFt + 0.6 // one seat further down, so the touch controller stays visible
       const lap = new THREE.Group()
       lap.add(boxMesh(1.15, 0.05, 0.8, m.silver, 0, 0.025, 0, 0.02))
       lap.add(boxMesh(1.0, 0.01, 0.4, m.dark, 0, 0.055, 0.12))
@@ -330,8 +345,9 @@ export default function Room3D(props: Room3DProps) {
       // USB-C cable from the laptop's side port across the table to the connection
       const curve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(lx - 0.1, TABLE_TOP + 0.05, lz - 0.6),
-        new THREE.Vector3(lx - 0.15, TABLE_TOP + 0.035, lz - 0.95),
-        new THREE.Vector3((lx + cx) / 2, TABLE_TOP + 0.035, cubbyZ - 0.5),
+        new THREE.Vector3(lx - 0.1, TABLE_TOP + 0.035, lz - 1.2),
+        new THREE.Vector3(cx + 0.9, TABLE_TOP + 0.035, cubbyZ + 0.6),
+        new THREE.Vector3(cx + 0.7, TABLE_TOP + 0.035, cubbyZ + 0.05),
         new THREE.Vector3(cx + 0.3, TABLE_TOP + 0.06, cubbyZ),
       ])
       add(new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.025, 8, false), m.cable), 860)
@@ -352,6 +368,15 @@ export default function Room3D(props: Room3DProps) {
     glass.add(boxMesh(0.1, WALL_H, 0.1, m.cap, W, WALL_H / 2, gl))
     glass.add(boxMesh(0.1, 0.1, gl, m.cap, W, WALL_H, gl / 2))
     add(glass, 120, 'rise')
+
+    // Focus mode: a dark veil in front of the room; the selected device flies in front of it toward the viewer.
+    const veilMat = new THREE.MeshBasicMaterial({ color: '#0b1018', transparent: true, opacity: 0, depthWrite: false })
+    extraMats.push(veilMat)
+    const veil = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), veilMat)
+    veil.position.z = -FOCUS_DIST - 3
+    veil.renderOrder = 5
+    camera.add(veil)
+    scene.add(camera)
 
     // Hover labels and click-to-inspect
     const ray = new THREE.Raycaster()
@@ -376,14 +401,20 @@ export default function Room3D(props: Room3DProps) {
     const onUp = (e: PointerEvent) => {
       if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) return // that was an orbit drag, not a click
       const { obj } = pick(e)
-      selected = obj && obj !== selected ? obj : null
-      setPicked(selected ? (selected.userData.info as DeviceInfo) : null)
+      select(obj && obj !== selected ? obj : null)
+    }
+    const select = (obj: THREE.Object3D | null) => {
+      selected = obj
+      controls.enabled = !obj // hold the view while a device is in focus
+      setPicked(obj ? (obj.userData.info as DeviceInfo) : null)
       setTip(null)
     }
-    const onLeave = () => setTip(null)
-    const onClose = () => {
-      selected = null
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && selected) select(null)
     }
+    window.addEventListener('keydown', onKey)
+    const onLeave = () => setTip(null)
+    const onClose = () => select(null)
     el.addEventListener('room3d-close', onClose)
     renderer.domElement.addEventListener('pointermove', onMove)
     renderer.domElement.addEventListener('pointerdown', onDown)
@@ -408,6 +439,9 @@ export default function Room3D(props: Room3DProps) {
     const ease = (x: number) => 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 3)
     const goal = new THREE.Vector3()
     const goalScale = new THREE.Vector3()
+    const focusLocal = new THREE.Vector3()
+    const focusQuat = new THREE.Quaternion()
+    const focusEuler = new THREE.Euler()
     let raf = 0
     let introDone = false
     const finishIntro = () => {
@@ -417,7 +451,21 @@ export default function Room3D(props: Room3DProps) {
         if (r.kind === 'rise') r.obj.scale.y = 1
         else r.obj.position.y = r.y
       }
-      for (const o of pickable) o.userData.base = o.position.clone()
+      for (const o of pickable) {
+        o.userData.base = { pos: o.position.clone(), quat: o.quaternion.clone(), scale: o.scale.clone() }
+        o.userData.k = 0
+        // Centre and size in the device's own frame, for placing it in front of the camera
+        o.position.set(0, 0, 0)
+        o.quaternion.identity()
+        o.scale.set(1, 1, 1)
+        o.updateMatrixWorld(true)
+        const b = new THREE.Box3().setFromObject(o)
+        o.userData.centre = b.getCenter(new THREE.Vector3())
+        o.userData.size = b.getSize(new THREE.Vector3())
+        o.position.copy(o.userData.base.pos)
+        o.quaternion.copy(o.userData.base.quat)
+        o.scale.copy(o.userData.base.scale)
+      }
     }
     if (reduce) {
       camera.position.copy(rest)
@@ -439,17 +487,38 @@ export default function Room3D(props: Room3DProps) {
         camera.position.lerpVectors(start, rest, ease(elapsed / 1600))
         if (!pending && elapsed > 1600) finishIntro()
       } else {
+        camera.updateMatrixWorld()
         for (const o of pickable) {
-          goal.copy(o.userData.base as THREE.Vector3)
-          const on = o === selected
-          if (on) {
-            if (o.userData.lift === 'out') goal.z += 1.2 // wall devices come off the wall toward you
-            goal.y += 1.1
+          const base = o.userData.base as { pos: THREE.Vector3; quat: THREE.Quaternion; scale: THREE.Vector3 }
+          const target = o === selected && o.userData.lift !== 'none' ? 1 : 0
+          const k = (o.userData.k as number) + (target - (o.userData.k as number)) * 0.12
+          o.userData.k = Math.abs(k - target) < 0.001 ? target : k
+          if (o.userData.k === 0) {
+            o.position.copy(base.pos)
+            o.quaternion.copy(base.quat)
+            o.scale.copy(base.scale)
+            continue
           }
-          o.position.lerp(goal, 0.14)
-          const s = on ? 1.08 : 1
-          o.scale.lerp(goalScale.set(s, s, s), 0.14)
+          // Where the device goes: left of centre in front of the camera, turned to face the viewer, scaled to fill the view
+          const viewH = 2 * FOCUS_DIST * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
+          const viewW = viewH * camera.aspect
+          const size = o.userData.size as THREE.Vector3
+          const fit = Math.min((viewW * 0.34) / Math.max(size.x, size.z, 0.01), (viewH * 0.42) / Math.max(size.y, 0.01), 2.4)
+          const focus = camera.localToWorld(focusLocal.set(-viewW * 0.16, -viewH * 0.02, -FOCUS_DIST))
+          const yaw = Math.atan2(camera.position.x - focus.x, camera.position.z - focus.z)
+          const tilt = o.userData.lift === 'desk' ? 0.55 : 0.12 // table devices tip toward you so their tops show
+          focusQuat.setFromEuler(focusEuler.set(tilt, yaw, 0, 'YXZ'))
+          const centre = o.userData.centre as THREE.Vector3
+          const focusPos = focus.sub(goal.copy(centre).multiplyScalar(fit).applyQuaternion(focusQuat))
+          const e = k * k * (3 - 2 * k)
+          o.position.lerpVectors(base.pos, focusPos, e)
+          o.quaternion.slerpQuaternions(base.quat, focusQuat, e)
+          o.scale.lerpVectors(base.scale, goalScale.set(fit, fit, fit), e)
         }
+        veilMat.opacity = 0.55 * Math.max(0, ...pickable.map((o) => o.userData.k as number))
+        if (selected?.userData.lift === 'none') veilMat.opacity = 0
+        // Coverage zones and their labels would draw over the focused device, so hide them while one is in focus
+        coverageGroup.visible = (showCoverageRef.current ?? true) && veilMat.opacity < 0.05
       }
       if (!reduce) {
         for (const pl of pulses) {
@@ -468,6 +537,7 @@ export default function Room3D(props: Room3DProps) {
       cancelAnimationFrame(raf)
       ro.disconnect()
       el.removeEventListener('room3d-close', onClose)
+      window.removeEventListener('keydown', onKey)
       renderer.domElement.removeEventListener('pointermove', onMove)
       renderer.domElement.removeEventListener('pointerdown', onDown)
       renderer.domElement.removeEventListener('pointerup', onUp)
@@ -478,6 +548,7 @@ export default function Room3D(props: Room3DProps) {
         if (mesh.isMesh) mesh.geometry.dispose()
       })
       Object.values(m).forEach((x) => x.dispose())
+      hitMat.dispose()
       extraMats.forEach((x) => x.dispose())
       labelTextures.forEach((x) => x.dispose())
       screenTex.dispose()
