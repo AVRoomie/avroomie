@@ -3,7 +3,7 @@ import { PRODUCTS } from '../catalog'
 import { displayDimensions, sizeDisplay, STANDARD_SIZES_IN } from './display'
 import { planRoom } from './layout'
 import { explain } from './recommend'
-import { buildSchematic, hubsNeeded } from './schematic'
+import { buildSchematic, hubsNeeded, micExtension } from './schematic'
 
 const byId = (id: string) => PRODUCTS.find((p) => p.id === id)!
 const setup = (id: string, seats: number, mode: 'BYOD' | 'MTR', displays: 1 | 2, micPods?: number) => {
@@ -78,7 +78,15 @@ describe('schematic', () => {
     expect(s.cables.filter((c) => c.from.tag.startsWith('MIC-')).every((c) => c.to.tag === 'HUB-01')).toBe(true)
     const hubToBar = s.cables.find((c) => c.from.tag === 'HUB-01')!
     expect(hubToBar.to.tag).toBe('VB-01')
-    expect(hubToBar.note).toMatch(/extension/) // run is longer than the 9.6 ft captive cable
+    expect(hubToBar.type).toMatch(/1 × Rally Mic Pod Extension Cable \(952-000047/) // ~20 ft run > 9.6 ft captive
+  })
+
+  it('mic extension: none when the captive cable reaches, at most 2, else the CAT coupler', () => {
+    const pods = byId('logitech-rally-bar-tap-ip').companions.mic_pods
+    expect(micExtension(pods, 9)).toEqual({ extensions: 0, tooLong: false })
+    expect(micExtension(pods, 40)).toEqual({ extensions: 1, tooLong: false })
+    expect(micExtension(pods, 70)).toEqual({ extensions: 2, tooLong: false })
+    expect(micExtension(pods, 90).tooLong).toBe(true)
   })
 
   it('three pods share one hub with no port used twice', () => {

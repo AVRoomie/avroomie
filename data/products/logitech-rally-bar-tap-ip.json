@@ -114,7 +114,26 @@
         "date": "2026-12-11",
         "note": "Mic pods daisy-chain using the Rally Mic Pod Hub."
       },
-      "pods_source": "Logitech Rally Accessories Datasheet (Nov 2018), rally-acessories-datasheet.ENG.pdf"
+      "pods_source": "Logitech Rally Accessories Datasheet (Nov 2018), rally-acessories-datasheet.ENG.pdf",
+      "extension": {
+        "model": "Rally Mic Pod Extension Cable",
+        "part_number": "952-000047",
+        "length_ft": 32.8,
+        "max_count": 2,
+        "notes": "'Add 10 meters of additional reach'; 'Rally Bar (supports up to 2 cables)', 'Rally Bar Mini (supports up to 2 cables)'; plenum rated; fits standard 19mm conduit.",
+        "source": "Logitech Rally Accessories Datasheet (rally-accessories-datasheet.pdf, current edition); https://www.logitech.com/en-us/business/shop/p/rally-mic-pod-extension-cable.952-000047",
+        "verified": "2026-12-11"
+      },
+      "cat_coupler": {
+        "model": "Rally Mic Pod CAT Coupler",
+        "part_number": "952-000181",
+        "max_run_ft": 65.6,
+        "cable": "CAT6 SFTP/SSTP",
+        "notes": "Custom-length runs over standard CAT cable up to 20 m (65.6 ft).",
+        "source": "Logitech Rally Accessories Datasheet (rally-accessories-datasheet.pdf, current edition)",
+        "verified": "2026-12-11"
+      },
+      "pickup_conflict": "Current accessories datasheet: 'Pickup range: 15 ft / 4.5m'. 2018 edition: '15 ft / 4.5m diameter'."
     },
     "controller": {
       "model": "Logitech Tap IP",

@@ -1,6 +1,7 @@
 // AV schematic model for one setup: devices, ports, cables, power and data needs, display elevation.
 // Pure logic. Mirrors integrator drawing conventions: device tags (VB-01), cable IDs by signal (V101, N101, P101),
 // zones (above table, below table, display wall). Anything a datasheet doesn't state is marked "not stated".
+import type { Product } from '../catalog/types'
 import { tableRunFt } from './bom'
 import { sizeDisplay, type DisplayPlan } from './display'
 import type { Mode, RoomPlan } from './layout'
@@ -90,6 +91,19 @@ export interface Schematic {
   /** Distance from the table connection point to the display wall, routing included. */
   tableRunFt: number
   notes: string[]
+}
+
+/**
+ * Rally Mic Pod Extension Cables needed for the hub-to-bar run: the hub's captive cable covers the first stretch,
+ * each extension adds its length, up to the bar's published maximum.
+ */
+export function micExtension(pods: Product['companions']['mic_pods'], runFt: number) {
+  const captive = pods.hub?.cable_ft ?? pods.cable_ft ?? 0
+  const ext = pods.extension
+  if (runFt <= captive) return { extensions: 0, tooLong: false }
+  if (!ext) return { extensions: 0, tooLong: true }
+  const n = Math.ceil((runFt - captive) / ext.length_ft)
+  return n <= ext.max_count ? { extensions: n, tooLong: false } : { extensions: 0, tooLong: true }
 }
 
 /** Hubs needed for a number of pods; when hubs chain, one input on each is used by the next hub. */
@@ -284,16 +298,25 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
       hubTags.push(tag)
       add({ tag, title: 'Mic pod hub', maker: p.brand, model: hub.model, zone: 'below-table' })
     }
+    const ext = micExtension(podSpec, run)
     hubTags.forEach((tag, h) => {
       const toBar = h === 0
-      const over = toBar && hub.cable_ft !== undefined && run > hub.cable_ft
+      const captive = `Hub captive 12-pin cable${hub.cable_ft ? ` (${hub.cable_ft} ft)` : ''}`
+      let type = captive
+      let note: string | undefined
+      if (toBar && ext.extensions > 0 && podSpec.extension) {
+        type = `${captive} + ${ext.extensions} × ${podSpec.extension.model} (${podSpec.extension.part_number}, ${podSpec.extension.length_ft} ft)`
+        note = `Run ≈ ${run} ft; extension fits standard 19 mm conduit`
+      } else if (toBar && ext.tooLong) {
+        note = podSpec.cat_coupler
+          ? `Run ≈ ${run} ft exceeds the extension limit: use ${podSpec.cat_coupler.model} (${podSpec.cat_coupler.part_number}) with ${podSpec.cat_coupler.cable}, max ${podSpec.cat_coupler.max_run_ft} ft`
+          : `Run ≈ ${run} ft is longer than the captive cable and no extension is listed`
+      }
       link('audio', [tag, 'OUT', '12-PIN'], toBar ? ['VB-01', 'MIC POD IN', '12-PIN'] : [hubTags[h - 1], `IN ${hub.inputs}`, '12-PIN'], {
-        type: `Hub captive 12-pin cable${hub.cable_ft ? ` (${hub.cable_ft} ft)` : ''}`,
+        type,
         lengthFt: toBar ? run : hub.cable_ft ?? null,
         basis: toBar ? 'estimate' : 'catalog',
-        note: over
-          ? `Run ≈ ${run} ft is longer than the ${hub.cable_ft} ft captive cable: an extension is needed (not listed in the provided datasheets)`
-          : undefined,
+        note,
       })
     })
   }

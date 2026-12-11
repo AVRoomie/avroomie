@@ -85,7 +85,9 @@ describe('bill of materials', () => {
   })
 
   it('marks cable lengths as estimates', () => {
-    expect(lines.filter((l) => l.category === 'Cabling').every((l) => l.basis === 'estimate')).toBe(true)
+    // Lengths written as "~N ft" are estimates; catalog parts (like a 32.8 ft extension) are not.
+    expect(lines.filter((l) => l.item.includes('~')).every((l) => l.basis === 'estimate')).toBe(true)
+    expect(lines.some((l) => l.item.startsWith('Rally Mic Pod Extension Cable') && l.basis === 'catalog')).toBe(true)
   })
 
   it('exports CSV with the disclaimer and escaped cells', () => {

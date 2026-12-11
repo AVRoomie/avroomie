@@ -96,7 +96,7 @@
   },
   "power": {
     "bar": "External auto-sensing AC adapter, 37 VA",
-    "controller": "TC10: PoE 802.3at Class 0 (TC10 data sheet)",
+    "controller": "TC10: PoE IEEE 802.3at Class 0 (2025 datasheet)",
     "source": "datasheet",
     "verified": "2026-12-11"
   },
@@ -112,15 +112,17 @@
     "controller": {
       "model": "Poly TC10",
       "included": false,
-      "connection": "PoE network: 802.3at Class 0 over a single Cat5e LAN cable (included)",
+      "connection": "PoE network: IEEE 802.3at Class 0 over a single RJ-45 cable (included; Cat5e per 2022 data sheet)",
       "notes": "Product page also lists TC8 as supported. TC10 connection method not stated in these documents.",
       "source": "datasheet + product_page",
       "verified": "2026-12-11",
       "part_numbers": {
-        "black": "2200-37860-001",
-        "white": "2200-37760-001"
+        "White (2025)": "875J5AA",
+        "Black (2022)": "2200-37860-001",
+        "White (2022)": "2200-37760-001"
       },
-      "connection_source": "https://www.poly.com/tc10 (Poly TC10 Data Sheet, 2022)"
+      "connection_source": "Poly TC10 White Touch Controller Datasheet (HP, March 2025); https://www.poly.com/tc10 (Poly TC10 Data Sheet, 2022)",
+      "certifications": "Certified for Microsoft Teams and Zoom (2025 datasheet)"
     },
     "table_connectivity": {
       "options": [],

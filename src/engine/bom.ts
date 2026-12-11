@@ -1,7 +1,7 @@
 // Bill of materials for one setup (spec §14). Pure logic.
 // Catalog items come from manufacturer data; cable lengths and display sizes are labelled estimates.
 import { sizeDisplay } from './display'
-import { hubsNeeded } from './schematic'
+import { hubsNeeded, micExtension } from './schematic'
 import type { Mode, RoomPlan } from './layout'
 import { farthestSeatFt, type Recommendation } from './recommend'
 
@@ -54,6 +54,25 @@ export function buildBom(r: Recommendation, plan: RoomPlan, mode: Mode, displays
       purpose: 'Under-table hub: pods daisy-chain through it to the bar',
       basis: 'catalog',
     })
+    const ext = micExtension(p.companions.mic_pods, run)
+    const spec = p.companions.mic_pods
+    if (ext.extensions > 0 && spec.extension) {
+      lines.push({
+        category: 'Cabling',
+        item: `${spec.extension.model} (${spec.extension.part_number}), ${spec.extension.length_ft} ft`,
+        qty: ext.extensions,
+        purpose: `Hub to bar: run ≈ ${run} ft is longer than the hub's captive cable`,
+        basis: 'catalog',
+      })
+    } else if (ext.tooLong && spec.cat_coupler) {
+      lines.push({
+        category: 'Cabling',
+        item: `${spec.cat_coupler.model} (${spec.cat_coupler.part_number}) + ${spec.cat_coupler.cable}`,
+        qty: 1,
+        purpose: `Hub to bar: run ≈ ${run} ft exceeds the extension cable limit`,
+        basis: 'catalog',
+      })
+    }
   }
 
   for (const a of r.addOns) {
