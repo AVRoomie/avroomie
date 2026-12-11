@@ -33,7 +33,13 @@ describe('mic pod choice', () => {
   })
 
   it('does not claim a reach when the pod range is unpublished', () => {
-    expect(explain(rally, input, { micPods: 1 }).coverage.reachFt).toBeNull()
+    expect(explain(byId('yealink-meetingbar-a50'), input, { micPods: 1 }).coverage.reachFt).toBeNull()
+  })
+
+  it('uses the Rally Mic Pod published range (7.5 ft radius) for coverage', () => {
+    const r = explain(rally, input, { micPods: 1 })
+    expect(r.coverage.podRangeFt).toBe(7.5)
+    expect(r.coverage.coversTable).toBe(true)
   })
 
   it('allows only 1 pod when expansion exists but no max is published', () => {

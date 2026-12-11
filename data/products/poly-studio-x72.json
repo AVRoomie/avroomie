@@ -96,7 +96,7 @@
   },
   "power": {
     "bar": "External auto-sensing AC adapter, 37 VA",
-    "controller": null,
+    "controller": "TC10: PoE 802.3at Class 0 (TC10 data sheet)",
     "source": "datasheet",
     "verified": "2026-12-11"
   },
@@ -112,10 +112,15 @@
     "controller": {
       "model": "Poly TC10",
       "included": false,
-      "connection": null,
+      "connection": "PoE network: 802.3at Class 0 over a single Cat5e LAN cable (included)",
       "notes": "Product page also lists TC8 as supported. TC10 connection method not stated in these documents.",
       "source": "datasheet + product_page",
-      "verified": "2026-12-11"
+      "verified": "2026-12-11",
+      "part_numbers": {
+        "black": "2200-37860-001",
+        "white": "2200-37760-001"
+      },
+      "connection_source": "https://www.poly.com/tc10 (Poly TC10 Data Sheet, 2022)"
     },
     "table_connectivity": {
       "options": [],

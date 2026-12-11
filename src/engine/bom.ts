@@ -1,6 +1,7 @@
 // Bill of materials for one setup (spec §14). Pure logic.
 // Catalog items come from manufacturer data; cable lengths and display sizes are labelled estimates.
 import { sizeDisplay } from './display'
+import { hubsNeeded } from './schematic'
 import type { Mode, RoomPlan } from './layout'
 import { farthestSeatFt, type Recommendation } from './recommend'
 
@@ -40,6 +41,17 @@ export function buildBom(r: Recommendation, plan: RoomPlan, mode: Mode, displays
       item: r.micPods.model ?? 'Expansion microphone',
       qty: r.micPods.chosen,
       purpose: 'Pick up voices at the far end of the table',
+      basis: 'catalog',
+    })
+  }
+
+  const hub = p.companions.mic_pods.hub
+  if (hub && r.micPods.chosen > 0) {
+    lines.push({
+      category: 'Microphones',
+      item: `${hub.model}${hub.part_number ? ` (${hub.part_number})` : ''}`,
+      qty: hubsNeeded(r.micPods.chosen, hub.inputs),
+      purpose: 'Under-table hub: pods daisy-chain through it to the bar',
       basis: 'catalog',
     })
   }

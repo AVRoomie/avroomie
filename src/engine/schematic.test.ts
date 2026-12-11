@@ -3,7 +3,7 @@ import { PRODUCTS } from '../catalog'
 import { displayDimensions, sizeDisplay, STANDARD_SIZES_IN } from './display'
 import { planRoom } from './layout'
 import { explain } from './recommend'
-import { buildSchematic } from './schematic'
+import { buildSchematic, hubsNeeded } from './schematic'
 
 const byId = (id: string) => PRODUCTS.find((p) => p.id === id)!
 const setup = (id: string, seats: number, mode: 'BYOD' | 'MTR', displays: 1 | 2, micPods?: number) => {
@@ -72,10 +72,35 @@ describe('schematic', () => {
     expect(s.cables.find((c) => c.from.tag === 'LAP-01')?.to.tag).toBe('VB-01')
   })
 
-  it('draws one table microphone per chosen pod', () => {
+  it('Logitech mic pods daisy-chain through the Mic Pod Hub to the bar', () => {
+    const s = setup('logitech-rally-bar-tap-ip', 16, 'MTR', 1, 2)
+    expect(s.devices.filter((d) => d.tag.startsWith('MIC-'))).toHaveLength(2)
+    expect(s.cables.filter((c) => c.from.tag.startsWith('MIC-')).every((c) => c.to.tag === 'HUB-01')).toBe(true)
+    const hubToBar = s.cables.find((c) => c.from.tag === 'HUB-01')!
+    expect(hubToBar.to.tag).toBe('VB-01')
+    expect(hubToBar.note).toMatch(/extension/) // run is longer than the 9.6 ft captive cable
+  })
+
+  it('three pods share one hub with no port used twice', () => {
     const s = setup('logitech-rally-bar-tap-ip', 16, 'MTR', 1, 3)
-    expect(s.devices.filter((d) => d.tag.startsWith('MIC-'))).toHaveLength(3)
-    expect(s.cables.filter((c) => c.signal === 'audio')).toHaveLength(3)
+    const hubPorts = s.cables.filter((c) => c.to.tag === 'HUB-01').map((c) => c.to.port)
+    expect(new Set(hubPorts).size).toBe(3)
+    expect(hubsNeeded(3, 3)).toBe(1)
+    expect(hubsNeeded(4, 3)).toBe(2)
+    expect(hubsNeeded(5, 3)).toBe(2)
+  })
+
+  it('Logitech Extend display side feeds the bar with HDMI and USB and has its own power', () => {
+    const s = setup('logitech-rally-bar-mini', 8, 'BYOD', 1)
+    const fromRx = s.cables.filter((c) => c.from.tag === 'RX-01')
+    expect(fromRx.map((c) => c.signal).sort()).toEqual(['power', 'usb', 'video'])
+  })
+
+  it('Poly TC10 runs on PoE over Cat5e', () => {
+    const s = setup('poly-studio-x72', 16, 'MTR', 1)
+    const c = s.cables.find((x) => x.from.tag === 'TP-01')!
+    expect(c.to.tag).toBe('NET-01')
+    expect(c.type).toMatch(/Cat5e/)
   })
 
   it('places the display bottom above the camera lens', () => {

@@ -92,6 +92,12 @@ export interface Schematic {
   notes: string[]
 }
 
+/** Hubs needed for a number of pods; when hubs chain, one input on each is used by the next hub. */
+export function hubsNeeded(pods: number, inputs: number): number {
+  if (pods <= 0) return 0
+  return pods <= inputs ? 1 : Math.ceil((pods - 1) / (inputs - 1))
+}
+
 export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, displays: 1 | 2): Schematic {
   const p = r.product
   const devices: Device[] = []
@@ -194,12 +200,29 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
       note: pd.pd_requires,
     })
     link('power', ['PSU-01', 'AC', 'AC'], tableOutlet(), { type: 'AC', lengthFt: null, basis: 'estimate' })
-    link('usb', ['RX-01', 'TO BAR', '—'], ['VB-01', 'EXTEND', '—'], {
-      type: 'Per manufacturer',
-      lengthFt: null,
-      basis: 'not stated',
-      note: 'Display-side connection to the bar is not detailed in the catalog datasheets',
-    })
+    const rx = pd.display_side
+    if (rx) {
+      link('video', ['RX-01', 'HDMI OUT', 'HDMI'], ['VB-01', 'HDMI IN', 'HDMI'], {
+        type: 'HDMI, high speed',
+        lengthFt: 6,
+        basis: 'estimate',
+        note: `RX: ${rx.to_bar[0]}`,
+      })
+      link('usb', ['RX-01', 'USB', 'USB-A'], ['VB-01', 'USB (EXTEND)', 'USB'], {
+        type: 'USB 2.0',
+        lengthFt: 6,
+        basis: 'estimate',
+        note: rx.wiring_diagram ? `Port on the bar per ${rx.wiring_diagram}` : undefined,
+      })
+      link('power', ['RX-01', 'POWER', 'DC'], ['REC-01', 'OUTLET', 'AC'], { type: 'Included power supply', lengthFt: null, basis: 'catalog', note: rx.power })
+    } else {
+      link('usb', ['RX-01', 'TO BAR', '—'], ['VB-01', 'EXTEND', '—'], {
+        type: 'Per manufacturer',
+        lengthFt: null,
+        basis: 'not stated',
+        note: 'Display-side connection to the bar is not detailed in the catalog datasheets',
+      })
+    }
   } else if (pd && ctl.model && pd.model.startsWith(ctl.model)) {
     // One table console that is both touch controller and laptop USB-C (e.g. Yealink CTP25)
     add({ tag: 'TP-01', title: 'Table console', maker: p.brand, model: ctl.model, zone: 'above-table' })
@@ -240,25 +263,62 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
     })
     if (poeCtl) {
       link('network', ['TP-01', 'LAN (PoE)', 'RJ45'], ['NET-01', 'PORT (PoE)', 'RJ45'], {
-        type: 'Cat6',
+        type: /Cat5e/i.test(ctl.connection ?? '') ? 'Cat5e (min.)' : 'Cat6',
         lengthFt: run,
         basis: 'estimate',
-        note: p.power?.controller ?? undefined,
+        note: ctl.connection ?? p.power?.controller ?? undefined,
       })
       tableDataDrop = true
     }
   }
 
   // Extra microphones
+  const podSpec = p.companions.mic_pods
+  const hub = podSpec.hub
+  const hubTags: string[] = []
+  if (hub && r.micPods.chosen > 0) {
+    // Pods plug into hubs under the table; each hub uses its captive cable to reach the bar or the previous hub.
+    const hubs = hubsNeeded(r.micPods.chosen, hub.inputs)
+    for (let h = 1; h <= hubs; h++) {
+      const tag = `HUB-0${h}`
+      hubTags.push(tag)
+      add({ tag, title: 'Mic pod hub', maker: p.brand, model: hub.model, zone: 'below-table' })
+    }
+    hubTags.forEach((tag, h) => {
+      const toBar = h === 0
+      const over = toBar && hub.cable_ft !== undefined && run > hub.cable_ft
+      link('audio', [tag, 'OUT', '12-PIN'], toBar ? ['VB-01', 'MIC POD IN', '12-PIN'] : [hubTags[h - 1], `IN ${hub.inputs}`, '12-PIN'], {
+        type: `Hub captive 12-pin cable${hub.cable_ft ? ` (${hub.cable_ft} ft)` : ''}`,
+        lengthFt: toBar ? run : hub.cable_ft ?? null,
+        basis: toBar ? 'estimate' : 'catalog',
+        note: over
+          ? `Run ≈ ${run} ft is longer than the ${hub.cable_ft} ft captive cable: an extension is needed (not listed in the provided datasheets)`
+          : undefined,
+      })
+    })
+  }
   for (let i = 1; i <= r.micPods.chosen; i++) {
     add({ tag: `MIC-0${i}`, title: 'Table microphone', maker: p.brand, model: r.micPods.model ?? 'Expansion mic', zone: 'above-table' })
     const pos = r.coverage.podPositionsFt[i - 1] ?? plan.table.frontGapFt
-    link('audio', [`MIC-0${i}`, 'MIC', '—'], ['VB-01', 'MIC IN', '—'], {
-      type: 'Manufacturer mic cable',
-      lengthFt: Math.ceil(pos + 10),
-      basis: 'estimate',
-      note: 'Topology (daisy-chain or home-run) per manufacturer',
-    })
+    if (hub) {
+      // One hub: every input takes a pod. Several hubs: the last input of each chains to the next hub.
+      const single = hubTags.length === 1
+      const h = single ? 0 : Math.min(Math.floor((i - 1) / (hub.inputs - 1)), hubTags.length - 1)
+      const input = single ? i : ((i - 1) % (hub.inputs - 1)) + 1
+      link('audio', [`MIC-0${i}`, 'MIC', '12-PIN'], [hubTags[h], `IN ${input}`, '12-PIN'], {
+        type: `Pod captive 12-pin cable${podSpec.cable_ft ? ` (${podSpec.cable_ft} ft)` : ''}`,
+        lengthFt: podSpec.cable_ft ?? null,
+        basis: 'catalog',
+        note: podSpec.topology,
+      })
+    } else {
+      link('audio', [`MIC-0${i}`, 'MIC', '—'], ['VB-01', 'MIC IN', '—'], {
+        type: 'Manufacturer mic cable',
+        lengthFt: Math.ceil(pos + 10),
+        basis: 'estimate',
+        note: 'Topology (daisy-chain or home-run) not stated by the manufacturer',
+      })
+    }
   }
 
   // Power and data requirements, derived from the cables

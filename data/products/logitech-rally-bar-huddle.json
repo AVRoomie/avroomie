@@ -105,7 +105,30 @@
           "max_run_requires": "Cat6a cable",
           "laptop_requires": "USB-C port with DisplayPort Alt Mode",
           "source": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)",
-          "verified": "2026-12-11"
+          "verified": "2026-12-11",
+          "display_side": {
+            "to_bar": [
+              "HDMI 2.0 4K60",
+              "USB 2.0 Type-A"
+            ],
+            "power": "Included auto-sensing power supply, 48V 0.5A",
+            "ports": [
+              "HDMI 2.0 4K60 4:4:4",
+              "2x USB 2.0 Type A",
+              "Micro USB management",
+              "Logitech Extend Power",
+              "RJ45 to Table Side (TX)"
+            ],
+            "wiring_diagram": "https://www.logitech.com/support/extend-wiring-diagram",
+            "source": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)",
+            "verified": "2026-12-11"
+          },
+          "table_side_ports": [
+            "Secured USB-C (to laptop)",
+            "USB-C (optional power supply)",
+            "RJ45 to Display Side (RX)"
+          ],
+          "part_number_note": "Another edition of the Extend datasheet lists part number 952-000199."
         }
       ]
     },

@@ -13,6 +13,7 @@ export interface TableOption {
   laptop_requires?: string
   max_run_m?: number
   max_run_requires?: string
+  display_side?: { to_bar: string[]; power: string; wiring_diagram?: string }
 }
 
 export interface Product {
@@ -39,7 +40,15 @@ export interface Product {
     max_in_mtr: number | null
   }
   companions: {
-    mic_pods: { supported: boolean | null; model: string | null; max: number | null; pickup_range_ft?: number | null }
+    mic_pods: {
+      supported: boolean | null
+      model: string | null
+      max: number | null
+      pickup_range_ft?: number | null
+      cable_ft?: number
+      hub?: { model: string; part_number?: string; inputs: number; cable_ft?: number }
+      topology?: string
+    }
     controller: { model: string | null; included: boolean; included_in_kit?: string; connection?: string | null }
     table_connectivity: { options: TableOption[] }
   }

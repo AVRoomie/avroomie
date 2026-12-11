@@ -96,7 +96,25 @@
       "field_note": {
         "by": "Project owner (AV field experience)",
         "date": "2026-12-11"
-      }
+      },
+      "part_number": "989-000430",
+      "pickup_range_ft": 7.5,
+      "pickup_note": "Datasheet: 'Pickup range: 15 ft / 4.5m diameter', so 7.5 ft radius from each pod.",
+      "cable_ft": 9.6,
+      "hub": {
+        "model": "Rally Mic Pod Hub",
+        "part_number": "939-001647",
+        "inputs": 3,
+        "cable_ft": 9.6,
+        "notes": "'Three 12-pin connections for any combination of Rally Mic Pods or additional Rally Mic Pod Hubs'; captive 9.6 ft (2.95m) 12-pin cable."
+      },
+      "topology": "Daisy-chain through the Rally Mic Pod Hub under the table",
+      "topology_field_note": {
+        "by": "Project owner (AV field experience)",
+        "date": "2026-12-11",
+        "note": "Mic pods daisy-chain using the Rally Mic Pod Hub."
+      },
+      "pods_source": "Logitech Rally Accessories Datasheet (Nov 2018), rally-acessories-datasheet.ENG.pdf"
     },
     "controller": {
       "model": "Logitech Tap IP",
@@ -118,7 +136,30 @@
           "laptop_requires": "USB-C port with DisplayPort Alt Mode",
           "source": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)",
           "verified": "2026-12-11",
-          "usb_pd": true
+          "usb_pd": true,
+          "display_side": {
+            "to_bar": [
+              "HDMI 2.0 4K60",
+              "USB 2.0 Type-A"
+            ],
+            "power": "Included auto-sensing power supply, 48V 0.5A",
+            "ports": [
+              "HDMI 2.0 4K60 4:4:4",
+              "2x USB 2.0 Type A",
+              "Micro USB management",
+              "Logitech Extend Power",
+              "RJ45 to Table Side (TX)"
+            ],
+            "wiring_diagram": "https://www.logitech.com/support/extend-wiring-diagram",
+            "source": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)",
+            "verified": "2026-12-11"
+          },
+          "table_side_ports": [
+            "Secured USB-C (to laptop)",
+            "USB-C (optional power supply)",
+            "RJ45 to Display Side (RX)"
+          ],
+          "part_number_note": "Another edition of the Extend datasheet lists part number 952-000199."
         },
         {
           "model": "Logitech Swytch",
