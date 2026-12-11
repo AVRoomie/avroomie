@@ -1,0 +1,136 @@
+{
+  "id": "logitech-rally-bar-mini",
+  "brand": "Logitech",
+  "model": "Rally Bar Mini",
+  "category": "video-bar",
+  "status": "active",
+  "sources": {
+    "datasheet": "Logitech Rally Bar Mini Datasheet (January 2024), logitech.com/RallyBarMini",
+    "extend_datasheet": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)"
+  },
+  "part_numbers": {
+    "value": {
+      "Graphite": "960-001336",
+      "White": "960-001348",
+      "TAA": "960-001563"
+    },
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "coverage": {
+    "room_types": [
+      "small",
+      "medium"
+    ],
+    "max_seats": null,
+    "max_room_length_ft": null,
+    "mic_pickup_range_ft": 23,
+    "source": "datasheet",
+    "notes": "'Premier video bar for small to medium meeting rooms'; 'Pickup Range: 23 ft (7 m)'.",
+    "verified": "2026-12-11"
+  },
+  "modes": {
+    "byod": true,
+    "byod_connection": "USB to laptop; single-cable table USB-C via Logitech Extend",
+    "mtr": true,
+    "mtr_compute": "appliance",
+    "mtr_platform": "Microsoft Teams Rooms on Android (appliance mode)",
+    "source": "datasheet + extend_datasheet",
+    "notes": "Datasheet: 'use Rally Bar Mini as a meeting room appliance, in USB mode connected to a meeting room PC, or connect via laptop'. Extend datasheet: Rally Bar family for Teams Rooms on Android.",
+    "verified": "2026-12-11"
+  },
+  "displays": {
+    "max_in_byod": null,
+    "max_in_mtr": 2,
+    "max_resolution": "1080p",
+    "source": "datasheet",
+    "notes": "'HDMI Out: 2 (up to 1080p)'. Not broken down by mode.",
+    "verified": "2026-12-11"
+  },
+  "ports": {
+    "value": [
+      {
+        "type": "HDMI out",
+        "qty": 2
+      },
+      {
+        "type": "HDMI in",
+        "qty": 1
+      },
+      {
+        "type": "USB 3.0 Type-A",
+        "qty": 3
+      },
+      {
+        "type": "USB 3.0 Type-C",
+        "qty": 1
+      },
+      {
+        "type": "Ethernet 10/100/1G",
+        "qty": 1
+      },
+      {
+        "type": "Mic pod input",
+        "qty": 1
+      }
+    ],
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "power": {
+    "bar": "External power supply, 100-240V in, 19V 4.74A out",
+    "controller": null,
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "companions": {
+    "mic_pods": {
+      "supported": true,
+      "model": "Rally Mic Pod",
+      "max": 3,
+      "source": "datasheet",
+      "verified": "2026-12-11"
+    },
+    "controller": {
+      "model": "Logitech Tap IP",
+      "included": false,
+      "source": "datasheet",
+      "verified": "2026-12-11"
+    },
+    "table_connectivity": {
+      "options": [
+        {
+          "model": "Logitech Extend",
+          "part_number": "952-000188",
+          "included": false,
+          "usb_pd": true,
+          "usb_pd_watts": 100,
+          "pd_requires": "Standard USB-C power adapter connected to the Table Side (TX) box, not included",
+          "max_run_m": 100,
+          "max_run_requires": "Cat6a cable",
+          "laptop_requires": "USB-C port with DisplayPort Alt Mode",
+          "source": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)",
+          "verified": "2026-12-11"
+        }
+      ]
+    },
+    "extend_kit": {
+      "model": "Logitech Extend",
+      "part_number": "952-000188",
+      "source": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)",
+      "verified": "2026-12-11"
+    }
+  },
+  "mounting": {
+    "options": [
+      "table stand",
+      "Wall Mount for Video Bars",
+      "TV Mount for Video Bars"
+    ],
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "where_to_buy": {
+    "partner_locator": "https://www.logitech.com/en-nz/resellers/find-a-reseller.html?businessType=vc"
+  }
+}

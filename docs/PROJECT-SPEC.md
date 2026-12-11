@@ -24,7 +24,7 @@ A free, open-source, brand-neutral web app that helps AV techs, designers, and c
 - One rectangular table (boat-shaped table is a stretch goal)
 - **One or two displays**
 - Two operating modes: **BYOD** (bring your own device) and **MTR** (Microsoft Teams Rooms appliance)
-- Video bars from: **Logitech** (Rally Bar, Rally Bar Mini), **HP/Poly** (Studio bar series), **Jabra** (PanaCast 50), **Crestron** (video bar, model TBD), **Yealink** (MeetingBar series, model TBD)
+- Video bars from: **Logitech** (Rally Bar, Rally Bar Mini, Rally Bar Huddle), **HP/Poly** (Studio bar series), **Jabra** (PanaCast 50), **Crestron** (video bar, model TBD), **Yealink** (MeetingBar series, model TBD)
 - Companion devices: table mic pods, room touch controller/tablet (brand-matched), Logitech Extend where applicable, table connectivity
 - **Table connectivity is USB-C only**, ideally a single cable that also charges the laptop (see §9)
 - Bill of materials (BOM) with export

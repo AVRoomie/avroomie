@@ -86,11 +86,20 @@ describe('recommend with the real catalog', () => {
     for (const r of recommend(PRODUCTS, largeMtr).recommended) expect(r.notes.length).toBeGreaterThan(0)
   })
 
-  it('a huddle room gets no large-room bars and says why', () => {
+  it('a huddle room gets huddle bars, and large-room bars are ruled out with reasons', () => {
     const huddle = { ...largeMtr, plan: planRoom({ seats: 3, displays: 1, mode: 'MTR' })! }
     const { recommended, excluded } = recommend(PRODUCTS, huddle)
-    expect(recommended).toHaveLength(0)
-    expect(excluded.every((e) => e.reasons.length > 0)).toBe(true)
+    const ids = recommended.map((r) => r.product.id)
+    expect(ids).toContain('logitech-rally-bar-huddle')
+    expect(ids).toContain('poly-studio-x32')
+    expect(ids).not.toContain('poly-studio-x72')
+    expect(excluded.find((e) => e.product.id === 'poly-studio-x72')!.reasons[0]).toMatch(/not huddle/)
+  })
+
+  it('a 1-display-only bar is ruled out when two displays are asked for', () => {
+    const twoDisplays = { ...largeMtr, displays: 2 as const, plan: planRoom({ seats: 3, displays: 2, mode: 'MTR' })! }
+    const huddleBar = recommend(PRODUCTS, twoDisplays).excluded.find((e) => e.product.id === 'logitech-rally-bar-huddle')
+    expect(huddleBar?.reasons).toContain('Supports 1 display in MTR')
   })
 
   it('lists a device that is both controller and table USB-C only once', () => {

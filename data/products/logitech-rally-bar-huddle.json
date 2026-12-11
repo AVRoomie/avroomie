@@ -1,0 +1,131 @@
+{
+  "id": "logitech-rally-bar-huddle",
+  "brand": "Logitech",
+  "model": "Rally Bar Huddle",
+  "category": "video-bar",
+  "status": "active",
+  "sources": {
+    "datasheet": "Logitech Rally Bar Huddle Datasheet (June 2023), logitech.com/rallybarhuddle",
+    "extend_datasheet": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)"
+  },
+  "part_numbers": {
+    "value": {
+      "Rally Bar Huddle": "960-001485"
+    },
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "coverage": {
+    "room_types": [
+      "huddle",
+      "small"
+    ],
+    "max_seats": null,
+    "max_room_length_ft": null,
+    "mic_pickup_range_ft": 23,
+    "source": "datasheet",
+    "notes": "'All-in-one video bar for huddle and small rooms'; 'Pickup Range: Up to 23 ft (7m)'.",
+    "verified": "2026-12-11"
+  },
+  "modes": {
+    "byod": true,
+    "byod_connection": "USB to laptop ('connect via laptop'); single-cable table USB-C via Logitech Extend",
+    "mtr": true,
+    "mtr_compute": "appliance",
+    "mtr_platform": "Microsoft Teams Rooms on Android (appliance mode)",
+    "source": "datasheet + extend_datasheet",
+    "notes": "Datasheet: 'use Rally Bar Huddle as a meeting room appliance, in USB mode connected to a meeting room PC, or connect via laptop'. Extend datasheet lists Rally Bar Huddle as verified and the Rally Bar family for Teams Rooms on Android. Appliance mode needs a room software license (not included).",
+    "verified": "2026-12-11"
+  },
+  "displays": {
+    "max_in_byod": 1,
+    "max_in_mtr": 1,
+    "max_resolution": "1080p",
+    "source": "datasheet",
+    "notes": "'Displays Supported: 1 (2nd display support is coming soon)'.",
+    "verified": "2026-12-11"
+  },
+  "ports": {
+    "value": [
+      {
+        "type": "HDMI out",
+        "qty": 1
+      },
+      {
+        "type": "HDMI in",
+        "qty": 1
+      },
+      {
+        "type": "USB 3.1 Type-A",
+        "qty": 1
+      },
+      {
+        "type": "USB 3.1 Type-C",
+        "qty": 1
+      },
+      {
+        "type": "Ethernet 10/100/1G",
+        "qty": 1
+      }
+    ],
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "power": {
+    "bar": "External power supply, 100-240V in, 19V 2.1A out",
+    "controller": null,
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "companions": {
+    "mic_pods": {
+      "supported": null,
+      "model": null,
+      "max": null,
+      "notes": "No add-on microphones listed in the datasheet.",
+      "source": "datasheet",
+      "verified": "2026-12-11"
+    },
+    "controller": {
+      "model": "Logitech Tap IP",
+      "included": false,
+      "source": "datasheet",
+      "verified": "2026-12-11"
+    },
+    "table_connectivity": {
+      "options": [
+        {
+          "model": "Logitech Extend",
+          "part_number": "952-000188",
+          "included": false,
+          "usb_pd": true,
+          "usb_pd_watts": 100,
+          "pd_requires": "Standard USB-C power adapter connected to the Table Side (TX) box, not included",
+          "max_run_m": 100,
+          "max_run_requires": "Cat6a cable",
+          "laptop_requires": "USB-C port with DisplayPort Alt Mode",
+          "source": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)",
+          "verified": "2026-12-11"
+        }
+      ]
+    },
+    "extend_kit": {
+      "model": "Logitech Extend",
+      "part_number": "952-000188",
+      "source": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)",
+      "verified": "2026-12-11"
+    }
+  },
+  "mounting": {
+    "options": [
+      "Multi Mount (included): wall, table or above display",
+      "Wall Mount for Video Bars",
+      "TV Mount for Video Bars"
+    ],
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "where_to_buy": {
+    "partner_locator": "https://www.logitech.com/en-nz/resellers/find-a-reseller.html?businessType=vc"
+  }
+}

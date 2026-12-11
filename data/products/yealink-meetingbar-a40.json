@@ -1,0 +1,135 @@
+{
+  "id": "yealink-meetingbar-a40",
+  "brand": "Yealink",
+  "model": "MeetingBar A40",
+  "category": "video-bar",
+  "status": "active",
+  "sources": {
+    "datasheet": "Yealink MeetingBar A40 Datasheet (PDF)"
+  },
+  "part_numbers": {
+    "value": {
+      "A40 + VCR11 remote": "A40-010",
+      "A40 + CTP25 touch console": "A40-031"
+    },
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "coverage": {
+    "room_types": [
+      "small",
+      "medium"
+    ],
+    "max_seats": null,
+    "max_room_length_ft": null,
+    "mic_pickup_range_ft": 13,
+    "source": "datasheet",
+    "notes": "'for Small to Medium Rooms'. Pickup: '6-meter pickup distance, 4-meter high-quality pickup distance' (13 ft = 4 m high-quality, used here, matching how A50 uses its premium range).",
+    "verified": "2026-12-11"
+  },
+  "modes": {
+    "byod": true,
+    "byod_connection": "USB 3.0 Type-C on the bar; CTP25 console in kit A40-031",
+    "mtr": true,
+    "mtr_compute": "appliance",
+    "mtr_platform": "Microsoft Teams Rooms on Android (Android 13, MDEP)",
+    "source": "datasheet",
+    "notes": "'supports native Teams'; 'After entering BYOD mode, you can take MeetingBar A40 as the peripherals'.",
+    "verified": "2026-12-11"
+  },
+  "displays": {
+    "max_in_byod": null,
+    "max_in_mtr": 2,
+    "max_resolution": "4K30",
+    "source": "datasheet",
+    "notes": "'2x HDMI-out'.",
+    "verified": "2026-12-11"
+  },
+  "ports": {
+    "value": [
+      {
+        "type": "HDMI out",
+        "qty": 2
+      },
+      {
+        "type": "USB 2.0 Type-A",
+        "qty": 1
+      },
+      {
+        "type": "USB 2.0 Type-C",
+        "qty": 2
+      },
+      {
+        "type": "USB 3.0 Type-C (video input)",
+        "qty": 1
+      },
+      {
+        "type": "Ethernet 10/100/1000",
+        "qty": 1
+      },
+      {
+        "type": "Yealink VCH (RJ-45)",
+        "qty": 1
+      },
+      {
+        "type": "3.5 mm line-in/line-out",
+        "qty": 1
+      }
+    ],
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "power": {
+    "bar": "External power adapter (wattage not stated)",
+    "controller": "A40-031 kit includes a 65W PD power adapter for the CTP25",
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "companions": {
+    "mic_pods": {
+      "supported": true,
+      "model": null,
+      "max": 2,
+      "notes": "'Supports 2 expansion microphones'; model not named.",
+      "source": "datasheet",
+      "verified": "2026-12-11"
+    },
+    "controller": {
+      "model": "Yealink CTP25",
+      "included": false,
+      "included_in_kit": "A40-031",
+      "source": "datasheet",
+      "verified": "2026-12-11"
+    },
+    "table_connectivity": {
+      "options": [
+        {
+          "model": "Yealink CTP25 (USB-C)",
+          "included": false,
+          "included_in_kit": "A40-031",
+          "usb_pd": null,
+          "usb_pd_watts": null,
+          "notes": "Kit includes a USB C to C cable and 65W PD adapter for the CTP25, but laptop charging is not stated in the A40 datasheet."
+        }
+      ],
+      "source": "datasheet",
+      "verified": "2026-12-11"
+    },
+    "extend_kit": {
+      "model": null,
+      "notes": null
+    }
+  },
+  "mounting": {
+    "options": [
+      "wall mount (included)",
+      "TV-Clip Mount (included)",
+      "VB-TabletopMount-01 (optional)"
+    ],
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "where_to_buy": {
+    "partner_locator": "https://www.yealink.com/en/partner-reseller-search"
+  }
+}

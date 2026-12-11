@@ -127,7 +127,7 @@ function App() {
               </ul>
 
               <p className="note">
-                Layout rules and tier ranges are starting defaults, not yet validated. Catalog: {PRODUCTS.length} bars so far, for medium and large rooms; more sizes coming.
+                Layout rules and tier ranges are starting defaults, not yet validated. Catalog: {PRODUCTS.length} video bars, every value sourced from manufacturer datasheets.
               </p>
             </>
           )}
