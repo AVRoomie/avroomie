@@ -1,0 +1,152 @@
+{
+  "id": "logitech-rally-bar-tap-ip",
+  "brand": "Logitech",
+  "model": "Rally Bar + Tap IP",
+  "category": "video-bar-kit",
+  "status": "active",
+  "part_numbers": {
+    "value": {
+      "US/CA/MX": "991-000419",
+      "EU/SEA/INDO": "991-000422",
+      "UK/HK": "991-000423",
+      "AUS/NZ": "991-000425"
+    },
+    "source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rally-bar-tap-ip-bundle-datasheet.pdf",
+    "verified": "2026-12-11"
+  },
+  "coverage": {
+    "room_types": [
+      "medium",
+      "large"
+    ],
+    "max_seats": 20,
+    "max_room_length_ft": null,
+    "mic_pickup_range_ft": 15,
+    "source": "https://www.logitech.com/en-nz/products/video-conferencing/room-solutions/rallybar-tapip.991-000425.html",
+    "notes": "max_seats from product page ('up to 20 people'); pickup range 4.5 m (15 ft) from datasheet. No max room dimensions published.",
+    "verified": "2026-12-11"
+  },
+  "modes": {
+    "byod": true,
+    "mtr": true,
+    "mtr_compute": "appliance",
+    "mtr_platform": "Microsoft Teams Rooms on Android",
+    "source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rally-bar-tap-ip-bundle-datasheet.pdf",
+    "notes": "Datasheet: 'appliance mode (no PC required), including ... Microsoft Teams on Android'. BYOD/USB device mode not stated for this kit; Logitech sells Swytch separately for laptop connection. Extend datasheet: 'works in Android-based rooms with the Rally Bar family configured for Microsoft Teams Rooms on Android ... conduct the meeting from their own device'.",
+    "verified": "2026-12-11",
+    "byod_connection": "Via Logitech Extend (sold separately): single USB-C at the table, BYOD Passthrough in Teams Rooms on Android"
+  },
+  "displays": {
+    "max_in_byod": null,
+    "max_in_mtr": 2,
+    "max_resolution": "4K",
+    "source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rally-bar-tap-ip-bundle-datasheet.pdf",
+    "notes": "Datasheet: 'Displays Supported: 2', 'HDMI Out: 2'. Not broken down by mode.",
+    "verified": "2026-12-11"
+  },
+  "ports": {
+    "value": [
+      {
+        "type": "HDMI out",
+        "qty": 2
+      },
+      {
+        "type": "HDMI in",
+        "qty": 1
+      },
+      {
+        "type": "USB 3.0 Type-A",
+        "qty": 3
+      },
+      {
+        "type": "USB 3.0 Type-C",
+        "qty": 1
+      },
+      {
+        "type": "Ethernet 10/100/1G",
+        "qty": 1
+      },
+      {
+        "type": "Mic pod accessory input",
+        "qty": 1
+      }
+    ],
+    "source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rally-bar-tap-ip-bundle-datasheet.pdf",
+    "verified": "2026-12-11"
+  },
+  "power": {
+    "bar": "External power supply, 100-240V in, 19V 4.74A out",
+    "controller": "PoE, IEEE 802.3af Type 1, Class 3 (PoE cable not included)",
+    "source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rally-bar-tap-ip-bundle-datasheet.pdf",
+    "verified": "2026-12-11"
+  },
+  "companions": {
+    "mic_pods": {
+      "supported": true,
+      "model": "Rally Mic Pod",
+      "max": 3,
+      "notes": "Max 3 additional Rally Mic Pods per datasheet; confirmed by field experience (product page's 'up to 4 total' not used).",
+      "source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rally-bar-tap-ip-bundle-datasheet.pdf",
+      "verified": "2026-12-11",
+      "field_note": {
+        "by": "Project owner (AV field experience)",
+        "date": "2026-12-11"
+      }
+    },
+    "controller": {
+      "model": "Logitech Tap IP",
+      "included": true,
+      "connection": "PoE network",
+      "source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rally-bar-tap-ip-bundle-datasheet.pdf",
+      "verified": "2026-12-11"
+    },
+    "table_connectivity": {
+      "options": [
+        {
+          "model": "Logitech Extend",
+          "part_number": "952-000188",
+          "included": false,
+          "usb_pd_watts": 100,
+          "pd_requires": "Standard USB-C power adapter connected to the Table Side (TX) box, not included",
+          "max_run_m": 100,
+          "max_run_requires": "Cat6a cable",
+          "laptop_requires": "USB-C port with DisplayPort Alt Mode",
+          "source": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)",
+          "verified": "2026-12-11"
+        },
+        {
+          "model": "Logitech Swytch",
+          "included": false,
+          "usb_pd_watts": null,
+          "notes": "Datasheets route PC-based rooms to Swytch; Extend is the option for Android/BYOD Rally Bar rooms.",
+          "source": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)",
+          "verified": "2026-12-11"
+        }
+      ],
+      "field_note": {
+        "by": "Project owner (AV field experience)",
+        "date": "2026-12-11",
+        "note": "Laptop charging works with Extend when a USB-C power adapter (e.g. Apple) is connected on the table side."
+      }
+    },
+    "extend_kit": {
+      "model": "Logitech Extend",
+      "part_number": "952-000188",
+      "notes": "Table Side (TX) + Display Side (RX) boxes over category cable; RX connects to the display (HDMI) and the bar (USB).",
+      "source": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)",
+      "verified": "2026-12-11"
+    }
+  },
+  "mounting": {
+    "options": [
+      "table stand (built in)",
+      "TV Mount for Video Bars",
+      "Wall Mount for Video Bars"
+    ],
+    "source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rally-bar-tap-ip-bundle-datasheet.pdf",
+    "verified": "2026-12-11"
+  },
+  "where_to_buy": {
+    "partner_locator": "https://www.logitech.com/en-nz/resellers/find-a-reseller.html?businessType=vc"
+  }
+}

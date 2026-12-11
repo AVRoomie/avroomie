@@ -1,0 +1,139 @@
+{
+  "id": "yealink-meetingbar-a50",
+  "brand": "Yealink",
+  "model": "MeetingBar A50",
+  "category": "video-bar",
+  "status": "active",
+  "sources": {
+    "datasheet": "Yealink MeetingBar A50 Datasheet (PDF, Resources tab of the product page)",
+    "product_page": "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a50"
+  },
+  "part_numbers": {
+    "value": {
+      "A50 + VCR11 remote": "A50-010",
+      "A50 + CTP25 touch console": "A50-031"
+    },
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "coverage": {
+    "room_types": [
+      "medium",
+      "large"
+    ],
+    "max_seats": null,
+    "max_room_length_ft": null,
+    "mic_pickup_range_ft": 26,
+    "source": "datasheet",
+    "notes": "Datasheet title: 'for Medium to Large Rooms'; but its kit table labels both kits 'Small to Medium Meeting Room'. Pickup: '8-meter premium pickup range, 10-meter effective' (26 ft = 8 m premium, used here). No seat count published.",
+    "verified": "2026-12-11",
+    "field_note": {
+      "by": "Project owner (AV field experience)",
+      "date": "2026-12-11",
+      "note": "Treat as medium-to-large; the datasheet's 'Small to Medium' kit label is not used."
+    }
+  },
+  "modes": {
+    "byod": true,
+    "byod_connection": "USB-C at the CTP25 touch console to the laptop (A50-031 kit); USB 3.0 Type-B on the bar",
+    "mtr": true,
+    "mtr_compute": "appliance",
+    "mtr_platform": "Microsoft Teams Rooms on Android (Android 13, MDEP); also MTR on Windows as 'MVC S50' with a PC",
+    "source": "datasheet + product_page",
+    "notes": "Datasheet: 'After entering BYOD mode, you can use MeetingBar A50 as the peripheral'. Product page: 'a single USB-C cable from the touch console to the PC enables 4K sharing, BYOD, and PD charging'.",
+    "verified": "2026-12-11"
+  },
+  "displays": {
+    "max_in_byod": null,
+    "max_in_mtr": 2,
+    "max_resolution": "4K30",
+    "source": "datasheet",
+    "notes": "'2x HDMI-out'. Dual-display support per mode not broken down.",
+    "verified": "2026-12-11"
+  },
+  "ports": {
+    "value": [
+      {
+        "type": "HDMI out",
+        "qty": 2
+      },
+      {
+        "type": "USB 3.0 Type-A",
+        "qty": 1
+      },
+      {
+        "type": "USB 3.0 Type-B",
+        "qty": 1
+      },
+      {
+        "type": "USB 2.0 Type-C (dongle pairing)",
+        "qty": 1
+      },
+      {
+        "type": "Ethernet 10/100/1000",
+        "qty": 1
+      },
+      {
+        "type": "Yealink VCH (RJ-45)",
+        "qty": 2
+      },
+      {
+        "type": "3.5 mm line-in/line-out",
+        "qty": 1
+      }
+    ],
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "power": {
+    "bar": "External power adapter (wattage not stated)",
+    "controller": "CTP25 powered over a single Cat5e from the bar (product page); A50-031 kit also includes a 65W PD power adapter",
+    "source": "datasheet + product_page",
+    "verified": "2026-12-11"
+  },
+  "companions": {
+    "mic_pods": {
+      "supported": true,
+      "model": null,
+      "max": 3,
+      "notes": "'Supports 3 expansion microphones'. Compatible mic model not named in the datasheet.",
+      "source": "datasheet",
+      "verified": "2026-12-11"
+    },
+    "controller": {
+      "model": "Yealink CTP25",
+      "included": "only in kit A50-031",
+      "connection": "Cat5e from the bar (power + network)",
+      "source": "datasheet + product_page",
+      "verified": "2026-12-11"
+    },
+    "table_connectivity": {
+      "options": [
+        {
+          "model": "Yealink CTP25 (USB-C)",
+          "included": "kit A50-031",
+          "usb_pd_watts": null
+        }
+      ],
+      "notes": "Product page says the CTP25 USB-C supports 'PD charging'. Kit includes a '65W PD power adapter' for the CTP25; the wattage delivered to the laptop is not stated.",
+      "source": "datasheet + product_page",
+      "verified": "2026-12-11"
+    },
+    "extend_kit": {
+      "model": null,
+      "notes": null
+    }
+  },
+  "mounting": {
+    "options": [
+      "wall mount (VB-WallMount-02, included)",
+      "table mount (included per package list)",
+      "TV mount VB-TVMount-01 (roadmap)"
+    ],
+    "source": "datasheet",
+    "verified": "2026-12-11"
+  },
+  "where_to_buy": {
+    "partner_locator": "https://www.yealink.com/en/partner-reseller-search"
+  }
+}
