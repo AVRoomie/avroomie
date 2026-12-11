@@ -89,6 +89,13 @@ describe('schematic', () => {
     expect(micExtension(pods, 90).tooLong).toBe(true)
   })
 
+  it('Rally pod hubs stay within the published 2-hub maximum at the 3-pod limit', () => {
+    for (const id of ['logitech-rally-bar-mini', 'logitech-rally-bar-tap-ip']) {
+      const pods = byId(id).companions.mic_pods
+      expect(hubsNeeded(pods.max!, pods.hub!.inputs)).toBeLessThanOrEqual(pods.hub!.max_count!)
+    }
+  })
+
   it('three pods share one hub with no port used twice', () => {
     const s = setup('logitech-rally-bar-tap-ip', 16, 'MTR', 1, 3)
     const hubPorts = s.cables.filter((c) => c.to.tag === 'HUB-01').map((c) => c.to.port)

@@ -36,9 +36,9 @@ describe('mic pod choice', () => {
     expect(explain(byId('yealink-meetingbar-a50'), input, { micPods: 1 }).coverage.reachFt).toBeNull()
   })
 
-  it('uses the Rally Mic Pod published range (7.5 ft radius) for coverage', () => {
+  it('uses the Rally Mic Pod published range (15 ft, current datasheet) for coverage', () => {
     const r = explain(rally, input, { micPods: 1 })
-    expect(r.coverage.podRangeFt).toBe(7.5)
+    expect(r.coverage.podRangeFt).toBe(15)
     expect(r.coverage.coversTable).toBe(true)
   })
 

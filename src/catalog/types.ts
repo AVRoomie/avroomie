@@ -46,7 +46,7 @@ export interface Product {
       max: number | null
       pickup_range_ft?: number | null
       cable_ft?: number
-      hub?: { model: string; part_number?: string; inputs: number; cable_ft?: number }
+      hub?: { model: string; part_number?: string; inputs: number; cable_ft?: number; max_count?: number }
       extension?: { model: string; part_number: string; length_ft: number; max_count: number }
       cat_coupler?: { model: string; part_number: string; max_run_ft: number; cable: string }
       topology?: string

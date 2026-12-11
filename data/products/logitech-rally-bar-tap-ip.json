@@ -98,15 +98,16 @@
         "date": "2026-12-11"
       },
       "part_number": "989-000430",
-      "pickup_range_ft": 7.5,
-      "pickup_note": "Datasheet: 'Pickup range: 15 ft / 4.5m diameter', so 7.5 ft radius from each pod.",
+      "pickup_range_ft": 15,
+      "pickup_note": "Current Rally Accessories datasheet: 'Pickup range: 15 ft / 4.5m' (used). The 2018 edition said '15 ft / 4.5m diameter'.",
       "cable_ft": 9.6,
       "hub": {
         "model": "Rally Mic Pod Hub",
         "part_number": "939-001647",
         "inputs": 3,
         "cable_ft": 9.6,
-        "notes": "'Three 12-pin connections for any combination of Rally Mic Pods or additional Rally Mic Pod Hubs'; captive 9.6 ft (2.95m) 12-pin cable."
+        "notes": "'Three 12-pin connections for any combination of Rally Mic Pods or additional Rally Mic Pod Hubs'; captive 9.6 ft (2.95m) 12-pin cable.",
+        "max_count": 2
       },
       "topology": "Daisy-chain through the Rally Mic Pod Hub under the table",
       "topology_field_note": {
@@ -133,7 +134,16 @@
         "source": "Logitech Rally Accessories Datasheet (rally-accessories-datasheet.pdf, current edition)",
         "verified": "2026-12-11"
       },
-      "pickup_conflict": "Current accessories datasheet: 'Pickup range: 15 ft / 4.5m'. 2018 edition: '15 ft / 4.5m diameter'."
+      "pickup_field_note": {
+        "by": "Project owner (AV field experience)",
+        "date": "2026-12-11",
+        "note": "Use the current datasheet edition (15 ft)."
+      },
+      "hub_field_note": {
+        "by": "Project owner (AV field experience)",
+        "date": "2026-12-11",
+        "note": "Rally Bar: max 2 Mic Pod Hubs. Pod limit stays at 3 per earlier field confirmation."
+      }
     },
     "controller": {
       "model": "Logitech Tap IP",
