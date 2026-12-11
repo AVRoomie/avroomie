@@ -118,6 +118,8 @@ export interface SceneProps {
   podRangeFt?: number | null
   showCoverage?: boolean
   animate?: boolean
+  /** Draw a laptop with its USB-C cable to the table connection. */
+  laptop?: boolean
   className?: string
   title?: string
 }
@@ -133,6 +135,7 @@ export function RoomScene({
   podRangeFt = null,
   showCoverage = true,
   animate = true,
+  laptop = false,
   className,
   title,
 }: SceneProps) {
@@ -251,6 +254,16 @@ export function RoomScene({
   shapes.push(...box(cx - 0.35, cubbyY - 0.2, tableTop, 0.7, 0.4, 0.04, '#5b6af0', '#4b58c9', '#3f4bb0', { anim: 'pop', delay: 760 }))
   if (mode === 'MTR') {
     shapes.push(...box(cx - 0.45, cubbyY + 0.6, tableTop, 0.9, 0.6, 0.18, '#22262d', '#2e333b', '#1a1d22', { anim: 'pop', delay: 780 }))
+  }
+  if (laptop) {
+    // Laptop on the near (right) side: keyboard toward the chair, lid on the table-centre edge. USB-C cable to the cubby.
+    const lx = cx + t.widthFt * 0.22
+    const ly = cubbyY + 0.15
+    const z = tableTop + 0.02
+    shapes.push({ pts: [[lx + 0.3, ly - 0.55, z], [lx + 0.25, ly - 0.85, z], [cx + 0.6, cubbyY - 0.45, z], [cx + 0.35, cubbyY, z + 0.02]], stroke: '#1f2227', width: 0.05, closed: false, anim: 'pop', delay: 840 })
+    shapes.push(...box(lx, ly - 0.55, z, 0.75, 1.1, 0.05, '#c9ccd2', '#b3b7be', '#a2a6ad', { anim: 'pop', delay: 820 }))
+    shapes.push({ pts: [[lx + 0.12, ly - 0.45, z + 0.06], [lx + 0.55, ly - 0.45, z + 0.06], [lx + 0.55, ly + 0.45, z + 0.06], [lx + 0.12, ly + 0.45, z + 0.06]], fill: '#2a2e35', anim: 'pop', delay: 820 })
+    shapes.push({ pts: [[lx, ly - 0.55, z + 0.05], [lx, ly + 0.55, z + 0.05], [lx - 0.22, ly + 0.55, z + 0.78], [lx - 0.22, ly - 0.55, z + 0.78]], fill: '#b3b7be', stroke: '#9a9ea6', width: 0.02, anim: 'pop', delay: 830 })
   }
   micPodPositionsFt.forEach((y, i) => {
     shapes.push({ pts: circle(cx, y, tableTop + 0.06, 0.38, 20), fill: '#3a3e46', stroke: '#24272c', width: 0.03, anim: 'pop', delay: 800 + i * 60 })

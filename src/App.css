@@ -664,43 +664,6 @@ dd {
   color: var(--ink-soft);
   font-size: 16px;
 }
-.tier-cards {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 18px;
-}
-.tier-card {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  padding: 18px 14px 20px;
-  border-radius: 14px;
-  border: 2px solid transparent;
-  background: linear-gradient(180deg, #ffffff, #f1f2f4);
-  color: #1c2230;
-  cursor: pointer;
-  font: inherit;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
-}
-.tier-card[data-reveal] {
-  transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--rd, 0ms), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--rd, 0ms),
-    border-color 0.2s, box-shadow 0.2s;
-}
-.tier-card:hover {
-  border-color: var(--accent);
-}
-.tier-card.on {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgb(79 209 197 / 0.35), 0 10px 30px rgb(0 0 0 / 0.25);
-}
-.tier-card strong {
-  font-size: 19px;
-  margin-top: 8px;
-}
-.tier-card span {
-  color: #4a5262;
-}
 .scene.mini {
   width: 100%;
   height: 150px;
@@ -719,6 +682,7 @@ dd {
   left: 16px;
   right: 16px;
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
   z-index: 1;
@@ -826,9 +790,6 @@ dd {
 }
 
 @media (max-width: 900px) {
-  .tier-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /* ---------- 3D view ---------- */
@@ -871,4 +832,98 @@ dd {
   background: rgb(255 255 255 / 0.7);
   padding: 4px 12px;
   border-radius: 999px;
+}
+
+/* ---------- Stage toolbar: schematic link and room-size chips ---------- */
+.tab-link {
+  border: 1px solid var(--accent);
+  background: rgb(13 20 32 / 0.85);
+  color: var(--accent);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font: 600 12px var(--mono);
+  text-decoration: none;
+}
+.tab-link:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+.size-chips {
+  margin-left: auto;
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: rgb(13 20 32 / 0.85);
+  border: 1px solid var(--line);
+}
+.stage-tabs .size-chips button {
+  border: 0;
+  background: transparent;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+}
+.stage-tabs .size-chips button small {
+  margin-left: 5px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+.stage-tabs .size-chips button.on {
+  background: var(--accent);
+  color: var(--bg);
+}
+.size-chips + .cov-toggle {
+  margin-left: 0;
+}
+
+/* ---------- 3D: hover tip and device card ---------- */
+.tip3d small {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.card3d {
+  position: absolute;
+  right: 16px;
+  top: 64px;
+  width: min(320px, calc(100% - 32px));
+  background: rgb(13 20 32 / 0.94);
+  color: var(--ink);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  padding: 14px 16px 12px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.3);
+  animation: card3d-in 260ms ease-out;
+}
+.card3d h4 {
+  margin: 0 24px 8px 0;
+  font-size: 15px;
+  color: var(--accent);
+}
+.card3d ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.card3d li + li {
+  margin-top: 4px;
+}
+.close3d {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 20px;
+  cursor: pointer;
+}
+@keyframes card3d-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }

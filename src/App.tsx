@@ -12,6 +12,7 @@ import { farthestSeatFt } from './engine/recommend'
 import { RoomScene } from './RoomScene'
 import { TierPicker } from './TierPicker'
 import { useReveal, Words } from './reveal'
+import { deviceInfo } from './deviceInfo'
 
 // three.js is only downloaded when someone opens the 3D tab.
 const Room3D = lazy(() => import('./Room3D'))
@@ -89,6 +90,11 @@ function App() {
     setPods(undefined)
   }
 
+  // Drawing set for the selected setup, opened in a new tab.
+  const schematicHref = selected
+    ? `?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(query)), bar: selected.product.id, view: 'schematic' })}`
+    : undefined
+
   return (
     <div className="app">
       <header className="top">
@@ -101,19 +107,8 @@ function App() {
       <section className="hero">
         <Words as="h1" text="Plan the room. Pick the gear. Get the drawings." />
         <p className="hero-sub" data-reveal="">
-          Pick a room size or enter your own. AVRoomie recommends video bars from manufacturer data, then draws the room, the BOM and the schematic.
+          Pick a room size below or enter your own. AVRoomie recommends video bars from manufacturer data, then draws the room, the BOM and the schematic.
         </p>
-        <TierPicker
-          current={plan?.tier.id}
-          mode={mode}
-          onPick={(n) => {
-            setSeats(String(n))
-            setLength('')
-            setWidth('')
-            setBarId(undefined)
-            setPods(undefined)
-          }}
-        />
       </section>
 
       <main className="layout">
@@ -165,6 +160,21 @@ function App() {
                 {v === 'room' ? 'Room' : v === '3d' ? '3D' : 'Plan'}
               </button>
             ))}
+            {schematicHref && (
+              <a className="tab-link" href={schematicHref} target="_blank" rel="noopener">
+                Schematic ↗
+              </a>
+            )}
+            <TierPicker
+              current={plan?.tier.id}
+              onPick={(n) => {
+                setSeats(String(n))
+                setLength('')
+                setWidth('')
+                setBarId(undefined)
+                setPods(undefined)
+              }}
+            />
             <label className="cov-toggle">
               <input type="checkbox" checked={showCoverage} onChange={(e) => setShowCoverage(e.target.checked)} /> Mic coverage
             </label>
@@ -183,6 +193,7 @@ function App() {
               barRangeFt={selected?.coverage.barRangeFt}
               podRangeFt={selected?.coverage.podRangeFt}
               showCoverage={showCoverage}
+              laptop={mode === 'BYOD' || !!selected?.product.companions.table_connectivity.options.some((o) => o.usb_pd === true)}
               className="main-scene"
             />
           ) : stageView === '3d' && display && selected ? (
@@ -191,13 +202,11 @@ function App() {
                 plan={plan}
                 mode={mode}
                 displays={displays}
-                displaySizeIn={display.sizeIn}
                 displayWidthFt={display.widthIn / 12}
                 displayHeightFt={display.heightIn / 12}
-                barName={`${selected.product.brand} ${selected.product.model}`}
-                controllerName={selected.product.companions.controller.model}
-                tableConnName={selected.product.companions.table_connectivity.options.find((o) => o.usb_pd === true)?.model ?? null}
-                podName={selected.micPods.model}
+                info={deviceInfo(selected, plan, display, mode)}
+                hasController={selected.product.companions.controller.model !== null}
+                laptop={mode === 'BYOD' || selected.product.companions.table_connectivity.options.some((o) => o.usb_pd === true)}
                 micPodPositionsFt={selected.coverage.podPositionsFt}
                 barRangeFt={selected.coverage.barRangeFt}
                 podRangeFt={selected.coverage.podRangeFt}
@@ -279,7 +288,7 @@ function App() {
           mode={mode}
           displays={displays}
           onPods={setPods}
-          schematicHref={`?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(query)), bar: selected.product.id, view: 'schematic' })}`}
+          schematicHref={schematicHref!}
         />
       )}
     </div>
