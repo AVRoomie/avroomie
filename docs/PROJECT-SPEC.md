@@ -356,6 +356,8 @@ Also a portfolio piece for AV + cybersecurity:
 
 ## 20. Teaching Mode — How Claude Code Works on This Project
 
+> **Update 2026-12-11:** switched to **build mode**: Claude builds and briefly explains, Jonathan owns product/AV decisions and asks for deep dives as wanted. The live rules are in `CLAUDE.md`; the template below is the original teaching-mode version, kept for history.
+
 Jonathan is building this **to learn**. Claude Code acts as **instructor and pair programmer**, not just a code generator. Put this in `CLAUDE.md` at the repo root.
 
 ### CLAUDE.md template
