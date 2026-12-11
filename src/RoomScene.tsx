@@ -66,14 +66,14 @@ function circle(cx: number, cy: number, z: number, r: number, n = 28): P3[] {
   })
 }
 
-/** Superellipse table top: n≈2 is an oval, larger n gets squarer. Slightly wider in the middle ("boat"). */
+/** Superellipse table top: n≈2 is an oval (huddle), n≈7 is a standard rectangular table with rounded corners. */
 function tableOutline(cx: number, cy: number, halfW: number, halfL: number, n: number, steps = 64): [number, number][] {
   return Array.from({ length: steps }, (_, i) => {
     const a = (i / steps) * Math.PI * 2
     const c = Math.cos(a)
     const s = Math.sin(a)
     const along = Math.sign(s) * Math.abs(s) ** (2 / n)
-    const boat = 0.86 + 0.14 * Math.cos(along * (Math.PI / 2))
+    const boat = 0.96 + 0.04 * Math.cos(along * (Math.PI / 2)) // nearly straight sides, like a standard table
     return [cx + Math.sign(c) * Math.abs(c) ** (2 / n) * halfW * boat, cy + along * halfL]
   })
 }
@@ -210,7 +210,7 @@ export function RoomScene({
   const halfL = t.lengthFt / 2
   const tcy = t.frontGapFt + halfL
   const seats = plan.seats.value
-  const outline = tableOutline(cx, tcy, halfW, halfL, seats <= 4 ? 2.4 : 4.5)
+  const outline = tableOutline(cx, tcy, halfW, halfL, seats <= 4 ? 2.4 : 7)
   shapes.push({ pts: outline.map(([x, y]) => [x + 0.35, y + 0.35, 0.01] as P3), fill: shade.shadow, anim: 'pop', delay: 520 })
 
   // Chairs on the far side (smaller x) are drawn before the table, near-side chairs after it

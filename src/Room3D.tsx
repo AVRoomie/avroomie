@@ -237,7 +237,7 @@ export default function Room3D(props: Room3DProps) {
     const tcz = t.frontGapFt + halfL
     const seats = p.plan.seats.value
     const shape = new THREE.Shape()
-    tableOutline(halfW, halfL, seats <= 4 ? 2.4 : 4.5).forEach(([a, b], i) => (i ? shape.lineTo(a, b) : shape.moveTo(a, b)))
+    tableOutline(halfW, halfL, seats <= 4 ? 2.4 : 7).forEach(([a, b], i) => (i ? shape.lineTo(a, b) : shape.moveTo(a, b)))
     const topGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.1, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 8 })
     topGeo.rotateX(Math.PI / 2)
     const table = new THREE.Group()
@@ -382,14 +382,14 @@ function labelOf(o: THREE.Object3D | null): string | null {
   return null
 }
 
-/** Superellipse outline centred on 0, slightly wider in the middle. x = across, y = along (becomes -z after rotation). */
+/** Superellipse outline centred on 0: oval for huddles, rounded rectangle otherwise. x = across, y = along. */
 function tableOutline(halfW: number, halfL: number, n: number, steps = 72): [number, number][] {
   return Array.from({ length: steps }, (_, i) => {
     const a = (i / steps) * Math.PI * 2
     const c = Math.cos(a)
     const s = Math.sin(a)
     const along = Math.sign(s) * Math.abs(s) ** (2 / n)
-    const boat = 0.86 + 0.14 * Math.cos(along * (Math.PI / 2))
+    const boat = 0.96 + 0.04 * Math.cos(along * (Math.PI / 2)) // nearly straight sides, like a standard table
     return [Math.sign(c) * Math.abs(c) ** (2 / n) * halfW * boat, along * halfL]
   })
 }
