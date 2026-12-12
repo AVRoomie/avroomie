@@ -46,13 +46,17 @@ export function Recommendations({ result, tierLabel, selectedId, onSelect }: Pro
             key={r.product.id}
             data-reveal=""
             style={{ '--rd': `${i * 80}ms` } as React.CSSProperties}
-            className={`card ${i === 0 ? 'top' : ''} ${selectedId === r.product.id ? 'selected' : ''}`}
+            className={`card ${selectedId === r.product.id ? 'selected' : ''}`}
+            aria-pressed={selectedId === r.product.id}
             {...clickable(() => onSelect(r.product.id))}
           >
             <header>
               <span className="brand-name">{r.product.brand}</span>
               <h3 className="model">{r.product.model}</h3>
-              {i === 0 && <span className="pick">Best fit</span>}
+              <div className="card-tags">
+                {i === 0 && <span className="pick best">Best fit</span>}
+                {selectedId === r.product.id && <span className="pick">✓ Selected</span>}
+              </div>
             </header>
             <ul className="notes">
               {r.notes.map((n) => (
@@ -88,6 +92,7 @@ export function Recommendations({ result, tierLabel, selectedId, onSelect }: Pro
               <article
                 key={e.product.id}
                 className={`ruled-card ${selectedId === e.product.id ? 'selected' : ''}`}
+                aria-pressed={selectedId === e.product.id}
                 {...clickable(() => onSelect(e.product.id))}
               >
                 <span className="brand-name">{e.product.brand}</span>
