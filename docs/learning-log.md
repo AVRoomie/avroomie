@@ -50,3 +50,22 @@ least-privilege permissions, first push). Then Stage 3, deploy to GitHub Pages.
   - Size of devices in the focus view (pods and Tap come in large, displays smaller).
 
 **Next:** Jonathan reviews the 3D focus view and the parts list on the live site, then picks the next feature.
+
+## 2026-12-12 — 3D first, mic coverage circles, device spotlight
+
+- **Built:**
+  - 3D is the default tab (first in the toolbar). Browsers without WebGL start on the drawn room.
+  - Mic coverage as soft circles that fade with distance: blue = bar mics, orange = mic pods, with faint range rings.
+  - Device spotlight: click a device and the room blurs behind a card with the photo on the left and short bullets on the right. Close with ×, Esc or a click outside.
+  - Scroll wheel zooms the room only after a click in it, so the page still scrolls past the 3D view.
+  - Larger click areas for the touch controller and table USB-C; the controller now faces the room.
+  - Extra-microphones picker moved from the setup details to the Room panel, next to the 3D view.
+  - New colours: darker blue `#000f3a` (header, headline, selected setup) and white with navy text (side panels, recommendations, cards, pop-ups). White areas only swap CSS variables (top of `src/App.css`).
+- **Decisions (Jonathan):** darker blue `#000f3a` and white backgrounds, after trying `#001e62`; mic picker beside the room view; 3D by default; low-opacity coverage circles; real device photos with short info.
+- **How photos work:** `data/device-images.json` links to the manufacturer's own image and page, with a credit. No photo files are stored in the repo. Without a photo, the card shows the 3D model.
+- **Open questions:**
+  - Manufacturer photo permission: the photos are copyrighted and we have no licence yet, so the live site shows 3D models. Switch: `PHOTOS_ON_LIVE_SITE` in `src/catalog/images.ts` (photos always show in local development).
+  - No verified photo for the Poly table microphones.
+  - Two large displays can be wider than the wall in 3D (the app warns, but the drawing overhangs).
+
+**Next:** cable runs in 3D (v0.3); default table-to-wall cable path still to be decided.
