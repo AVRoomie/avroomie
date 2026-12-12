@@ -71,6 +71,8 @@ least-privilege permissions, first push). Then Stage 3, deploy to GitHub Pages.
 - **Drawing set is now 4 sheets:** on long setups AV-301 was cut off at the bottom, hiding the general notes. AV-301 is the cable schedule; new AV-302 holds requirements, legend and notes.
 - **License:** switched from MIT to PolyForm Noncommercial 1.0.0, because Jonathan may turn AVRoomie into a business. Source-available, not open source. Versions up to commit a4eebde stay MIT.
 - **Repo security:** `main` can't be force-pushed or deleted; secret scanning, push protection and Dependabot security updates are on; commits use the private GitHub email.
+- **Contributions (Jonathan):** no outside code for now, so ownership stays simple. `CONTRIBUTING.md` says so, and GitHub limits pull requests to collaborators. Issues stay open to everyone.
+- **Selected vs. best fit:** green border and fill mean "selected" only; best fit is an outlined tag.
 - **Open questions:**
   - Manufacturer photo permission: photos are live (Jonathan's decision) without a licence yet. Off switch: `SHOW_PHOTOS` in `src/catalog/images.ts`.
   - No verified photo for the Poly table microphones.

@@ -32,8 +32,7 @@ AVRoomie is not affiliated with or endorsed by any manufacturer. All trademarks 
 ## Contributing
 
 Bug reports and product data corrections are welcome as issues; please include a link to the manufacturer's source.
-Please open an issue before writing code: code contributions need a written agreement first, so the project can
-also be licensed commercially.
+AVRoomie isn't accepting code contributions right now. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Development
 
