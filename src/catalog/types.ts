@@ -44,6 +44,7 @@ export interface Product {
       supported: boolean | null
       model: string | null
       max: number | null
+      /** Radius: how far one pod picks up in each direction. */
       pickup_range_ft?: number | null
       /** Manufacturer placement limits: bar to first pod, and pod to pod. */
       placement?: { first_max_ft: number; spacing_max_ft: number }

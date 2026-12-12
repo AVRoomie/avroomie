@@ -29,7 +29,7 @@ export function MicPicker({ selected, onPods }: { selected: Recommendation; onPo
         <li>Farthest seat: ≈ {Math.round(coverage.farthestSeatFt)} ft from the display wall</li>
         {pods.chosen > 0 && (
           <li>
-            Each pod: {coverage.podRangeFt !== null ? `${coverage.podRangeFt} ft` : 'pickup range not published by the manufacturer'}
+            Each pod: {coverage.podRangeFt !== null ? `${coverage.podRangeFt} ft each way` : 'pickup range not published by the manufacturer'}
           </li>
         )}
         <li className={coverage.coversTable === true ? 'ok' : coverage.coversTable === false ? 'warn' : ''}>

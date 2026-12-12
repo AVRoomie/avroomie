@@ -78,17 +78,18 @@ describe('mic pod choice', () => {
   it('warns when the room needs more pods than the bar supports', () => {
     const limited = { ...rally, companions: { ...rally.companions, mic_pods: { ...rally.companions.mic_pods, max: 1 } } }
     const r = explain(limited, { ...input, plan: planRoom({ seats: 20, displays: 1, mode: 'MTR' })! })
-    expect(r.notes.map((n) => n.text)).toContain('Needs 2 mic pods but supports only 1')
+    expect(r.notes.map((n) => n.text)).toContain('Needs 3 mic pods but supports only 1')
   })
 
   it('does not claim a reach when the pod range is unpublished', () => {
     expect(explain(byId('yealink-meetingbar-a50'), input, { micPods: 1 }).coverage.reachFt).toBeNull()
   })
 
-  it('uses the Rally Mic Pod published range (15 ft, current datasheet) for coverage', () => {
+  it('uses the Rally Mic Pod published range (15 ft diameter, so 7.5 ft each way) for coverage', () => {
     const r = explain(rally, input, { micPods: 1 })
-    expect(r.coverage.podRangeFt).toBe(15)
-    expect(r.coverage.coversTable).toBe(true)
+    expect(r.coverage.podRangeFt).toBe(7.5)
+    expect(r.coverage.coversTable).toBe(false) // 16 seats: one pod stops short of the last seats
+    expect(explain(rally, input, { micPods: 2 }).coverage.coversTable).toBe(true)
   })
 
   it('allows only 1 pod when expansion exists but no max is published', () => {

@@ -53,7 +53,7 @@ export function deviceInfo(r: Recommendation, plan: RoomPlan, display: DisplayPl
       image: imageFor(pods.model),
       lines: [
         'Extra mic for seats far from the bar',
-        r.coverage.podRangeFt !== null ? `Picks up voices within ${r.coverage.podRangeFt} ft` : 'Pickup range not published',
+        r.coverage.podRangeFt !== null ? `Picks up voices up to ${r.coverage.podRangeFt} ft each way` : 'Pickup range not published',
         `${pods.chosen} in this room (${pods.recommended} recommended)`,
       ],
     },

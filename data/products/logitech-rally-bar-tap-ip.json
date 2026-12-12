@@ -105,8 +105,8 @@
         "source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rally-mic-pod-placement-guide.pdf",
         "verified": "2026-12-12"
       },
-      "pickup_range_ft": 15,
-      "pickup_note": "Current Rally Accessories datasheet: 'Pickup range: 15 ft / 4.5m' (used). The 2018 edition said '15 ft / 4.5m diameter'.",
+      "pickup_range_ft": 7.5,
+      "pickup_note": "Radius. Rally Mic Pod Placement Guide: 'Each mic pod has a pickup range of 15' (4.6 m) diameter' (see placement.source), so 7.5 ft each way. The 2018 datasheet also said diameter; the current datasheet says '15 ft / 4.5m' without stating which.",
       "cable_ft": 9.6,
       "hub": {
         "model": "Rally Mic Pod Hub",
@@ -143,8 +143,8 @@
       },
       "pickup_field_note": {
         "by": "Project owner (AV field experience)",
-        "date": "2026-12-11",
-        "note": "Use the current datasheet edition (15 ft)."
+        "date": "2026-12-12",
+        "note": "Treat 15 ft as a diameter (7.5 ft each way). Replaces the 2026-12-11 decision to use 15 ft each way."
       },
       "hub_field_note": {
         "by": "Project owner (AV field experience)",
