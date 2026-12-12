@@ -2,7 +2,7 @@
 // World units are feet: x across the display wall, y away from it (room length), z up.
 // Painter's order is explicit: walls, wall items, floor, far chairs, table, table items, near chairs, glass.
 import type { CSSProperties } from 'react'
-import { ASSUMPTIONS, type Mode, type RoomPlan } from './engine/layout'
+import { ASSUMPTIONS, tableConnFt, type Mode, type RoomPlan } from './engine/layout'
 
 type P3 = [number, number, number]
 interface Shape {
@@ -250,7 +250,7 @@ export function RoomScene({
   shapes.push({ pts: outline.map(([x, y]) => [x, y, tableTop] as P3), fill: '#fbfbfb', stroke: '#e4e5e7', width: 0.03, anim: 'pop', delay: 600 })
 
   // Table devices: USB-C cubby, touch controller (MTR), mic pods
-  const cubbyY = t.frontGapFt + t.lengthFt * 0.25
+  const cubbyY = tableConnFt(t)
   shapes.push(...box(cx - 0.35, cubbyY - 0.2, tableTop, 0.7, 0.4, 0.04, '#5b6af0', '#4b58c9', '#3f4bb0', { anim: 'pop', delay: 760 }))
   if (mode === 'MTR') {
     shapes.push(...box(cx - 0.45, cubbyY + 0.6, tableTop, 0.9, 0.6, 0.18, '#22262d', '#2e333b', '#1a1d22', { anim: 'pop', delay: 780 }))

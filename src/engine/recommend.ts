@@ -1,7 +1,7 @@
 // Recommendation engine (spec §7): filter → score → explain. Pure logic, no UI imports.
 // Rule: a null catalog value is "not confirmed" and never counts as supported.
 import type { Product, TableOption } from '../catalog/types'
-import type { Mode, RoomPlan } from './layout'
+import { tableConnFt, type Mode, type RoomPlan } from './layout'
 
 export type Tone = 'ok' | 'warn' | 'info'
 
@@ -129,6 +129,9 @@ export function roomSizeIssues(p: Product, plan: RoomPlan): string[] {
   return issues
 }
 
+/** Upper limit when searching for the pod count a room needs. */
+const MAX_PODS_TO_TRY = 8
+
 /**
  * How many extra mic pods reach the farthest seat (0 if the bar's own mics reach).
  * Uses the pod's own published range when known; otherwise assumes each pod covers about as far
@@ -140,24 +143,52 @@ export function micPodsNeeded(p: Product, plan: RoomPlan): number {
   if (range === null) return plan.micPods // unknown range: fall back to the tier default
   if (distance <= range) return 0
   const podRange = p.companions.mic_pods.pickup_range_ft ?? range
-  return Math.ceil((distance - range) / (2 * podRange)) || 1
+  // Smallest count whose real table positions reach the farthest seat. It may exceed the product's maximum;
+  // explain() turns that into a warning.
+  for (let n = 1; n < MAX_PODS_TO_TRY; n++) {
+    const last = podPositions(n, plan, p.companions.mic_pods.placement)[n - 1]
+    if (last + podRange >= distance) return n
+  }
+  return MAX_PODS_TO_TRY
 }
 
-/** Where pods sit on the table: spread evenly over the part the bar doesn't reach. */
-export function podPositions(count: number, plan: RoomPlan, barRangeFt: number | null): number[] {
+/** Table space kept free for the USB-C box and touch controller: this far in front of the box, and behind it. */
+const CLEAR_BEFORE_FT = 0.8
+const CLEAR_AFTER_FT = 1.6
+const TABLE_EDGE_FT = 0.5
+
+/**
+ * Where pods sit, as distances from the display wall. Pods spread evenly along the whole table, whatever the bar
+ * reaches. If the manufacturer publishes limits (bar to first pod, pod to pod), the group tightens to respect them.
+ * If a pod would land on the USB-C box or touch controller, the whole group slides to the nearest free spot,
+ * so the spacing stays the same.
+ */
+export function podPositions(count: number, plan: RoomPlan, limits?: { first_max_ft: number; spacing_max_ft: number }): number[] {
   if (count <= 0) return []
-  const tableStart = plan.table.frontGapFt
-  const tableEnd = tableStart + plan.table.lengthFt
-  let start = barRangeFt !== null ? Math.max(tableStart, Math.min(barRangeFt, tableEnd)) : tableStart
-  if (tableEnd - start < 1) start = tableStart
-  return Array.from({ length: count }, (_, i) => start + ((tableEnd - start) * (i + 0.5)) / count)
+  const { frontGapFt, lengthFt } = plan.table
+  const spacing = Math.min(lengthFt / count, limits?.spacing_max_ft ?? Infinity)
+  const firstMax = limits?.first_max_ft ?? Infinity
+  const centredFirst = frontGapFt + (lengthFt - spacing * (count - 1)) / 2
+  const group = (first: number) => Array.from({ length: count }, (_, i) => first + i * spacing)
+  const ideal = Math.min(centredFirst, firstMax)
+
+  const conn = tableConnFt(plan.table)
+  const isFree = (pods: number[]) =>
+    pods[0] <= firstMax &&
+    pods[0] >= frontGapFt + TABLE_EDGE_FT &&
+    pods[count - 1] <= frontGapFt + lengthFt - TABLE_EDGE_FT &&
+    pods.every((y) => y <= conn - CLEAR_BEFORE_FT || y >= conn + CLEAR_AFTER_FT)
+  for (let shift = 0; shift <= lengthFt / 2; shift += 0.1) {
+    for (const first of [ideal - shift, ideal + shift]) if (isFree(group(first))) return group(first)
+  }
+  return group(ideal) // table too short to keep everything apart
 }
 
 export function coverageFor(p: Product, plan: RoomPlan, pods: number): Coverage {
   const barRangeFt = p.coverage.mic_pickup_range_ft
   const podRangeFt = p.companions.mic_pods.pickup_range_ft ?? null
   const farthest = farthestSeatFt(plan)
-  const positions = podPositions(pods, plan, barRangeFt)
+  const positions = podPositions(pods, plan, p.companions.mic_pods.placement)
   let reachFt: number | null = barRangeFt
   if (barRangeFt !== null && pods > 0) {
     reachFt = podRangeFt !== null ? Math.max(barRangeFt, ...positions.map((y) => y + podRangeFt)) : null

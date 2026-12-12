@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { PRODUCTS } from '../catalog'
 import { buildBom, bomToCsv, BOM_DISCLAIMER } from './bom'
 import { compare, prosAndCons } from './compare'
-import { planRoom } from './layout'
+import { planRoom, tableConnFt } from './layout'
 import { explain, hardFailures, recommend } from './recommend'
 
 const input = { plan: planRoom({ seats: 16, displays: 1, mode: 'MTR' })!, mode: 'MTR' as const, displays: 1 as const }
@@ -30,6 +30,55 @@ describe('mic pod choice', () => {
       expect(y).toBeGreaterThan(frontGapFt)
       expect(y).toBeLessThan(frontGapFt + lengthFt)
     }
+  })
+
+  it('spreads pods along the whole table, whatever the bar reaches', () => {
+    for (const id of ['logitech-rally-bar-tap-ip', 'yealink-meetingbar-a50']) {
+      const [a, b, c] = explain(byId(id), input, { micPods: 3 }).coverage.podPositionsFt
+      const middle = input.plan.table.frontGapFt + input.plan.table.lengthFt / 2
+      expect(b, id).toBeCloseTo(middle, 1)
+      expect(b - a, id).toBeCloseTo(c - b, 5)
+    }
+  })
+
+  it('follows Logitech placement limits: first pod within 12 ft, then at most 8 ft apart', () => {
+    for (let seats = 2; seats <= 20; seats++) {
+      const plan = planRoom({ seats, displays: 1, mode: 'MTR' })!
+      for (const micPods of [1, 2, 3]) {
+        const pods = explain(rally, { ...input, plan }, { micPods }).coverage.podPositionsFt
+        expect(pods[0]).toBeLessThanOrEqual(12)
+        for (let i = 1; i < pods.length; i++) expect(pods[i] - pods[i - 1]).toBeLessThanOrEqual(8 + 1e-9)
+      }
+    }
+  })
+
+  it('keeps pods off the table USB-C box and touch controller', () => {
+    for (const id of ['logitech-rally-bar-tap-ip', 'yealink-meetingbar-a50']) {
+      for (let seats = 7; seats <= 20; seats++) {
+        const plan = planRoom({ seats, displays: 1, mode: 'MTR' })!
+        const conn = tableConnFt(plan.table)
+        for (const micPods of [1, 2, 3]) {
+          for (const y of explain(byId(id), { ...input, plan }, { micPods }).coverage.podPositionsFt) {
+            expect(y <= conn - 0.79 || y >= conn + 1.59, `${id} ${seats} seats, ${micPods} pods`).toBe(true)
+          }
+        }
+      }
+    }
+  })
+
+  it('recommends a pod count that covers the table at the positions shown', () => {
+    for (const id of ['logitech-rally-bar-tap-ip', 'logitech-rally-bar-mini']) {
+      for (let seats = 2; seats <= 20; seats++) {
+        const plan = planRoom({ seats, displays: 1, mode: 'MTR' })!
+        expect(explain(byId(id), { ...input, plan }).coverage.coversTable, `${id} ${seats} seats`).toBe(true)
+      }
+    }
+  })
+
+  it('warns when the room needs more pods than the bar supports', () => {
+    const limited = { ...rally, companions: { ...rally.companions, mic_pods: { ...rally.companions.mic_pods, max: 1 } } }
+    const r = explain(limited, { ...input, plan: planRoom({ seats: 20, displays: 1, mode: 'MTR' })! })
+    expect(r.notes.map((n) => n.text)).toContain('Needs 2 mic pods but supports only 1')
   })
 
   it('does not claim a reach when the pod range is unpublished', () => {

@@ -45,6 +45,8 @@ export interface Product {
       model: string | null
       max: number | null
       pickup_range_ft?: number | null
+      /** Manufacturer placement limits: bar to first pod, and pod to pod. */
+      placement?: { first_max_ft: number; spacing_max_ft: number }
       cable_ft?: number
       hub?: { model: string; part_number?: string; inputs: number; cable_ft?: number; max_count?: number }
       extension?: { model: string; part_number: string; length_ft: number; max_count: number }

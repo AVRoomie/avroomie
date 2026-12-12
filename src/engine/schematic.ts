@@ -106,6 +106,15 @@ export function micExtension(pods: Product['companions']['mic_pods'], runFt: num
   return n <= ext.max_count ? { extensions: n, tooLong: false } : { extensions: 0, tooLong: true }
 }
 
+/** Our allowance for a pod cable: down through the table, across to the hub, and a little slack. */
+export const POD_DROP_ALLOWANCE_FT = 2
+
+/** Estimated cable run from each pod to a hub mounted under the middle of the group. */
+export function podToHubRuns(positionsFt: number[]): number[] {
+  const middle = (Math.min(...positionsFt) + Math.max(...positionsFt)) / 2
+  return positionsFt.map((y) => Math.abs(y - middle) + POD_DROP_ALLOWANCE_FT)
+}
+
 /** Hubs needed for a number of pods; when hubs chain, one input on each is used by the next hub. */
 export function hubsNeeded(pods: number, inputs: number): number {
   if (pods <= 0) return 0
@@ -320,6 +329,9 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
       })
     })
   }
+  // Can each pod's captive cable reach the hub? Checked for a single hub, which covers every Logitech pod limit today.
+  const podRuns = hubTags.length === 1 ? podToHubRuns(r.coverage.podPositionsFt) : []
+  const isTight = (i: number) => podSpec.cable_ft != null && podRuns[i - 1] > podSpec.cable_ft
   for (let i = 1; i <= r.micPods.chosen; i++) {
     add({ tag: `MIC-0${i}`, title: 'Table microphone', maker: p.brand, model: r.micPods.model ?? 'Expansion mic', zone: 'above-table' })
     const pos = r.coverage.podPositionsFt[i - 1] ?? plan.table.frontGapFt
@@ -332,7 +344,9 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
         type: `Pod captive 12-pin cable${podSpec.cable_ft ? ` (${podSpec.cable_ft} ft)` : ''}`,
         lengthFt: podSpec.cable_ft ?? null,
         basis: 'catalog',
-        note: podSpec.topology,
+        note: isTight(i)
+          ? `TIGHT: run ≈ ${podRuns[i - 1].toFixed(1)} ft, cable is ${podSpec.cable_ft} ft. See general notes`
+          : podSpec.topology,
       })
     } else {
       link('audio', [`MIC-0${i}`, 'MIC', '—'], ['VB-01', 'MIC IN', '—'], {
@@ -342,6 +356,13 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
         note: 'Topology (daisy-chain or home-run) not stated by the manufacturer',
       })
     }
+  }
+
+  const tightPods = podRuns.map((_, k) => k + 1).filter(isTight)
+  if (tightPods.length) {
+    notes.push(
+      `${tightPods.map((i) => `MIC-0${i}`).join(' and ')}: the pod cable may not reach the hub (estimate: hub under the middle of the pods, plus ${POD_DROP_ALLOWANCE_FT} ft for the table drop and slack). Measure on site; if short, move the outer pods closer to the hub.`,
+    )
   }
 
   // Power and data requirements, derived from the cables

@@ -3,7 +3,7 @@ import { PRODUCTS } from '../catalog'
 import { displayDimensions, groupWidthIn, sizeDisplay, STANDARD_SIZES_IN } from './display'
 import { planRoom } from './layout'
 import { explain, farthestSeatFt } from './recommend'
-import { buildSchematic, hubsNeeded, micExtension } from './schematic'
+import { buildSchematic, hubsNeeded, micExtension, podToHubRuns } from './schematic'
 
 const byId = (id: string) => PRODUCTS.find((p) => p.id === id)!
 const setup = (id: string, seats: number, mode: 'BYOD' | 'MTR', displays: 1 | 2, micPods?: number) => {
@@ -111,6 +111,19 @@ describe('schematic', () => {
       const pods = byId(id).companions.mic_pods
       expect(hubsNeeded(pods.max!, pods.hub!.inputs)).toBeLessThanOrEqual(pods.hub!.max_count!)
     }
+  })
+
+  it('flags pod cables that may not reach the hub, and only those', () => {
+    expect(podToHubRuns([4, 12, 20])).toEqual([10, 2, 10])
+    const tight = (seats: number, pods: number) => {
+      const s = setup('logitech-rally-bar-tap-ip', seats, 'MTR', 1, pods)
+      const flagged = s.cables.filter((c) => c.note?.startsWith('TIGHT')).map((c) => c.from.tag)
+      expect(s.notes.some((n) => n.includes('may not reach the hub'))).toBe(flagged.length > 0)
+      return flagged
+    }
+    expect(tight(20, 3)).toEqual(['MIC-01', 'MIC-03']) // 8 ft apart: 8 + 2 > 9.6 ft
+    expect(tight(16, 3)).toEqual([]) // 7 ft apart: 7 + 2 < 9.6 ft
+    expect(tight(20, 2)).toEqual([])
   })
 
   it('three pods share one hub with no port used twice', () => {

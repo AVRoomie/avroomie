@@ -37,7 +37,8 @@ export function SchematicView({ s, plan, setupName }: Props) {
       </div>
       {sheet('AV-101', 'AV single line diagram', <SingleLine s={s} />)}
       {sheet('AV-201', 'AV elevation and cable riser', <ElevationAndRiser s={s} plan={plan} bar={setupName} />)}
-      {sheet('AV-301', 'Cable schedule and infrastructure', <Schedules s={s} />)}
+      {sheet('AV-301', 'Cable schedule', <CableSchedule s={s} />)}
+      {sheet('AV-302', 'Infrastructure and notes', <InfrastructureAndNotes s={s} />)}
     </div>
   )
 }
@@ -362,11 +363,10 @@ function ElevationAndRiser({ s, plan, bar }: { s: Schematic; plan: RoomPlan; bar
   )
 }
 
-/* ---------- AV-301 schedules ---------- */
+/* ---------- AV-301 cable schedule ---------- */
 
-function Schedules({ s }: { s: Schematic }) {
+function CableSchedule({ s }: { s: Schematic }) {
   const name = (tag: string) => s.devices.find((d) => d.tag === tag)!
-  const signals = [...new Set(s.cables.map((c) => c.signal))]
   return (
     <div className="schedules">
       <h4>Cable schedule</h4>
@@ -407,7 +407,16 @@ function Schedules({ s }: { s: Schematic }) {
           ))}
         </tbody>
       </table>
+    </div>
+  )
+}
 
+/* ---------- AV-302 infrastructure and notes ---------- */
+
+function InfrastructureAndNotes({ s }: { s: Schematic }) {
+  const signals = [...new Set(s.cables.map((c) => c.signal))]
+  return (
+    <div className="schedules">
       <div className="sched-row">
         <div>
           <h4>Power and data requirements</h4>

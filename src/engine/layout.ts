@@ -53,6 +53,9 @@ export const ASSUMPTIONS = {
   frontGapFt: 4, // table end to display wall
 }
 
+/** Distance from the display wall to the table USB-C box; the touch controller sits just behind it. */
+export const tableConnFt = (table: { lengthFt: number; frontGapFt: number }) => table.frontGapFt + table.lengthFt * 0.25
+
 export const TIERS: Tier[] = tierData.tiers
 
 export function tierForSeats(seats: number): Tier {

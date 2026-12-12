@@ -7,7 +7,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { DeviceSpotlight, type Spotlight } from './DeviceSpotlight'
 import type { DeviceInfo, DeviceKey } from './deviceInfo'
-import { ASSUMPTIONS, type Mode, type RoomPlan } from './engine/layout'
+import { ASSUMPTIONS, tableConnFt, type Mode, type RoomPlan } from './engine/layout'
 import { TIER_COLOURS } from './RoomScene'
 
 export interface Room3DProps {
@@ -322,7 +322,7 @@ export default function Room3D(props: Room3DProps) {
     add(table, 560, 'drop', 'table')
 
     // Table devices
-    const cubbyZ = t.frontGapFt + t.lengthFt * 0.25
+    const cubbyZ = tableConnFt(t)
     const conn = new THREE.Group()
     conn.add(boxMesh(0.7, 0.05, 0.4, m.usb, 0, 0, 0, 0.02), hitPad(1, 0.3, 0.6, 0, 0.1, 0))
     conn.position.set(cx, TABLE_TOP + 0.04, cubbyZ)
@@ -353,7 +353,10 @@ export default function Room3D(props: Room3DProps) {
     // Laptop on the near (right) side, facing the person in that chair, with its USB-C cable to the table connection
     if (p.laptop) {
       const lx = cx + halfW * 0.55
-      const lz = cubbyZ + ASSUMPTIONS.seatWidthFt + 0.6 // one seat further down, so the touch controller stays visible
+      // One seat further down so the touch controller stays visible, or more if the screen would hide a mic pod
+      const spots = [1, 2, 3].map((n) => cubbyZ + ASSUMPTIONS.seatWidthFt * n + 0.6).filter((z) => z < t.frontGapFt + t.lengthFt - 0.8)
+      const hidesPod = (z: number) => (p.micPodPositionsFt ?? []).some((pod) => pod > z - 2.2 && pod < z + 0.4)
+      const lz = spots.find((z) => !hidesPod(z)) ?? cubbyZ + ASSUMPTIONS.seatWidthFt + 0.6
       const lap = new THREE.Group()
       lap.add(boxMesh(1.15, 0.05, 0.8, m.silver, 0, 0.025, 0, 0.02))
       lap.add(boxMesh(1.0, 0.01, 0.4, m.dark, 0, 0.055, 0.12))

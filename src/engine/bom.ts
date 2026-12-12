@@ -2,7 +2,7 @@
 // Catalog items come from manufacturer data; cable lengths and display sizes are labelled estimates.
 import { sizeDisplay } from './display'
 import { hubsNeeded, micExtension } from './schematic'
-import type { Mode, RoomPlan } from './layout'
+import { tableConnFt, type Mode, type RoomPlan } from './layout'
 import { farthestSeatFt, type Recommendation } from './recommend'
 
 export interface BomLine {
@@ -18,7 +18,7 @@ export const ROUTING_ALLOWANCE_FT = 10
 
 /** Cable run from the table connection (a quarter of the way down the table) to the display wall. */
 export function tableRunFt(plan: RoomPlan): number {
-  return Math.ceil(plan.table.frontGapFt + plan.table.lengthFt * 0.25 + ROUTING_ALLOWANCE_FT)
+  return Math.ceil(tableConnFt(plan.table) + ROUTING_ALLOWANCE_FT)
 }
 
 export function buildBom(r: Recommendation, plan: RoomPlan, mode: Mode, displays: 1 | 2): BomLine[] {

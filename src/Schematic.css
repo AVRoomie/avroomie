@@ -29,8 +29,9 @@
 }
 .sheet {
   display: flex;
-  width: min(1500px, calc(100vw - 48px));
-  aspect-ratio: 17 / 11;
+  --sheet-w: min(1500px, calc(100vw - 48px));
+  width: var(--sheet-w);
+  min-height: calc(var(--sheet-w) * 11 / 17); /* 17x11 shape; long schedules grow taller instead of being cut off */
   margin: 24px auto 0;
   background: #fff;
   border: 2px solid #111;
@@ -38,8 +39,8 @@
 }
 .sheet-body {
   flex: 1;
+  min-width: 0;
   padding: 20px;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
@@ -349,7 +350,7 @@ figcaption small {
     box-sizing: border-box;
     width: 16.5in;
     height: 10.45in; /* a hair under 10.5in so rounding never pushes a sheet onto an extra page */
-    aspect-ratio: auto;
+    min-height: 0;
     margin: 0;
     box-shadow: none;
     break-after: page;

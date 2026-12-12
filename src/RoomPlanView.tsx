@@ -1,6 +1,6 @@
 // Top-down floor plan drawn from a RoomPlan. Display wall at the top, table running away from it.
 import type { RoomPlan } from './engine/layout'
-import { ASSUMPTIONS } from './engine/layout'
+import { ASSUMPTIONS, tableConnFt } from './engine/layout'
 import type { Coverage } from './engine/recommend'
 
 const PX = 24 // pixels per foot
@@ -40,7 +40,7 @@ export function RoomPlanView({ plan, displays, mode, coverage, displayWidthFt }:
   const podYs = coverage?.podPositionsFt ?? []
   const barRange = coverage?.barRangeFt ?? null
   const podRange = coverage?.podRangeFt ?? null
-  const cubbyY = tableY + table.lengthFt * 0.25
+  const cubbyY = tableConnFt(table)
 
   return (
     <svg className="plan" viewBox={`0 0 ${vbW} ${vbH}`} role="img" aria-label="Top-down room plan">
