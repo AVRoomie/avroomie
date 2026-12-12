@@ -2,7 +2,7 @@
 
 > **Status:** Planning, v0 draft
 > **Owner:** Jonathan Romero
-> **Type:** Open-source web app (GitHub)
+> **Type:** Source-available web app (GitHub), free to use online
 > **Purpose of this doc:** The brief Claude Code uses to scaffold, build, and *teach* this project. Read sections 1–4 before writing any code.
 
 **Name:** AVRoomie (repo slug: `avroomie`)
@@ -11,7 +11,7 @@
 
 ## 1. Mission
 
-A free, open-source, brand-neutral web app that helps AV techs, designers, and clients plan **corporate conference rooms** (huddle through large). The user enters room dimensions and/or seat count. The app recommends a video bar, shows the room in **interactive 3D**, explains how everything connects, and produces a bill of materials with links to buy or to find an AV vendor.
+A free, source-available, brand-neutral web app that helps AV techs, designers, and clients plan **corporate conference rooms** (huddle through large). The user enters room dimensions and/or seat count. The app recommends a video bar, shows the room in **interactive 3D**, explains how everything connects, and produces a bill of materials with links to buy or to find an AV vendor.
 
 **Why it's needed:** each manufacturer's configurator covers only its own products. No neutral tool compares bars across brands *and* shows the cabling and connectivity.
 
@@ -331,8 +331,9 @@ Also a portfolio piece for AV + cybersecurity:
 
 ## 18. Legal
 
-- **Code license:** MIT (decided 2026-12-06). Copyright line: "Jonathan Romero and AVRoomie contributors".
-- **Catalog data license:** consider CC BY 4.0 so others can reuse the dataset with attribution
+- **Code license:** PolyForm Noncommercial 1.0.0 (decided 2026-12-12, to keep a commercial future open; was MIT until commit a4eebde). Copyright: Jonathan Romero. The hosted site stays free for anyone, including for paid AV work.
+- **Contributions:** code from others needs a written agreement first, so the project can still be licensed commercially.
+- **Catalog data license:** same as the code (CC BY 4.0 was considered; it would allow commercial reuse)
 - **Trademarks:** product and brand names used factually to identify products. No logos. README disclaimer: "Not affiliated with or endorsed by any manufacturer. All trademarks belong to their owners."
 - **Planning-only disclaimer:** not a substitute for a site survey or a certified integrator
 
@@ -404,7 +405,7 @@ Act as an instructor first, coder second.
 ## 21. Open Items
 
 - [x] **Name:** AVRoomie (chosen 2026-12-05). npm name `avroomie` was free on that date; confirm GitHub repo/org name when creating the repo.
-- [x] **Code license:** MIT (chosen 2026-12-06)
+- [x] **Code license:** PolyForm Noncommercial 1.0.0 (chosen 2026-12-12; replaced MIT)
 - [ ] Exact Crestron and Yealink models in scope
 - [ ] Logitech Extend: confirm exactly what it is and which bars/modes it applies to
 - [ ] Per-brand USB-C table solution and PD capability (§9)

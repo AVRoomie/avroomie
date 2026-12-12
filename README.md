@@ -1,32 +1,48 @@
-# React + TypeScript + Vite
+# AVRoomie
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Plan a conference room in 3D. Enter the seats or room size, and AVRoomie recommends a video bar, shows the
+room, and produces a parts list and a wiring schematic.
 
-Currently, two official plugins are available:
+**Use it here: https://avroomie.github.io/avroomie/**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Compares video bars from Logitech, HP Poly and Yealink, using values from manufacturer documents
+- BYOD and Microsoft Teams Rooms, with one or two displays
+- 3D room with mic coverage, plus plan view and printable drawings
+- Runs in the browser: no account and no AVRoomie server
 
-## React Compiler
+Device photos load from the manufacturers' websites when you open a device card.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+AVRoomie gives planning estimates. Verify the design with a certified AV integrator before buying.
 
-## Expanding the Oxlint configuration
+## License
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+**The website is free for everyone to use, including for paid AV work.** You may use the plans, parts lists and
+drawings it produces in your own projects and proposals.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+**The code is source-available, not open source.** It is under the
+[PolyForm Noncommercial License 1.0.0](LICENSE.md): you may read, run and modify it for noncommercial purposes.
+Selling it, or using the code in a commercial product or service, needs a separate license from the owner.
+To ask for one, [open an issue](https://github.com/AVRoomie/avroomie/issues).
+
+Copyright (c) 2026 Jonathan Romero. See [NOTICE.md](NOTICE.md) for the required notice, earlier MIT versions and
+third-party material.
+
+AVRoomie is not affiliated with or endorsed by any manufacturer. All trademarks belong to their owners.
+
+## Contributing
+
+Bug reports and product data corrections are welcome as issues; please include a link to the manufacturer's source.
+Please open an issue before writing code: code contributions need a written agreement first, so the project can
+also be licensed commercially.
+
+## Development
+
+```sh
+npm install
+npm run dev     # local site
+npm test        # engine and catalog tests
+npm run lint
+npm run build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Product data lives in `data/products/`, the recommendation and layout logic in `src/engine/`.

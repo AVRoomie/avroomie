@@ -65,6 +65,8 @@ least-privilege permissions, first push). Then Stage 3, deploy to GitHub Pages.
 - **Two displays:** an estimated room now widens until both displays fit (about 15 ft for large rooms, in line with HP Poly's published sizes). If the room size was entered, the app steps down to the largest pair that fits and says so.
 - **Headline:** "Plan your conference room in 3D", centred on one line.
 - **How photos work:** `data/device-images.json` links to the manufacturer's own image and page, with a credit. No photo files are stored in the repo. Without a photo, the card shows the 3D model.
+- **License:** switched from MIT to PolyForm Noncommercial 1.0.0, because Jonathan may turn AVRoomie into a business. Source-available, not open source. Versions up to commit a4eebde stay MIT.
+- **Repo security:** `main` can't be force-pushed or deleted; secret scanning, push protection and Dependabot security updates are on; commits use the private GitHub email.
 - **Open questions:**
   - Manufacturer photo permission: photos are live (Jonathan's decision) without a licence yet. Off switch: `SHOW_PHOTOS` in `src/catalog/images.ts`.
   - No verified photo for the Poly table microphones.
