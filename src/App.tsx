@@ -113,9 +113,9 @@ function App() {
       </header>
 
       <section className="hero">
-        <Words as="h1" text="Plan the room. Pick the gear. Get the drawings." />
+        <Words as="h1" text="Plan your conference room in 3D" />
         <p className="hero-sub" data-reveal="">
-          Pick a room size below or enter your own. AVRoomie recommends video bars from manufacturer data, then draws the room, the BOM and the schematic.
+          Enter your seats or room size. Get the right video bar, a parts list and a wiring schematic.
         </p>
       </section>
 

@@ -687,24 +687,28 @@ dd {
 
 /* ---------- Hero and room-size cards ---------- */
 .hero {
-  padding: 44px 28px 32px;
+  padding: 40px 28px 36px;
   background: var(--bg-deep);
   display: grid;
-  gap: 14px;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
 }
 .hero h1 {
   margin: 0;
-  font-size: clamp(2rem, 4.2vw, 3.4rem);
-  line-height: 1.05;
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
+  line-height: 1.1;
+  text-wrap: balance;
   letter-spacing: -0.02em;
   color: var(--ink);
-  max-width: 18ch;
 }
 .hero-sub {
   margin: 0;
-  max-width: 62ch;
+  max-width: 90ch;
   color: var(--ink-soft);
-  font-size: 16px;
+  font-size: 17px;
+  line-height: 1.45;
+  text-wrap: balance;
 }
 .scene.mini {
   width: 100%;

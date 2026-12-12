@@ -62,10 +62,11 @@ least-privilege permissions, first push). Then Stage 3, deploy to GitHub Pages.
   - Extra-microphones picker moved from the setup details to the Room panel, next to the 3D view.
   - New colours: darker blue `#000f3a` (header, headline, selected setup) and white with navy text (side panels, recommendations, cards, pop-ups). White areas only swap CSS variables (top of `src/App.css`).
 - **Decisions (Jonathan):** darker blue `#000f3a` and white backgrounds, after trying `#001e62`; mic picker beside the room view; 3D by default; low-opacity coverage circles; real device photos with short info.
+- **Two displays:** an estimated room now widens until both displays fit (about 15 ft for large rooms, in line with HP Poly's published sizes). If the room size was entered, the app steps down to the largest pair that fits and says so.
+- **Headline:** "Plan your conference room in 3D", centred on one line.
 - **How photos work:** `data/device-images.json` links to the manufacturer's own image and page, with a credit. No photo files are stored in the repo. Without a photo, the card shows the 3D model.
 - **Open questions:**
-  - Manufacturer photo permission: the photos are copyrighted and we have no licence yet, so the live site shows 3D models. Switch: `PHOTOS_ON_LIVE_SITE` in `src/catalog/images.ts` (photos always show in local development).
+  - Manufacturer photo permission: photos are live (Jonathan's decision) without a licence yet. Off switch: `SHOW_PHOTOS` in `src/catalog/images.ts`.
   - No verified photo for the Poly table microphones.
-  - Two large displays can be wider than the wall in 3D (the app warns, but the drawing overhangs).
 
 **Next:** cable runs in 3D (v0.3); default table-to-wall cable path still to be decided.

@@ -1,6 +1,7 @@
 // Room layout engine: pure functions, no UI imports.
 // Turns user input (seats and/or room size) into a room plan with tier, table and device positions.
 import tierData from '../../data/room-tiers.json'
+import { wallForDisplaysFt } from './display'
 
 export type Mode = 'BYOD' | 'MTR'
 
@@ -95,12 +96,16 @@ export function planRoom(input: RoomInput): RoomPlan | null {
     : { value: seatsForRoom(input.lengthFt!, input.widthFt!), source: 'estimated' }
 
   const estimate = roomForSeats(seats.value)
+  const table = tableForSeats(seats.value)
+  const farthestFt = ASSUMPTIONS.frontGapFt + table.lengthFt
+  // Two displays can need a wider wall than the table does; an estimated room grows to hold them.
+  const displayWallFt = input.displays === 2 ? wallForDisplaysFt(farthestFt, 2) : 0
   const lengthFt: Sourced<number> = hasSize
     ? { value: input.lengthFt!, source: 'entered' }
     : { value: estimate.lengthFt, source: 'estimated' }
   const widthFt: Sourced<number> = hasSize
     ? { value: input.widthFt!, source: 'entered' }
-    : { value: estimate.widthFt, source: 'estimated' }
+    : { value: Math.max(estimate.widthFt, displayWallFt), source: 'estimated' }
 
   if (hasSeats && hasSize) {
     const fits = seatsForRoom(lengthFt.value, widthFt.value)
@@ -119,10 +124,10 @@ export function planRoom(input: RoomInput): RoomPlan | null {
     warnings.push(`${tier.label} rooms usually have ${tier.displays.join(' or ')} display(s).`)
   }
 
-  const table = tableForSeats(seats.value)
   const reasons = [
     `${seats.value} seats → ${tier.label} tier (${tier.minSeats}–${tier.maxSeats} seats).`,
-    `Farthest seat is about ${Math.round(ASSUMPTIONS.frontGapFt + table.lengthFt)} ft from the display wall.`,
+    `Farthest seat is about ${Math.round(farthestFt)} ft from the display wall.`,
+    ...(widthFt.source === 'estimated' && displayWallFt > estimate.widthFt ? ['Room width leaves space for two displays side by side.'] : []),
     input.mode === 'MTR'
       ? 'MTR: the room runs Microsoft Teams on its own; a touch controller sits on the table.'
       : 'BYOD: people connect their laptop with one USB-C cable at the table.',

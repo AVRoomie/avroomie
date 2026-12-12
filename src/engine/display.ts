@@ -28,22 +28,52 @@ export function displayDimensions(diagonalIn: number) {
   return { widthIn: diagonalIn * W, heightIn: diagonalIn * H }
 }
 
+/** Gap between two side-by-side displays, and the free wall to keep on each side of them. */
+const DISPLAY_GAP_IN = 4
+const WALL_MARGIN_IN = 12
+
+/** Width of the whole display group, gap included. */
+export const groupWidthIn = (sizeIn: number, count: 1 | 2) => count * displayDimensions(sizeIn).widthIn + (count - 1) * DISPLAY_GAP_IN
+
+/** Wall width the display group needs, with a margin on each side. */
+export const wallNeededFt = (sizeIn: number, count: 1 | 2) => (groupWidthIn(sizeIn, count) + 2 * WALL_MARGIN_IN) / 12
+
+/** Smallest standard size that meets the viewing rule; undefined when even the largest is too small. */
+const sizeForDistance = (farthestViewerFt: number) => STANDARD_SIZES_IN.find((s) => s >= requiredDiagonalIn(farthestViewerFt))
+const requiredDiagonalIn = (farthestViewerFt: number) => (farthestViewerFt * 12) / VIEWING_RATIO / H
+
+/** Narrowest wall (rounded up to half a foot) that holds the displays this viewing distance calls for. */
+export function wallForDisplaysFt(farthestViewerFt: number, count: 1 | 2): number {
+  const sizeIn = sizeForDistance(farthestViewerFt) ?? STANDARD_SIZES_IN[STANDARD_SIZES_IN.length - 1]
+  return Math.ceil(wallNeededFt(sizeIn, count) * 2) / 2
+}
+
 export function sizeDisplay(farthestViewerFt: number, count: 1 | 2, roomWidthFt: number): DisplayPlan {
-  const requiredIn = (farthestViewerFt * 12) / VIEWING_RATIO / H
-  const fit = STANDARD_SIZES_IN.find((s) => s >= requiredIn)
-  const sizeIn = fit ?? STANDARD_SIZES_IN[STANDARD_SIZES_IN.length - 1]
+  const requiredIn = requiredDiagonalIn(farthestViewerFt)
+  const ideal = sizeForDistance(farthestViewerFt)
+  const wanted = ideal ?? STANDARD_SIZES_IN[STANDARD_SIZES_IN.length - 1]
   const warnings: string[] = []
-  if (!fit) {
+  if (!ideal) {
     warnings.push(
-      `The farthest seat needs about ${Math.ceil(requiredIn)}" for comfortable viewing; ${sizeIn}" is the largest standard size, so consider a larger display or projection.`,
+      `The farthest seat needs about ${Math.ceil(requiredIn)}" for comfortable viewing; ${wanted}" is the largest standard size, so consider a larger display or projection.`,
     )
   }
-  const { widthIn, heightIn } = displayDimensions(sizeIn)
-  const wallIn = roomWidthFt * 12
-  const totalIn = count * widthIn + (count - 1) * 4
-  if (totalIn > wallIn - 24) {
-    warnings.push(`${count} × ${sizeIn}" displays are about ${Math.round(totalIn)}" wide, which is tight on a ${Math.round(wallIn)}" wall.`)
+
+  // The wall has the last word: step down to the largest size that fits on it.
+  const fitting = STANDARD_SIZES_IN.filter((s) => s <= wanted && wallNeededFt(s, count) <= roomWidthFt)
+  const sizeIn = fitting.at(-1) ?? STANDARD_SIZES_IN[0]
+  const name = count === 2 ? 'two displays' : 'a display'
+  if (fitting.length === 0) {
+    warnings.push(
+      `The ${roomWidthFt} ft wall is too narrow for ${name}: ${count} × ${sizeIn}" needs about ${wallNeededFt(sizeIn, count).toFixed(1)} ft.${count === 2 ? ' Use one display.' : ''}`,
+    )
+  } else if (sizeIn < wanted) {
+    warnings.push(
+      `${sizeIn}" is the largest size that fits ${name} on the ${roomWidthFt} ft wall. The farthest seat calls for ${wanted}", so content may look small from there${count === 2 ? '; one larger display is an alternative' : ''}.`,
+    )
   }
+
+  const { widthIn, heightIn } = displayDimensions(sizeIn)
   return {
     sizeIn,
     requiredIn,

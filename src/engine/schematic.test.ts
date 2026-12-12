@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { PRODUCTS } from '../catalog'
-import { displayDimensions, sizeDisplay, STANDARD_SIZES_IN } from './display'
+import { displayDimensions, groupWidthIn, sizeDisplay, STANDARD_SIZES_IN } from './display'
 import { planRoom } from './layout'
-import { explain } from './recommend'
+import { explain, farthestSeatFt } from './recommend'
 import { buildSchematic, hubsNeeded, micExtension } from './schematic'
 
 const byId = (id: string) => PRODUCTS.find((p) => p.id === id)!
@@ -25,8 +25,25 @@ describe('display sizing', () => {
     expect(d.warnings.length).toBeGreaterThan(0)
   })
 
-  it('warns when two displays are too wide for the wall', () => {
-    expect(sizeDisplay(25, 2, 10).warnings.some((w) => w.includes('wide'))).toBe(true)
+  it('steps down to the largest pair that fits an entered wall, and says so', () => {
+    const d = sizeDisplay(25, 2, 12) // viewing distance calls for 85"
+    expect(d.sizeIn).toBe(65)
+    expect(d.warnings[0]).toMatch(/largest size that fits/)
+  })
+
+  it('says when two displays cannot fit at all', () => {
+    expect(sizeDisplay(25, 2, 9).warnings[0]).toMatch(/too narrow for two displays/)
+  })
+
+  it('an estimated room always has a wall wide enough for its displays, at full size', () => {
+    for (const displays of [1, 2] as const) {
+      for (let seats = 2; seats <= 20; seats++) {
+        const plan = planRoom({ seats, displays, mode: 'MTR' })!
+        const d = sizeDisplay(farthestSeatFt(plan), displays, plan.widthFt.value)
+        expect(groupWidthIn(d.sizeIn, displays), `${seats} seats`).toBeLessThan(plan.widthFt.value * 12)
+        expect(d.warnings, `${seats} seats`).toEqual([])
+      }
+    }
   })
 
   it('computes 16:9 dimensions', () => {

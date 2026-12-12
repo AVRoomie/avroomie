@@ -16,15 +16,11 @@ export interface DeviceImage {
 
 const IMAGES: Record<string, DeviceImage> = images
 
-/**
- * The photos are copyrighted and we don't have the manufacturers' permission yet, so the live site shows the
- * 3D models. Set this to true once permission is in place. Local development always shows the photos.
- */
-const PHOTOS_ON_LIVE_SITE = false
-const showPhotos = import.meta.env.DEV || PHOTOS_ON_LIVE_SITE
+/** The photos belong to the manufacturers. Set this to false to show the 3D models instead of every photo. */
+const SHOW_PHOTOS = true
 
 /** undefined = no photo to show; the UI shows the 3D model instead. */
 export const imageFor = (key: string | null | undefined): DeviceImage | undefined =>
-  showPhotos && key ? IMAGES[key] : undefined
+  SHOW_PHOTOS && key ? IMAGES[key] : undefined
 
 export const IMAGE_KEYS = Object.keys(IMAGES)

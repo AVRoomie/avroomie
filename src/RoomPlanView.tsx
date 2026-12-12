@@ -36,7 +36,7 @@ export function RoomPlanView({ plan, displays, mode, coverage, displayWidthFt }:
   const seatY = (i: number) => tableY + ASSUMPTIONS.tableEndFt / 2 + ASSUMPTIONS.seatWidthFt * (i + 0.5)
 
   const displayW = displayWidthFt ?? 4.5
-  const displayXs = displays === 1 ? [cx] : [cx - displayW / 2 - 0.4, cx + displayW / 2 + 0.4]
+  const displayXs = displays === 1 ? [cx] : [cx - displayW / 2 - 0.175, cx + displayW / 2 + 0.175]
   const podYs = coverage?.podPositionsFt ?? []
   const barRange = coverage?.barRangeFt ?? null
   const podRange = coverage?.podRangeFt ?? null
