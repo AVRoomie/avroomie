@@ -1,13 +1,20 @@
 // Short descriptions for the devices in the 3D room, built from catalog data and the engine's results.
+import { imageFor, type DeviceImage } from './catalog/images'
 import type { DisplayPlan } from './engine/display'
 import type { Mode, RoomPlan } from './engine/layout'
 import type { Recommendation } from './engine/recommend'
 
 export interface DeviceInfo {
   title: string
+  /** Short bullets, a few words each. */
   lines: string[]
+  /** Manufacturer photo; without one the card shows the 3D model. */
+  image?: DeviceImage
 }
 export type DeviceKey = 'bar' | 'display' | 'pod' | 'controller' | 'tableConn' | 'laptop' | 'table'
+
+/** Catalog notes can run long; the card shows only the first part. */
+const brief = (note: string) => note.split(/:|,|;| connected to| \/ /)[0]
 
 export function deviceInfo(r: Recommendation, plan: RoomPlan, display: DisplayPlan, mode: Mode): Record<DeviceKey, DeviceInfo> {
   const p = r.product
@@ -20,69 +27,66 @@ export function deviceInfo(r: Recommendation, plan: RoomPlan, display: DisplayPl
   return {
     bar: {
       title: `${p.brand} ${p.model}`,
+      image: imageFor(p.id),
       lines: [
-        'Video bar: camera, microphones and speakers in one unit.',
-        range !== null ? `Built-in mics reach ${range} ft; the farthest seat is about ${farthest} ft away.` : 'Mic pickup range not published.',
+        'Camera, mics and speakers in one bar',
+        range !== null ? `Mics reach ${range} ft (farthest seat ≈ ${farthest} ft)` : 'Mic range not published',
         mode === 'MTR'
           ? p.modes.mtr_compute === 'appliance'
-            ? 'Runs Microsoft Teams Rooms on the bar, no PC needed.'
-            : 'Teams Rooms runs on a separate PC.'
-          : 'In BYOD, the laptop uses the bar as its camera, mics and speakers.',
-        'Mounted under the display, camera lens at 48" AFF.',
+            ? 'Runs Teams Rooms, no PC needed'
+            : 'Teams Rooms runs on a separate PC'
+          : 'Your laptop runs the meeting',
+        'Lens at 48" AFF, under the display',
       ],
     },
     display: {
       title: `${display.count} × ${display.sizeIn}" display`,
       lines: [
-        'Commercial 4K display, any brand.',
-        `Sized for the farthest seat (≈ ${farthest} ft): picture height at least 1/8 of that distance.`,
-        'Bottom edge at 51" AFF, just above the video bar.',
-        ...(display.count === 2 && mode === 'BYOD' ? ['BYOD extended desktop: laptop is display 1, room displays are 2 and 3.'] : []),
+        'Commercial 4K, any brand',
+        `Sized for the farthest seat (≈ ${farthest} ft)`,
+        'Bottom edge at 51" AFF',
+        ...(display.count === 2 && mode === 'BYOD' ? ['Extended desktop: laptop is 1, displays are 2 and 3'] : []),
       ],
     },
     pod: {
-      title: pods.model ?? 'Table microphone',
+      title: pods.model ? brief(pods.model) : 'Table microphone',
+      image: imageFor(pods.model),
       lines: [
-        'Extra table microphone for people far from the bar.',
-        r.coverage.podRangeFt !== null ? `Pickup range ${r.coverage.podRangeFt} ft.` : 'Pickup range not published by the manufacturer.',
-        ...(p.companions.mic_pods.topology ? [`${p.companions.mic_pods.topology}.`] : []),
-        `In this setup: ${pods.chosen} (recommended ${pods.recommended}).`,
+        'Extra mic for seats far from the bar',
+        r.coverage.podRangeFt !== null ? `Picks up voices within ${r.coverage.podRangeFt} ft` : 'Pickup range not published',
+        `${pods.chosen} in this room (${pods.recommended} recommended)`,
       ],
     },
     controller: {
       title: ctl.model ?? 'Touch controller',
+      image: imageFor(ctl.model),
       lines: [
-        'Touch controller on the table to start, join and control meetings.',
-        ...(ctl.connection ? [`Connection: ${ctl.connection}.`] : []),
-        ctl.included ? 'Included with the bar.' : ctl.included_in_kit ? `Sold separately, or in kit ${ctl.included_in_kit}.` : 'Sold separately.',
+        'Start, join and control meetings',
+        ...(ctl.connection ? [`Connection: ${brief(ctl.connection)}`] : []),
+        ctl.included ? 'Included with the bar' : ctl.included_in_kit ? `Sold separately, or in kit ${ctl.included_in_kit}` : 'Sold separately',
       ],
     },
     tableConn: {
       title: pd?.model ?? 'Laptop USB-C',
+      image: imageFor(pd?.model),
       lines: pd
         ? [
-            'Table connection: one USB-C cable for video, camera, mics and speakers.',
-            pd.usb_pd_watts ? `Charges the laptop up to ${pd.usb_pd_watts}W.` : 'Charges the laptop; wattage not published.',
-            ...(pd.laptop_requires ? [`Laptop needs ${pd.laptop_requires}.`] : []),
-            ...(pd.pd_requires ? [`Charging needs: ${pd.pd_requires}.`] : []),
+            'One USB-C cable for video, camera and audio',
+            pd.usb_pd_watts ? `Charges the laptop up to ${pd.usb_pd_watts}W` : 'Charges the laptop (wattage not published)',
+            ...(pd.laptop_requires ? [`Laptop needs ${pd.laptop_requires}`] : []),
+            ...(pd.pd_requires ? [`Charging needs: ${brief(pd.pd_requires)}${pd.pd_requires.includes('not included') ? ' (not included)' : ''}`] : []),
           ]
-        : ['No table USB-C accessory is stated for this bar; the laptop connects at the bar.'],
+        : ['No table USB-C accessory stated for this bar', 'Laptop connects at the bar'],
     },
     laptop: {
       title: 'Your laptop',
       lines: pd
-        ? [
-            `Plug one USB-C cable into ${pd.model} at the table.`,
-            pd.usb_pd_watts ? `It carries video, the room camera and mics, and up to ${pd.usb_pd_watts}W of charging.` : 'It carries video, the room camera and mics, and charging.',
-          ]
-        : ['Connects with USB-C to the bar; long runs need a USB-C extender.'],
+        ? [`One USB-C cable to the ${pd.model}`, 'Uses the room camera, mics and display', pd.usb_pd_watts ? `Charges at up to ${pd.usb_pd_watts}W` : 'Charges while connected']
+        : ['USB-C to the bar', 'Long runs need a USB-C extender'],
     },
     table: {
       title: 'Conference table',
-      lines: [
-        `${plan.table.lengthFt.toFixed(1)} × ${plan.table.widthFt} ft, ${plan.seats.value} seats.`,
-        'Size from layout rules calibrated to manufacturer room classes.',
-      ],
+      lines: [`${plan.table.lengthFt.toFixed(1)} × ${plan.table.widthFt} ft`, `Seats ${plan.seats.value}`],
     },
   }
 }

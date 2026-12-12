@@ -1,15 +1,15 @@
 :root {
-  --bg: #0d1420;
-  --bg-deep: #0a1019;
-  --bg-raised: #152033;
-  --line: #22324a;
-  --grid: #142033;
-  --ink: #e6edf7;
-  --ink-soft: #b4c2d6;
-  --muted: #7489a6;
+  --bg: #000f3a;
+  --bg-deep: #000f3a;
+  --bg-raised: #0b2f80;
+  --line: #2b4d9e;
+  --grid: #0c2c76;
+  --ink: #ffffff;
+  --ink-soft: #d3def3;
+  --muted: #a3b7dc;
   --accent: #4fd1c5;
-  --accent-dim: #12383b;
-  --usb: #7c9cff;
+  --accent-dim: #0a4a6b;
+  --usb: #9db4ff;
   --warm: #f6b860;
   --warn-bg: #2e2412;
   --mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace;

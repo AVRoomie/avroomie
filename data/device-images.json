@@ -1,0 +1,80 @@
+{
+  "logitech-rally-bar-huddle": {
+    "src": "https://resource.logitech.com/w_900,c_limit,q_auto,f_png/d_transparent.gif/content/dam/logitech/en/products/video-conferencing/rally-bar-huddle/2026/gallery/rally-bar-huddle-front-angle-gallery-1.png",
+    "page": "https://www.logitech.com/en-us/business/shop/p/rallybarhuddle",
+    "credit": "Logitech"
+  },
+  "logitech-rally-bar-mini": {
+    "src": "https://resource.logitech.com/w_900,c_limit,q_auto,f_png/d_transparent.gif/content/dam/logitech/en/products/video-conferencing/rally-bar-mini/buy/2026/gallery/rally-bar-mini-front-angle-graphite-gallery-1.png",
+    "page": "https://www.logitech.com/en-us/business/shop/p/rallybarmini",
+    "credit": "Logitech"
+  },
+  "logitech-rally-bar-tap-ip": {
+    "src": "https://resource.logitech.com/w_900,c_limit,q_auto,f_png/d_transparent.gif/content/dam/logitech/en/products/video-conferencing/rally-bar/buy/2026/gallery/rally-bar-front-angle-graphite-gallery-1.png",
+    "page": "https://www.logitech.com/en-us/business/shop/p/rallybar",
+    "credit": "Logitech"
+  },
+  "poly-studio-x32": {
+    "src": "https://www.hp.com/content/dam/sites/worldwide/poly/video-conferencing/all-in-one/studio-x32/Poly_Studio_X32_Desktop.png",
+    "page": "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x32.html",
+    "credit": "HP Poly"
+  },
+  "poly-studio-x52": {
+    "src": "https://www.hp.com/content/dam/sites/worldwide/poly/video-conferencing/all-in-one/studio-x52/Poly_Studio_X52_Desk.png",
+    "page": "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x52.html",
+    "credit": "HP Poly"
+  },
+  "poly-studio-x72": {
+    "src": "https://www.hp.com/content/dam/sites/worldwide/poly/video-conferencing/Poly_Studio_X72_Card@2.jpg",
+    "page": "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x72.html",
+    "credit": "HP Poly",
+    "look": "lighten"
+  },
+  "yealink-meetingbar-a40": {
+    "src": "https://www.yealink.com/website-service/attachment/single_page/other/20260224/2026022406194267954bc.webp",
+    "page": "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a40",
+    "credit": "Yealink",
+    "look": "crop-top"
+  },
+  "yealink-meetingbar-a50": {
+    "src": "https://www.yealink.com/website-service/attachment/single_page/other/20260310/202603100855322831bcd.webp",
+    "page": "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a50",
+    "credit": "Yealink (shown with the CTP25 touch panel)"
+  },
+  "Rally Mic Pod": {
+    "src": "https://resource.logitech.com/w_900,c_limit,q_auto,f_auto/d_transparent.gif/content/dam/logitech/en/products/video-conferencing/rally-mic-pod-hub/rally-mic-pod-hub-highlight-1.jpg",
+    "page": "https://www.logitech.com/en-ca/business/shop/p/hub-for-rally-mic-pod",
+    "credit": "Logitech",
+    "look": "fill"
+  },
+  "Logitech Tap IP": {
+    "src": "https://resource.logitech.com/w_900,c_limit,q_auto,f_png/d_transparent.gif/content/dam/logitech/en/products/video-conferencing/tap-ip/2026/gallery/tap-ip-gallery-graphite-1-new.png",
+    "page": "https://www.logitech.com/en-us/business/shop/p/tap-ip",
+    "credit": "Logitech"
+  },
+  "Logitech Extend": {
+    "src": "https://resource.logitech.com/w_900,c_limit,q_auto,f_png/d_transparent.gif/content/dam/logitech/en/products/video-conferencing/extend-byod-connection/2026/logitech-extend-gallery-1.png",
+    "page": "https://www.logitech.com/en-us/business/shop/p/extend-byod-connection",
+    "credit": "Logitech"
+  },
+  "Logitech Swytch": {
+    "src": "https://resource.logitech.com/w_900,c_limit,q_auto,f_png/d_transparent.gif/content/dam/logitech/en/products/video-conferencing/swytch/gallery/swytch-high-3qtr-angle-gallery-1.png",
+    "page": "https://www.logitech.com/en-us/business/shop/p/swytch",
+    "credit": "Logitech"
+  },
+  "Poly TC10": {
+    "src": "https://hp.widen.net/content/xp6kwvimoe/png/xp6kwvimoe.png?w=800&h=600&dpi=72&color=ffffff00",
+    "page": "https://www.hp.com/emea_middle_east-en/products/accessories/product-details/2101771725",
+    "credit": "HP Poly"
+  },
+  "Yealink CTP25": {
+    "src": "https://www.yealink.com/website-service/attachment/product/other/20250325/202503250628474121cae.webp",
+    "page": "https://www.yealink.com/en/product-detail/accessories-ctp25",
+    "credit": "Yealink"
+  },
+  "Yealink CTP25 (USB-C)": {
+    "src": "https://www.yealink.com/website-service/attachment/product/other/20250325/202503250628474121cae.webp",
+    "page": "https://www.yealink.com/en/product-detail/accessories-ctp25",
+    "credit": "Yealink"
+  }
+}

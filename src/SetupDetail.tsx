@@ -1,4 +1,4 @@
-// The selected setup: mic pod choice, coverage, pros/cons, comparison with the best fit, and the BOM.
+// The selected setup: pros/cons, comparison with the best fit, and the BOM.
 import { buildBom, BOM_DISCLAIMER } from './engine/bom'
 import { BomTable, downloadBomCsv } from './PartsList'
 import { compare, prosAndCons } from './engine/compare'
@@ -12,16 +12,14 @@ interface Props {
   plan: RoomPlan
   mode: Mode
   displays: 1 | 2
-  onPods: (n: number) => void
   schematicHref: string
 }
 
-export function SetupDetail({ selected, best, ruledOut, plan, mode, displays, onPods, schematicHref }: Props) {
+export function SetupDetail({ selected, best, ruledOut, plan, mode, displays, schematicHref }: Props) {
   const name = `${selected.product.brand} ${selected.product.model}`
   const { pros, cons, info } = prosAndCons(selected)
   const comparison = best ? compare(best, selected, ruledOut) : null
   const bom = buildBom(selected, plan, mode, displays)
-  const { micPods: pods, coverage } = selected
 
   const downloadCsv = () =>
     downloadBomCsv(
@@ -47,76 +45,35 @@ export function SetupDetail({ selected, best, ruledOut, plan, mode, displays, on
         </a>
       </div>
 
-      <div className="detail-grid" data-reveal="">
-        {/* Mic pods */}
-        <div className="box">
-          <h3>Extra microphones</h3>
-          {pods.supported ? (
-            <>
-              <div className="stepper" role="group" aria-label="Number of extra mic pods">
-                {Array.from({ length: pods.pickerMax + 1 }, (_, n) => (
-                  <button key={n} className={pods.chosen === n ? 'on' : ''} onClick={() => onPods(n)}>
-                    {n}
-                    {n === pods.recommended && <span className="rec-dot" title="Recommended" />}
-                  </button>
-                ))}
-              </div>
-              <p className="hint">
-                Recommended: {pods.recommended}. {pods.model}
-                {pods.maxUnknown && '. Maximum not published, so only 1 is offered'}
-              </p>
-            </>
-          ) : (
-            <p className="hint">No extra microphone expansion listed for this bar.</p>
-          )}
-          <ul className="coverage">
-            <li>Bar mics: {coverage.barRangeFt !== null ? `${coverage.barRangeFt} ft` : 'range not published'}</li>
-            <li>Farthest seat: ≈ {Math.round(coverage.farthestSeatFt)} ft from the display wall</li>
-            {pods.chosen > 0 && (
-              <li>
-                Each pod: {coverage.podRangeFt !== null ? `${coverage.podRangeFt} ft` : 'pickup range not published by the manufacturer'}
-              </li>
-            )}
-            <li className={coverage.coversTable === true ? 'ok' : coverage.coversTable === false ? 'warn' : ''}>
-              {coverage.coversTable === true
-                ? 'Covers the whole table'
-                : coverage.coversTable === false
-                  ? 'Far end of the table is beyond the published range'
-                  : 'Full coverage cannot be confirmed from published specs'}
+      {/* Pros and cons */}
+      <div className="box" data-reveal="">
+        <h3>Pros and cons</h3>
+        <ul className="pc">
+          {ruledOut.map((t) => (
+            <li key={t} className="warn">
+              <span className="icon">✕</span>
+              {t}
             </li>
-          </ul>
-        </div>
-
-        {/* Pros and cons */}
-        <div className="box">
-          <h3>Pros and cons</h3>
-          <ul className="pc">
-            {ruledOut.map((t) => (
-              <li key={t} className="warn">
-                <span className="icon">✕</span>
-                {t}
-              </li>
-            ))}
-            {pros.map((t) => (
-              <li key={t} className="ok">
-                <span className="icon">+</span>
-                {t}
-              </li>
-            ))}
-            {cons.map((t) => (
-              <li key={t} className="warn">
-                <span className="icon">−</span>
-                {t}
-              </li>
-            ))}
-            {info.map((t) => (
-              <li key={t} className="info">
-                <span className="icon">i</span>
-                {t}
-              </li>
-            ))}
-          </ul>
-        </div>
+          ))}
+          {pros.map((t) => (
+            <li key={t} className="ok">
+              <span className="icon">+</span>
+              {t}
+            </li>
+          ))}
+          {cons.map((t) => (
+            <li key={t} className="warn">
+              <span className="icon">−</span>
+              {t}
+            </li>
+          ))}
+          {info.map((t) => (
+            <li key={t} className="info">
+              <span className="icon">i</span>
+              {t}
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* Compared with the best fit */}

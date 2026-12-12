@@ -1,3 +1,27 @@
+/*
+ * Two backgrounds: darker blue (the default, from index.css) for the header, headline and selected setup,
+ * and white for the areas below. White areas only swap the colour variables, so everything inside follows.
+ */
+.panel,
+.recs,
+.detail .box,
+.parts-dialog,
+.spotlight-card {
+  --bg: #ffffff;
+  --bg-raised: #f4f7fd;
+  --line: #cfd9ec;
+  --ink: #001e62;
+  --ink-soft: #2f4474;
+  --muted: #566a96;
+  --accent: #08766e; /* darker teal: the bright one is too faint on white */
+  --accent-dim: #d5f2ee;
+  --usb: #3a55c9;
+  --warm: #8f5200;
+  --warn-bg: #fdefd8;
+  background: var(--bg);
+  color: var(--ink);
+}
+
 .app {
   min-height: 100vh;
   display: flex;
@@ -9,6 +33,7 @@
   align-items: baseline;
   gap: 1.25rem;
   padding: 1rem 1.75rem;
+  background: var(--bg-deep);
   border-bottom: 1px solid var(--line);
 }
 .brand {
@@ -89,6 +114,9 @@ input {
   width: 100%;
   box-sizing: border-box;
 }
+input::placeholder {
+  color: var(--muted);
+}
 input:focus {
   outline: 2px solid var(--accent);
   outline-offset: -1px;
@@ -128,8 +156,8 @@ input:focus {
   color: var(--muted);
 }
 
-/* Floor plan */
-.plan {
+/* Floor plan (svg only: the stage around it also has the class "plan") */
+svg.plan {
   width: 100%;
   max-height: min(62vh, 600px);
 }
@@ -253,7 +281,7 @@ dd {
 /* Recommendations */
 .recs {
   border-top: 1px solid var(--line);
-  padding: 1.5rem 1.75rem 2.5rem;
+  padding: 2rem 1.75rem 2.75rem;
 }
 .recs-head {
   display: flex;
@@ -426,6 +454,7 @@ dd {
 }
 
 .detail {
+  background: var(--bg-deep);
   padding: 8px 28px 48px;
   display: flex;
   flex-direction: column;
@@ -436,7 +465,6 @@ dd {
   align-items: baseline;
   gap: 14px;
   flex-wrap: wrap;
-  border-top: 1px solid var(--line);
   padding-top: 24px;
 }
 .detail-head h2 {
@@ -447,13 +475,7 @@ dd {
   font-family: var(--mono);
   font-size: 26px;
 }
-.detail-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: 16px;
-}
 .box {
-  background: var(--bg-raised);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 18px 20px;
@@ -515,6 +537,23 @@ dd {
   height: 6px;
   border-radius: 50%;
   background: var(--warm);
+}
+.stepper button.on .rec-dot {
+  background: #fff;
+}
+.mic-picker {
+  margin-top: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.mic-picker h3 {
+  margin: 0 0 0.7rem;
+}
+.mic-picker .stepper {
+  flex-wrap: wrap;
+}
+.mic-picker .coverage {
+  font-size: 13px;
 }
 .coverage,
 .pc {
@@ -595,6 +634,8 @@ dd {
   text-align: center;
 }
 .bom .badge {
+  margin-top: 0;
+  padding-top: 1px;
   margin-left: 8px;
 }
 .badge.note,
@@ -646,7 +687,8 @@ dd {
 
 /* ---------- Hero and room-size cards ---------- */
 .hero {
-  padding: 44px 28px 12px;
+  padding: 44px 28px 32px;
+  background: var(--bg-deep);
   display: grid;
   gap: 14px;
 }
@@ -689,7 +731,7 @@ dd {
 }
 .stage-tabs button {
   border: 1px solid var(--line);
-  background: rgb(13 20 32 / 0.85);
+  background: rgb(0 15 58 / 0.85);
   color: var(--ink-soft);
   padding: 6px 14px;
   border-radius: 999px;
@@ -711,7 +753,7 @@ dd {
   font-size: 12px;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgb(13 20 32 / 0.85);
+  background: rgb(0 15 58 / 0.85);
   color: var(--ink-soft);
 }
 .scene.main-scene {
@@ -800,7 +842,6 @@ dd {
   position: relative;
   width: 100%;
   height: min(70vh, 640px);
-  touch-action: none;
 }
 .room3d canvas {
   display: block;
@@ -813,7 +854,7 @@ dd {
   position: absolute;
   transform: translate(14px, -50%);
   pointer-events: none;
-  background: rgb(13 20 32 / 0.92);
+  background: rgb(0 15 58 / 0.92);
   color: var(--ink);
   border: 1px solid var(--accent);
   border-radius: 8px;
@@ -838,7 +879,7 @@ dd {
 .stage-tabs .tab-link {
   cursor: pointer;
   border: 1px solid var(--accent);
-  background: rgb(13 20 32 / 0.85);
+  background: rgb(0 15 58 / 0.85);
   color: var(--accent);
   padding: 6px 14px;
   border-radius: 999px;
@@ -855,7 +896,7 @@ dd {
   padding: 3px;
   gap: 2px;
   border-radius: 999px;
-  background: rgb(13 20 32 / 0.85);
+  background: rgb(0 15 58 / 0.85);
   border: 1px solid var(--line);
 }
 .stage-tabs .size-chips button {
@@ -885,52 +926,144 @@ dd {
   font-size: 11px;
   color: var(--ink-soft);
 }
-.card3d {
+.room3d canvas {
+  transition: filter 0.3s ease;
+}
+.room3d.spotlit canvas {
+  filter: blur(7px) brightness(0.72);
+}
+.room3d.spotlit .hint3d {
+  display: none;
+}
+.spotlight {
   position: absolute;
-  right: 20px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: min(340px, calc(100% - 40px));
-  background: rgb(13 20 32 / 0.94);
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 56px 20px 20px;
+  overflow: auto;
+}
+.spotlight-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  width: min(860px, 100%);
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--bg);
   color: var(--ink);
-  border: 1px solid var(--accent);
-  border-radius: 12px;
-  padding: 14px 16px 12px;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.3);
-  animation: card3d-in 260ms ease-out;
+  outline: none;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.35);
 }
-.card3d h4 {
-  margin: 0 24px 8px 0;
-  font-size: 15px;
-  color: var(--accent);
+.spotlight-photo {
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 45%, #ffffff 0%, #eef0f3 70%, #dfe3e8 100%);
 }
-.card3d ul {
+.spotlight-photo img {
+  display: block;
+  width: 100%;
+  max-height: 340px;
+  object-fit: contain;
+  mix-blend-mode: multiply; /* white photo backgrounds melt into the panel */
+}
+.spotlight-photo img.look-crop-top {
+  aspect-ratio: 2.2;
+  object-fit: cover;
+  object-position: top;
+}
+/* Photos taken in a room fill the whole panel */
+.spotlight-photo:has(.look-fill) {
+  position: relative;
+  padding: 0;
+}
+.spotlight-photo img.look-fill {
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: 75% 50%;
+}
+.spotlight-photo img.look-lighten {
+  filter: brightness(1.13);
+}
+.spotlight-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 26px;
+}
+.spotlight-info h4 {
+  margin: 0 28px 14px 0;
+  font-size: 21px;
+  line-height: 1.2;
+}
+.spotlight-info ul {
   margin: 0;
   padding-left: 18px;
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 14.5px;
+  line-height: 1.4;
 }
-.card3d li + li {
-  margin-top: 4px;
+.spotlight-info li::marker {
+  color: var(--accent);
 }
-.close3d {
+.spotlight-info li + li {
+  margin-top: 9px;
+}
+.spotlight-credit {
+  margin: 20px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.spotlight-credit a {
+  color: inherit;
+}
+.spotlight-close {
   position: absolute;
-  top: 8px;
-  right: 10px;
-  border: 0;
-  background: none;
-  color: var(--ink-soft);
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg-raised);
+  color: var(--ink);
   font-size: 20px;
+  line-height: 1;
   cursor: pointer;
 }
-@keyframes card3d-in {
-  from {
-    opacity: 0;
-    transform: translate(24px, -50%);
+.spotlight-close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spotlight-card {
+    animation: spotlight-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 }
-.card3d h4 {
-  font-size: 18px;
+@keyframes spotlight-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@media (max-width: 700px) {
+  .spotlight-card {
+    grid-template-columns: 1fr;
+  }
+  .spotlight-photo {
+    min-height: 0;
+    padding: 16px;
+  }
+  .spotlight-photo img {
+    max-height: 170px;
+  }
+  .spotlight-info {
+    padding: 18px 20px;
+  }
 }
 
 /* ---------- Parts list dialog ---------- */
@@ -944,7 +1077,7 @@ dd {
   color: var(--ink);
 }
 .parts-dialog::backdrop {
-  background: rgb(5 8 14 / 0.7);
+  background: rgb(0 10 36 / 0.7);
   backdrop-filter: blur(3px);
 }
 .parts-sheet {

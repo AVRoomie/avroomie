@@ -4,6 +4,7 @@ import { RoomPlanView } from './RoomPlanView'
 import { Recommendations } from './Recommendations'
 import { explain, hardFailures, recommend } from './engine/recommend'
 import { PRODUCTS } from './catalog'
+import { MicPicker } from './MicPicker'
 import { SetupDetail } from './SetupDetail'
 import { SchematicView } from './Schematic'
 import { buildSchematic } from './engine/schematic'
@@ -16,7 +17,7 @@ import { deviceInfo } from './deviceInfo'
 import { PartsListDialog } from './PartsList'
 import { buildBom } from './engine/bom'
 
-// three.js is only downloaded when someone opens the 3D tab.
+// three.js is a separate download, so the rest of the page shows up before the 3D room is ready.
 const Room3D = lazy(() => import('./Room3D'))
 import './App.css'
 
@@ -26,6 +27,10 @@ const toNumber = (s: string) => (s.trim() === '' ? undefined : Number(s))
 // The room settings live in the URL (?seats=8&displays=2&mode=MTR) so a plan can be shared as a link.
 const initial = new URLSearchParams(window.location.search)
 const view = initial.get('view')
+
+type StageView = '3d' | 'room' | 'plan'
+// 3D is the default view; browsers without WebGL start on the drawn room instead.
+const defaultStage: StageView = document.createElement('canvas').getContext('webgl2') ? '3d' : 'room'
 
 function App() {
   const [seats, setSeats] = useState(initial.get('seats') ?? (initial.has('length') ? '' : '8'))
@@ -37,9 +42,9 @@ function App() {
   const [barId, setBarId] = useState<string | undefined>(initial.get('bar') ?? undefined)
   const [pods, setPods] = useState<number | undefined>(initial.has('pods') ? Number(initial.get('pods')) : undefined)
   const [partsOpen, setPartsOpen] = useState(false)
-  const [stageView, setStageView] = useState<'room' | '3d' | 'plan'>(() => {
+  const [stageView, setStageView] = useState<StageView>(() => {
     const v = initial.get('stage')
-    return v === '3d' || v === 'plan' ? v : 'room'
+    return v === '3d' || v === 'room' || v === 'plan' ? v : defaultStage
   })
   const [showCoverage, setShowCoverage] = useState(true)
   useReveal()
@@ -52,7 +57,7 @@ function App() {
   params.set('mode', mode)
   if (barId) params.set('bar', barId)
   if (pods !== undefined) params.set('pods', String(pods))
-  if (stageView !== 'room') params.set('stage', stageView)
+  if (stageView !== defaultStage) params.set('stage', stageView)
   const query = params.toString()
   if (view) params.set('view', view)
   const fullQuery = params.toString()
@@ -154,11 +159,13 @@ function App() {
           <p className="hint">
             {mode === 'BYOD' ? 'Bring your own device: laptop drives the meeting.' : 'Microsoft Teams Room: built-in meeting computer.'}
           </p>
+
+          {selected && <MicPicker selected={selected} onPods={setPods} />}
         </section>
 
         <section className={`drawing ${stageView}`}>
           <div className="stage-tabs">
-            {(['room', '3d', 'plan'] as const).map((v) => (
+            {(['3d', 'room', 'plan'] as const).map((v) => (
               <button key={v} className={stageView === v ? 'on' : ''} onClick={() => setStageView(v)}>
                 {v === 'room' ? 'Room' : v === '3d' ? '3D' : 'Plan'}
               </button>
@@ -295,7 +302,6 @@ function App() {
           plan={plan}
           mode={mode}
           displays={displays}
-          onPods={setPods}
           schematicHref={schematicHref!}
         />
       )}
