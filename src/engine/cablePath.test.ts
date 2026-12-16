@@ -81,3 +81,24 @@ describe('connection detail (AV-102)', () => {
     expect(tags.some((t) => t.startsWith('MON-'))).toBe(false)
   })
 })
+
+describe('raceway contents (task D1)', () => {
+  it('8-seat BYOD Rally Bar Mini: the conduit carries N102 only, and the table power note appears', () => {
+    const mini = PRODUCTS.find((p) => p.id === 'logitech-rally-bar-mini')!
+    const p = planRoom({ seats: 8, displays: 1, mode: 'BYOD' })!
+    const s = buildSchematic(explain(mini, { plan: p, mode: 'BYOD', displays: 1 }), p, 'BYOD', 1)
+    expect(s.pathCables).toEqual(['N102'])
+    expect(s.requirements.find((r) => r.location === 'Between table and wall')?.detail).toMatch(/carries N102\./)
+    expect(s.notes.some((n) => n.includes('REC-02') && n.includes('separate raceway'))).toBe(true)
+  })
+
+  it('no AC power cable is ever in the table-to-wall path', () => {
+    for (const prod of PRODUCTS) {
+      for (const mode of ['BYOD', 'MTR'] as const) {
+        const p = planRoom({ seats: 12, displays: 2, mode })!
+        const s = buildSchematic(explain(prod, { plan: p, mode, displays: 2 }), p, mode, 2)
+        expect(s.notes.some((n) => n.startsWith('CHECK:'))).toBe(false)
+      }
+    }
+  })
+})

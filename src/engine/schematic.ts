@@ -392,6 +392,14 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
     return za !== zb && (za === 'above-table' || za === 'below-table') && zb !== 'above-table' && zb !== 'below-table'
   })
   const ids = (list: Cable[]) => list.map((c) => c.id).join(', ')
+  // Line voltage never shares the low-voltage conduit. Nothing generates that today; if a change ever does, say so.
+  const acInPath = crossing.filter((c) => c.signal === 'power' && [c.from.port, c.to.port].some((port) => /\bAC\b|OUTLET/.test(port)))
+  if (acInPath.length) {
+    notes.push(`CHECK: ${ids(acInPath)} is line voltage and must not share the low-voltage conduit. Run it in a separate raceway per local code.`)
+  }
+  if (tableReceptacle) {
+    notes.push('Power to the table receptacle (REC-02) by the electrical contractor, in a separate raceway per local code.')
+  }
 
   // Infrastructure by others, derived from the cables: what each trade installs, and where.
   const wallPlugs = cables.filter((c) => c.to.tag === 'REC-01')
