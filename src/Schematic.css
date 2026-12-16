@@ -19,7 +19,7 @@
   font-size: 14px;
 }
 .dwg-toolbar button {
-  margin-left: auto;
+  margin-left: 0;
   border: 1px solid #4fd1c5;
   background: transparent;
   color: #4fd1c5;
@@ -98,6 +98,15 @@
 /* Single line diagram */
 .sld {
   font-family: Arial, sans-serif;
+  /* Fill the drawing area: as wide as it can be, and never taller than the sheet */
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+.conn-detail .sld {
+  flex: none;
+  height: auto;
 }
 .zone {
   fill: none;
@@ -122,7 +131,7 @@
 .dev-tag,
 .dev-note {
   text-anchor: middle;
-  font-size: 11px;
+  font-size: 12px;
 }
 .dev-title {
   font-weight: 600;
@@ -135,7 +144,7 @@
   fill: #c92a2a;
 }
 .port {
-  font-size: 9.5px;
+  font-size: 11px;
 }
 .conn {
   fill: #fff;
@@ -498,4 +507,61 @@ figcaption small {
 }
 .schedules tr.same-dev td:first-child {
   border-top-color: transparent;
+}
+
+/* Revision block, toolbar revision, cover sheet */
+.dwg-rev {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+.tb-revs {
+  padding: 4px 6px !important;
+}
+.tb-revs table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9px;
+}
+.tb-revs th,
+.tb-revs td {
+  text-align: left;
+  padding: 1px 2px;
+  vertical-align: top;
+}
+.tb-revs th {
+  font-size: 8px;
+  color: #555;
+  text-transform: uppercase;
+}
+.cover {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.cover-title h1 {
+  margin: 0;
+  font: 700 40px 'JetBrains Mono', ui-monospace, monospace;
+}
+.cover-title h1 span {
+  color: #0c8a80;
+}
+.cover-title p {
+  margin: 4px 0 0;
+  font-size: 18px;
+}
+.cover-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  align-items: start;
+}
+.cover-grid h4 {
+  margin-top: 14px !important;
+}
+.cover-grid th {
+  width: 120px;
+}
+.cover-grid p {
+  margin: 0;
+  line-height: 1.5;
 }

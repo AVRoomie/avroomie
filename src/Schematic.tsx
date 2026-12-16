@@ -1,5 +1,6 @@
 // Printable AV drawing set for one setup, in integrator style: single-line diagram, elevation and riser,
 // cable schedule with power and data requirements. Opens in its own tab (?view=schematic).
+import { useEffect, useState } from 'react'
 import { CablePathSheet } from './CablePathSheet'
 import { displayDimensions } from './engine/display'
 import type { RoomPlan } from './engine/layout'
@@ -20,33 +21,92 @@ interface Props {
   setupName: string
 }
 
+/** One revision of the drawing set. Kept in the URL (?revs=A|2026-12-16|Issued for planning;B|…) so a re-print keeps it. */
+export interface Revision {
+  rev: string
+  date: string
+  description: string
+}
+
+const today = () => new Date().toISOString().slice(0, 10)
+
+export function parseRevisions(param: string | null): Revision[] {
+  const revs = (param ?? '')
+    .split(';')
+    .map((r) => r.split('|'))
+    .filter((r) => r.length === 3 && r[0])
+    .map(([rev, date, description]) => ({ rev, date, description }))
+  return revs.length ? revs : [{ rev: 'A', date: today(), description: 'Issued for planning' }]
+}
+
+const formatRevisions = (revs: Revision[]) => revs.map((r) => [r.rev, r.date, r.description.replace(/[|;]/g, ' ')].join('|')).join(';')
+
+/** A → B → … → Z → AA */
+const nextRev = (rev: string) => (rev === 'Z' ? 'AA' : rev.length === 1 ? String.fromCharCode(rev.charCodeAt(0) + 1) : `${rev}A`)
+
+interface SheetDef {
+  no: string
+  title: string
+  body: React.ReactNode
+}
+
 export function SchematicView({ s, plan, setupName }: Props) {
-  const date = new Date().toISOString().slice(0, 10)
-  const sheet = (no: string, title: string, children: React.ReactNode) => (
-    <section className="sheet" key={no}>
-      <div className="sheet-body">{children}</div>
-      <TitleBlock no={no} title={title} project={s.title} setup={setupName} date={date} />
-    </section>
-  )
+  const [revs, setRevs] = useState(() => parseRevisions(new URLSearchParams(window.location.search).get('revs')))
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    q.set('revs', formatRevisions(revs))
+    window.history.replaceState(null, '', `?${q}`)
+  }, [revs])
+  const current = revs[revs.length - 1]
+  const newRevision = () => {
+    const description = window.prompt(`Describe revision ${nextRev(current.rev)}:`, 'Revised for review')
+    if (description) setRevs([...revs, { rev: nextRev(current.rev), date: today(), description }])
+  }
+
+  const sheets: SheetDef[] = [
+    { no: 'AV-101', title: 'AV single line diagram', body: <SingleLine s={s} /> },
+    ...(s.pathCables.length > 0 ? [{ no: 'AV-102', title: 'Table connection detail', body: <ConnectionDetail s={s} /> }] : []),
+    { no: 'AV-201', title: 'AV elevation and cable riser', body: <ElevationAndRiser s={s} plan={plan} bar={setupName} /> },
+    { no: 'AV-202', title: 'Cable path and route options', body: <CablePathSheet s={s} plan={plan} /> },
+    { no: 'AV-301', title: 'Cable schedule', body: <CableSchedule s={s} /> },
+    { no: 'AV-302', title: 'Infrastructure and notes', body: <InfrastructureAndNotes s={s} /> },
+  ]
+  const cover: SheetDef = { no: 'AV-001', title: 'Cover sheet', body: null }
+  const all = [cover, ...sheets]
+  cover.body = <CoverSheet s={s} plan={plan} setupName={setupName} sheets={all} revs={revs} />
 
   return (
     <div className="dwg">
       <div className="dwg-toolbar">
         <strong>AVRoomie drawing set</strong>
         <span>{setupName}</span>
+        <span className="dwg-rev">
+          Rev {current.rev} · {current.date}
+        </span>
+        <button onClick={newRevision}>New revision</button>
         <button onClick={() => window.print()}>Print / save PDF</button>
       </div>
-      {sheet('AV-101', 'AV single line diagram', <SingleLine s={s} />)}
-      {s.pathCables.length > 0 && sheet('AV-102', 'Table connection detail', <ConnectionDetail s={s} />)}
-      {sheet('AV-201', 'AV elevation and cable riser', <ElevationAndRiser s={s} plan={plan} bar={setupName} />)}
-      {sheet('AV-202', 'Cable path and route options', <CablePathSheet s={s} plan={plan} />)}
-      {sheet('AV-301', 'Cable schedule', <CableSchedule s={s} />)}
-      {sheet('AV-302', 'Infrastructure and notes', <InfrastructureAndNotes s={s} />)}
+      {all.map((sh, i) => (
+        <section className="sheet" key={sh.no}>
+          <div className="sheet-body">{sh.body}</div>
+          <TitleBlock no={sh.no} title={sh.title} project={s.title} setup={setupName} revs={revs} sheet={i + 1} of={all.length} />
+        </section>
+      ))}
     </div>
   )
 }
 
-function TitleBlock({ no, title, project, setup, date }: { no: string; title: string; project: string; setup: string; date: string }) {
+interface TitleBlockProps {
+  no: string
+  title: string
+  project: string
+  setup: string
+  revs: Revision[]
+  sheet: number
+  of: number
+}
+
+function TitleBlock({ no, title, project, setup, revs, sheet, of }: TitleBlockProps) {
   return (
     <aside className="title-block">
       <div className="tb-logo">
@@ -62,20 +122,174 @@ function TitleBlock({ no, title, project, setup, date }: { no: string; title: st
         {setup}
       </div>
       <div className="tb-title">{title}</div>
+      <div className="tb-revs">
+        <table>
+          <thead>
+            <tr>
+              <th>Rev</th>
+              <th>Date</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {revs.slice(-4).map((r) => (
+              <tr key={r.rev}>
+                <td>{r.rev}</td>
+                <td>{r.date}</td>
+                <td>{r.description}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="tb-grid">
         <div>
           <label>Scale</label>NTS
         </div>
         <div>
-          <label>Date</label>
-          {date}
+          <label>Sheet</label>
+          {sheet} of {of}
         </div>
       </div>
       <div className="tb-no">
-        <label>Drawing #</label>
+        <label>Drawing # · Rev {revs[revs.length - 1].rev}</label>
         {no}
       </div>
     </aside>
+  )
+}
+
+/* ---------- AV-001 cover sheet ---------- */
+
+const ABBREVIATIONS: [string, string][] = [
+  ['AFF', 'Above finished floor'],
+  ['BYOD', 'Bring your own device: the laptop runs the meeting'],
+  ['DP Alt Mode', 'DisplayPort Alternate Mode over USB-C (video from the laptop)'],
+  ['MTR', 'Microsoft Teams Rooms: the room system runs the meeting'],
+  ['NTS', 'Not to scale'],
+  ['PD', 'USB Power Delivery (laptop charging over USB-C)'],
+  ['PoE', 'Power over Ethernet'],
+  ['REC', 'Electrical receptacle'],
+  ['TX / RX', 'Transmitter (table side) / receiver (display side) of an extender'],
+  ['℄', 'Centre line'],
+]
+
+function CoverSheet({ s, plan, setupName, sheets, revs }: { s: Schematic; plan: RoomPlan; setupName: string; sheets: SheetDef[]; revs: Revision[] }) {
+  const signals = [...new Set(s.cables.map((c) => c.signal))]
+  return (
+    <div className="cover">
+      <div className="cover-title">
+        <h1>
+          AV<span>Roomie</span> drawing set
+        </h1>
+        <p>{s.title}</p>
+        <p>{setupName}</p>
+      </div>
+      <div className="schedules cover-grid">
+        <div>
+          <h4>Project information</h4>
+          <table>
+            <tbody>
+              <tr>
+                <th>Room</th>
+                <td>
+                  {plan.lengthFt.value} × {plan.widthFt.value} ft ({plan.lengthFt.source}), {plan.tier.label} tier
+                </td>
+              </tr>
+              <tr>
+                <th>Seats</th>
+                <td>
+                  {plan.seats.value} ({plan.seats.source})
+                </td>
+              </tr>
+              <tr>
+                <th>Video bar</th>
+                <td>{setupName}</td>
+              </tr>
+              <tr>
+                <th>Displays</th>
+                <td>
+                  {s.display.count} × {s.display.sizeIn}"
+                </td>
+              </tr>
+              <tr>
+                <th>Cable path</th>
+                <td>
+                  {s.routes[0].name}, ≈ {s.routes[0].lengthFt} ft table to wall
+                </td>
+              </tr>
+              <tr>
+                <th>Revision</th>
+                <td>
+                  {revs[revs.length - 1].rev}, {revs[revs.length - 1].date}: {revs[revs.length - 1].description}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <h4>Sheet index</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Sheet</th>
+                <th>Title</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sheets.map((sh) => (
+                <tr key={sh.no}>
+                  <td>{sh.no}</td>
+                  <td>{sh.title}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h4>Signal legend</h4>
+          <SignalLegend signals={signals} />
+          <h4>Abbreviations</h4>
+          <table>
+            <tbody>
+              {ABBREVIATIONS.map(([a, d]) => (
+                <tr key={a}>
+                  <th>{a}</th>
+                  <td>{d}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <h4>General</h4>
+          <p>
+            Planning drawings generated by AVRoomie from manufacturer datasheets. Not for construction. Lengths, sizes and quantities are estimates;
+            verify with a certified AV integrator and the trades before purchase or installation. Values marked "not stated" are not published by the
+            manufacturer.
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function SignalLegend({ signals }: { signals: Signal[] }) {
+  return (
+    <table>
+      <tbody>
+        {signals.map((sig) => (
+          <tr key={sig}>
+            <td>
+              <span className="swatch line" style={{ background: COLOR[sig] }} />
+            </td>
+            <td>{SIGNAL_LABEL[sig]}</td>
+          </tr>
+        ))}
+        <tr>
+          <td>
+            <span className="swatch line dashed" />
+          </td>
+          <td>Dashed: runs between zones</td>
+        </tr>
+      </tbody>
+    </table>
   )
 }
 
@@ -83,8 +297,8 @@ function TitleBlock({ no, title, project, setup, date }: { no: string; title: st
 
 const COL_W = 210
 const GAP = 170
-const ROW = 18
-const HEAD = 58
+const ROW = 24
+const HEAD = 66
 const X0 = 30
 
 interface Placed {
@@ -113,10 +327,10 @@ function SingleLine({ s }: { s: Schematic }) {
     const col = ZONES.indexOf(d.zone)
     const left = d.ports.filter((p) => side.get(`${d.tag}|${p.label}`) === 'left').map((p) => p.label)
     const right = d.ports.filter((p) => side.get(`${d.tag}|${p.label}`) !== 'left').map((p) => p.label)
-    const h = Math.max(left.length, right.length, 1) * ROW + 14
+    const h = Math.max(left.length, right.length, 1) * ROW + 16
     const y = colBottom[col] + HEAD
     placed.set(d.tag, { d, x: X0 + col * (COL_W + GAP), y, h, left, right })
-    colBottom[col] = y + h + 46
+    colBottom[col] = y + h + 60
   }
   // Cables that skip a zone run along a bus below the devices instead of cutting through them.
   const devBottom = Math.max(...colBottom)
@@ -130,11 +344,11 @@ function SingleLine({ s }: { s: Schematic }) {
     const p = placed.get(tag)!
     const onLeft = p.left.includes(port)
     const i = onLeft ? p.left.indexOf(port) : p.right.indexOf(port)
-    return { x: onLeft ? p.x : p.x + COL_W, y: p.y + 14 + i * ROW, onLeft }
+    return { x: onLeft ? p.x : p.x + COL_W, y: p.y + 16 + i * ROW, onLeft }
   }
 
   return (
-    <svg className="sld" viewBox={`0 0 ${width} ${height}`} width="100%">
+    <svg className="sld" viewBox={`0 0 ${width} ${height}`}>
       {ZONES.map((z, i) => {
         const used = s.devices.some((d) => d.zone === z)
         if (!used) return null
@@ -184,10 +398,10 @@ function SingleLine({ s }: { s: Schematic }) {
           </text>
           <rect x={p.x} y={p.y} width={COL_W} height={p.h} className={`dev ${p.d.byOthers ? 'others' : ''}`} />
           {p.left.map((l, i) => (
-            <PortLabel key={l} x={p.x} y={p.y + 14 + i * ROW} label={l} conn={p.d.ports.find((x) => x.label === l)!.conn} side="left" />
+            <PortLabel key={l} x={p.x} y={p.y + 16 + i * ROW} label={l} conn={p.d.ports.find((x) => x.label === l)!.conn} side="left" />
           ))}
           {p.right.map((l, i) => (
-            <PortLabel key={l} x={p.x + COL_W} y={p.y + 14 + i * ROW} label={l} conn={p.d.ports.find((x) => x.label === l)!.conn} side="right" />
+            <PortLabel key={l} x={p.x + COL_W} y={p.y + 16 + i * ROW} label={l} conn={p.d.ports.find((x) => x.label === l)!.conn} side="right" />
           ))}
           <text x={p.x + COL_W / 2} y={p.y + p.h + 14} className="dev-tag">
             {p.d.tag}
@@ -372,10 +586,10 @@ function ElevationAndRiser({ s, plan, bar }: { s: Schematic; plan: RoomPlan; bar
           </text>
           <line x1={cx + 14} y1={y(e.boxAffIn)} x2={60 + W + 6} y2={y(e.boxAffIn) - 60} className="leader" />
           <text x={60 + W + 10} y={y(e.boxAffIn) - 64} className="note left">
-            2-GANG BOX BEHIND DISPLAY:
+            RECESSED 2-GANG BOX BEHIND DISPLAY:
           </text>
           <text x={60 + W + 10} y={y(e.boxAffIn) - 50} className="note left">
-            DUPLEX RECEPTACLE + DATA
+            POWER (DUPLEX) + DATA
           </text>
           <text x={60 + W + 10} y={y(e.lensAffIn)} className="note left">
             ◂ VIDEO BAR: {bar.toUpperCase()}
@@ -508,24 +722,7 @@ function InfrastructureAndNotes({ s }: { s: Schematic }) {
         </div>
         <div>
           <h4>Signal legend</h4>
-          <table>
-            <tbody>
-              {signals.map((sig) => (
-                <tr key={sig}>
-                  <td>
-                    <span className="swatch line" style={{ background: COLOR[sig] }} />
-                  </td>
-                  <td>{SIGNAL_LABEL[sig]}</td>
-                </tr>
-              ))}
-              <tr>
-                <td>
-                  <span className="swatch line dashed" />
-                </td>
-                <td>Dashed: runs between zones</td>
-              </tr>
-            </tbody>
-          </table>
+          <SignalLegend signals={signals} />
           <h4>General notes</h4>
           <ol className="gen-notes">
             <li>Planning drawing generated from manufacturer datasheets. Verify with a certified AV integrator before purchase or construction.</li>

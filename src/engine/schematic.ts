@@ -407,9 +407,9 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
   const requirements: Requirement[] = [
     {
       location: 'Display wall',
-      item: '2-gang box behind the display',
+      item: 'Recessed 2-gang power/data box behind the display',
       qty: 1,
-      detail: `Centred on the display group, ℄ ${boxAff}" AFF (AV-201). Holds the receptacle and the data port.`,
+      detail: `Recessed so the display mounts flush. Centred on the display group, ℄ ${boxAff}" AFF (AV-201). Holds the receptacle and the data port.`,
       trade: 'Electrical',
     },
     {
