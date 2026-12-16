@@ -1,125 +1,193 @@
 // Bill of materials for one setup (spec §14). Pure logic.
+// Built from the schematic, so the parts list, the cable schedule and the infrastructure schedule always agree.
 // Catalog items come from manufacturer data; cable lengths and display sizes are labelled estimates.
-import { sizeDisplay } from './display'
-import { hubsNeeded, micExtension } from './schematic'
-import { tableConnFt, type Mode, type RoomPlan } from './layout'
+import { cableRoutes } from './cablePath'
+import { sizeDisplay, wallBoxAffIn } from './display'
+import { type Mode, type RoomPlan } from './layout'
 import { farthestSeatFt, type Recommendation } from './recommend'
+import { buildSchematic, hubsNeeded, micExtension, type Cable } from './schematic'
+
+/** Who buys or installs it. AV-furnished parts come first, then what ships in the box, then the other trades. */
+export type BomSection = 'AV equipment' | 'Cabling' | 'Included with equipment' | 'By others'
+export const BOM_SECTIONS: BomSection[] = ['AV equipment', 'Cabling', 'Included with equipment', 'By others']
 
 export interface BomLine {
-  category: 'Video bar' | 'Display' | 'Microphones' | 'Control' | 'Table connectivity' | 'Cabling' | 'Network & power'
+  section: BomSection
+  category: string
   item: string
+  partNumber?: string
   qty: number
+  /** Device tags or cable IDs on the drawing set, so each line can be found on the sheets. */
+  refs?: string
   purpose: string
-  basis: 'catalog' | 'estimate' | 'note'
+  suppliedBy: string
+  basis: 'catalog' | 'estimate' | 'note' | 'not stated'
 }
 
-/** Routing allowance for a table-to-display-wall run: down through the table, along the floor, up the wall. */
-export const ROUTING_ALLOWANCE_FT = 10
-
-/** Cable run from the table connection (a quarter of the way down the table) to the display wall. */
-export function tableRunFt(plan: RoomPlan): number {
-  return Math.ceil(tableConnFt(plan.table) + ROUTING_ALLOWANCE_FT)
+/**
+ * Cable run from the table connection to the box behind the display, along the default route (floor box).
+ * See cablePath.ts for the segments and allowances.
+ */
+export function tableRunFt(plan: RoomPlan, displays: 1 | 2): number {
+  const display = sizeDisplay(farthestSeatFt(plan), displays, plan.widthFt.value)
+  return cableRoutes(plan, wallBoxAffIn(display.heightIn))[0].lengthFt
 }
+
+const AV = 'AV contractor'
 
 export function buildBom(r: Recommendation, plan: RoomPlan, mode: Mode, displays: 1 | 2): BomLine[] {
+  const s = buildSchematic(r, plan, mode, displays)
   const p = r.product
   const lines: BomLine[] = []
-  const run = tableRunFt(plan)
+  const run = s.tableRunFt
+  const tags = (prefix: string) =>
+    s.devices
+      .filter((d) => d.tag.startsWith(prefix))
+      .map((d) => d.tag)
+      .join(', ') || undefined
+  const equip = (l: Omit<BomLine, 'section' | 'suppliedBy'>) => lines.push({ section: 'AV equipment', suppliedBy: AV, ...l })
 
-  lines.push({ category: 'Video bar', item: `${p.brand} ${p.model}`, qty: 1, purpose: 'Camera, microphones and speakers', basis: 'catalog' })
-  lines.push({
+  // Equipment
+  equip({ category: 'Video bar', item: `${p.brand} ${p.model}`, qty: 1, refs: 'VB-01', purpose: 'Camera, microphones and speakers', basis: 'catalog' })
+  equip({
     category: 'Display',
-    item: `${sizeDisplay(farthestSeatFt(plan), displays, plan.widthFt.value).sizeIn}" commercial 4K display (any brand)`,
+    item: `${s.display.sizeIn}" commercial 4K display (any brand)`,
     qty: displays,
+    refs: tags('MON-'),
     purpose: displays === 2 ? 'Far-end people and content side by side' : 'Far-end people and content',
     basis: 'estimate',
   })
+  equip({
+    category: 'Mounting',
+    item: `Display wall mount for ${s.display.sizeIn}" (any brand)`,
+    qty: displays,
+    refs: tags('MON-'),
+    purpose: `Bottom of display ${s.elevation.displayBottomAffIn}" AFF (AV-201); rated for the display weight`,
+    basis: 'note',
+  })
+  equip({
+    category: 'Mounting',
+    item: `${p.model} mount`,
+    qty: 1,
+    refs: 'VB-01',
+    purpose: `Sold separately; pick from the manufacturer's mounting options. Below the display, lens ${s.elevation.lensAffIn}" AFF.`,
+    basis: 'note',
+  })
 
   if (r.micPods.chosen > 0) {
-    lines.push({
+    equip({
       category: 'Microphones',
       item: r.micPods.model ?? 'Expansion microphone',
       qty: r.micPods.chosen,
+      refs: tags('MIC-'),
       purpose: 'Pick up voices at the far end of the table',
       basis: 'catalog',
     })
   }
-
-  const hub = p.companions.mic_pods.hub
+  const spec = p.companions.mic_pods
+  const hub = spec.hub
   if (hub && r.micPods.chosen > 0) {
-    lines.push({
+    equip({
       category: 'Microphones',
-      item: `${hub.model}${hub.part_number ? ` (${hub.part_number})` : ''}`,
+      item: hub.model,
+      partNumber: hub.part_number,
       qty: hubsNeeded(r.micPods.chosen, hub.inputs),
-      purpose: 'Under-table hub: pods daisy-chain through it to the bar',
+      refs: tags('HUB-'),
+      purpose: 'Under-table hub: pods connect through it to the bar',
       basis: 'catalog',
     })
-    const ext = micExtension(p.companions.mic_pods, run)
-    const spec = p.companions.mic_pods
+    const ext = micExtension(spec, run)
+    const hubLink = s.cables.find((c) => c.from.tag === 'HUB-01' && c.to.tag === 'VB-01')?.id
     if (ext.extensions > 0 && spec.extension) {
-      lines.push({
-        category: 'Cabling',
-        item: `${spec.extension.model} (${spec.extension.part_number}), ${spec.extension.length_ft} ft`,
+      equip({
+        category: 'Microphones',
+        item: `${spec.extension.model}, ${spec.extension.length_ft} ft`,
+        partNumber: spec.extension.part_number,
         qty: ext.extensions,
+        refs: hubLink,
         purpose: `Hub to bar: run ≈ ${run} ft is longer than the hub's captive cable`,
         basis: 'catalog',
       })
     } else if (ext.tooLong && spec.cat_coupler) {
-      lines.push({
-        category: 'Cabling',
-        item: `${spec.cat_coupler.model} (${spec.cat_coupler.part_number}) + ${spec.cat_coupler.cable}`,
+      equip({
+        category: 'Microphones',
+        item: `${spec.cat_coupler.model} + ${spec.cat_coupler.cable}`,
+        partNumber: spec.cat_coupler.part_number,
         qty: 1,
+        refs: hubLink,
         purpose: `Hub to bar: run ≈ ${run} ft exceeds the extension cable limit`,
         basis: 'catalog',
       })
     }
   }
 
+  const ctl = p.companions.controller
+  const tableOption = p.companions.table_connectivity.options.find((o) => o.usb_pd === true)
   for (const a of r.addOns) {
     if (a.item.includes(' × ')) continue // mic pods, listed above
-    const isController = mode === 'MTR' && a.item === p.companions.controller.model
-    lines.push({
+    const isController = mode === 'MTR' && a.item === ctl.model
+    const isTable = a.item === tableOption?.model
+    equip({
       category: isController ? 'Control' : 'Table connectivity',
       item: a.item,
+      partNumber: isTable ? tableOption?.part_number : undefined,
       qty: 1,
+      refs: isController ? 'TP-01' : isTable ? (tags('TX-') ? `${tags('TX-')}, ${tags('RX-')}` : tags('TP-')) : a.item === 'USB-C power adapter' ? 'PSU-01' : undefined,
       purpose: a.why,
       basis: 'catalog',
     })
   }
-  if (mode === 'MTR' && p.companions.controller.included && p.companions.controller.model) {
-    lines.push({ category: 'Control', item: `${p.companions.controller.model} (included with bar)`, qty: 0, purpose: 'Touch controller', basis: 'note' })
-  }
-
-  // Cabling (estimates)
-  lines.push({ category: 'Cabling', item: 'HDMI cable, bar to display (~6 ft)', qty: displays, purpose: 'Video to each display', basis: 'estimate' })
-  const tableOption = p.companions.table_connectivity.options.find((o) => o.usb_pd === true)
-  if (tableOption?.model === 'Logitech Extend') {
-    lines.push({ category: 'Cabling', item: `Cat6a cable, table to display wall (~${run} ft)`, qty: 1, purpose: 'Extend table box to display box', basis: 'estimate' })
-  } else if (tableOption) {
-    lines.push({ category: 'Cabling', item: `Cat6 cable, table to bar (~${run} ft)`, qty: 1, purpose: `Connects ${tableOption.model} to the bar`, basis: 'estimate' })
-  } else if (mode === 'BYOD') {
+  if (mode === 'MTR' && ctl.included && ctl.model) {
     lines.push({
-      category: 'Cabling',
-      item: `USB-C path, table to bar (~${run} ft)`,
+      section: 'Included with equipment',
+      category: 'Control',
+      item: `${ctl.model} touch controller`,
       qty: 1,
-      purpose: 'Laptop to bar; check USB-C length limits, an extender may be needed',
-      basis: 'estimate',
+      refs: 'TP-01',
+      purpose: 'Ships with the video bar',
+      suppliedBy: 'Included',
+      basis: 'catalog',
     })
   }
 
-  // Network & power
-  lines.push({ category: 'Network & power', item: 'Network drop at display wall', qty: 1, purpose: 'Bar to the network', basis: 'note' })
-  if (mode === 'MTR' && p.companions.controller.model && !tableOption?.model.startsWith(p.companions.controller.model)) {
-    lines.push({ category: 'Network & power', item: 'PoE network drop at the table', qty: 1, purpose: 'Powers the touch controller', basis: 'note' })
+  // Cables, from the cable schedule. Identical cables (same type and length) share one line.
+  const groups = new Map<string, Cable[]>()
+  for (const c of s.cables) {
+    if (c.supply === 'IT') continue // part of the data drop, listed with the infrastructure
+    const key = `${c.supply ?? 'AV'}|${c.type}|${c.lengthFt}`
+    groups.set(key, [...(groups.get(key) ?? []), c])
   }
-  lines.push({
-    category: 'Network & power',
-    item: 'Power outlets behind the display(s)',
-    qty: displays + 1,
-    purpose: 'Displays and video bar',
-    basis: 'note',
-  })
-  return lines
+  const devTitle = (tag: string) => s.devices.find((d) => d.tag === tag)?.title ?? tag
+  for (const list of groups.values()) {
+    const c = list[0]
+    const included = c.supply === 'included'
+    const ends = `${devTitle(c.from.tag)} → ${devTitle(c.to.tag)}`
+    lines.push({
+      section: included ? 'Included with equipment' : 'Cabling',
+      category: 'Cable',
+      item: `${c.type}${c.lengthFt !== null ? `, ≈ ${c.lengthFt} ft` : ''}`,
+      qty: list.length,
+      refs: list.map((x) => x.id).join(', '),
+      purpose: [ends, c.note].filter(Boolean).join('. '),
+      suppliedBy: included ? 'Included' : AV,
+      basis: included ? 'note' : c.basis,
+    })
+  }
+
+  // Infrastructure by other trades, from the infrastructure schedule (AV-302).
+  for (const req of s.requirements) {
+    lines.push({
+      section: 'By others',
+      category: req.location,
+      item: req.item,
+      qty: req.qty,
+      purpose: req.detail,
+      suppliedBy: req.trade,
+      basis: 'note',
+    })
+  }
+  // Grouped by section, in list order (the sort is stable, so lines keep their order within a section)
+  return lines.sort((x, y) => BOM_SECTIONS.indexOf(x.section) - BOM_SECTIONS.indexOf(y.section))
 }
 
 const csvCell = (v: string | number) => {
@@ -134,8 +202,8 @@ export function bomToCsv(lines: BomLine[], title: string): string {
     [title],
     [BOM_DISCLAIMER],
     [],
-    ['Category', 'Item', 'Qty', 'Purpose', 'Basis'],
-    ...lines.map((l) => [l.category, l.item, l.qty, l.purpose, l.basis]),
+    ['Section', 'Category', 'Item', 'Part number', 'Qty', 'Drawing ref', 'Supplied by', 'Purpose', 'Basis'],
+    ...lines.map((l) => [l.section, l.category, l.item, l.partNumber ?? '', l.qty, l.refs ?? '', l.suppliedBy, l.purpose, l.basis]),
   ]
   return rows.map((r) => r.map(csvCell).join(',')).join('\n') + '\n'
 }

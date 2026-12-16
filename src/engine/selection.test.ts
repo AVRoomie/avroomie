@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PRODUCTS } from '../catalog'
-import { buildBom, bomToCsv, BOM_DISCLAIMER } from './bom'
+import { buildBom, bomToCsv, BOM_DISCLAIMER, BOM_SECTIONS } from './bom'
+import { buildSchematic } from './schematic'
 import { compare, prosAndCons } from './compare'
 import { planRoom, tableConnFt } from './layout'
 import { explain, hardFailures, recommend } from './recommend'
@@ -135,15 +136,33 @@ describe('bill of materials', () => {
   })
 
   it('marks cable lengths as estimates', () => {
-    // Lengths written as "~N ft" are estimates; catalog parts (like a 32.8 ft extension) are not.
-    expect(lines.filter((l) => l.item.includes('~')).every((l) => l.basis === 'estimate')).toBe(true)
-    expect(lines.some((l) => l.item.startsWith('Rally Mic Pod Extension Cable') && l.basis === 'catalog')).toBe(true)
+    // Lengths written as "≈ N ft" are estimates; catalog parts (like a 32.8 ft extension) are not.
+    expect(lines.filter((l) => l.section === 'Cabling' && l.item.includes('≈')).every((l) => l.basis === 'estimate')).toBe(true)
+    expect(lines.some((l) => l.item.startsWith('Rally Mic Pod Extension Cable') && l.partNumber && l.basis === 'catalog')).toBe(true)
+  })
+
+  it('agrees with the drawings: every cable appears once, by its ID', () => {
+    const s = buildSchematic(rally, input.plan, 'MTR', 1)
+    const refs = lines.flatMap((l) => (l.category === 'Cable' ? l.refs!.split(', ') : []))
+    const listed = s.cables.filter((c) => c.supply !== 'IT').map((c) => c.id)
+    expect(refs.sort()).toEqual(listed.sort())
+  })
+
+  it('separates what ships in the box from what to buy, and lists the other trades', () => {
+    expect(lines.filter((l) => l.section === 'Included with equipment').every((l) => l.suppliedBy === 'Included')).toBe(true)
+    const others = lines.filter((l) => l.section === 'By others')
+    expect(others.some((l) => l.item.startsWith('Floor box') && l.suppliedBy === 'Electrical')).toBe(true)
+    expect(others.some((l) => l.suppliedBy === 'IT / network')).toBe(true)
+    // Sections come in order: AV, cables, included, others
+    const order = lines.map((l) => BOM_SECTIONS.indexOf(l.section))
+    expect(order).toEqual([...order].sort((x, y) => x - y))
   })
 
   it('exports CSV with the disclaimer and escaped cells', () => {
     const csv = bomToCsv(lines, 'Test room')
     expect(csv).toContain(BOM_DISCLAIMER)
-    expect(csv.split('\n')[3]).toBe('Category,Item,Qty,Purpose,Basis')
-    expect(bomToCsv([{ category: 'Cabling', item: 'a, "b"', qty: 1, purpose: 'x', basis: 'note' }], 't')).toContain('"a, ""b"""')
+    expect(csv.split('\n')[3]).toBe('Section,Category,Item,Part number,Qty,Drawing ref,Supplied by,Purpose,Basis')
+    const line = { section: 'Cabling', category: 'Cable', item: 'a, "b"', qty: 1, purpose: 'x', suppliedBy: 'AV', basis: 'note' } as const
+    expect(bomToCsv([line], 't')).toContain('"a, ""b"""')
   })
 })

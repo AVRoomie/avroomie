@@ -636,7 +636,7 @@ dd {
   content: '▲ ';
   font-size: 10px;
 }
-.bom td:nth-child(3) {
+.bom td:nth-child(2) {
   font-family: var(--mono);
   text-align: center;
 }
@@ -1183,4 +1183,33 @@ dd {
     background: #fff;
     backdrop-filter: none;
   }
+}
+
+/* Parts list sections and references */
+.bom tr.bom-section th {
+  padding-top: 18px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid var(--line);
+}
+.bom .bom-cat {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+.bom .bom-pn {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.bom td.bom-ref {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.bom .nowrap {
+  white-space: nowrap;
 }

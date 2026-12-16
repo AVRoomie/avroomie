@@ -24,6 +24,9 @@ export interface Room3DProps {
   barRangeFt?: number | null
   podRangeFt?: number | null
   showCoverage?: boolean
+  /** Default cable path, table to display wall: its estimated length and the height of the box behind the display. */
+  cablePath?: { lengthFt: number; wallBoxFt: number }
+  showCablePath?: boolean
 }
 
 const WALL_H = 8.5
@@ -48,15 +51,19 @@ interface Reveal {
 export default function Room3D(props: Room3DProps) {
   const host = useRef<HTMLDivElement>(null)
   const coverageRef = useRef<THREE.Group | null>(null)
+  const cableRef = useRef<THREE.Group | null>(null)
   const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null)
   const [picked, setPicked] = useState<Spotlight | null>(null)
-  const { showCoverage, ...sceneProps } = props
+  const { showCoverage, showCablePath, ...sceneProps } = props
   const key = JSON.stringify(sceneProps)
 
   // The coverage toggle shows/hides the zones without rebuilding the room.
   useEffect(() => {
     if (coverageRef.current) coverageRef.current.visible = showCoverage ?? true
   }, [showCoverage])
+  useEffect(() => {
+    if (cableRef.current) cableRef.current.visible = showCablePath ?? false
+  }, [showCablePath])
 
   useEffect(() => {
     const el = host.current
@@ -350,6 +357,46 @@ export default function Room3D(props: Room3DProps) {
       add(pod, 760 + i * 60, 'drop', 'pod')
     })
 
+    // Cable path (hidden until switched on): table connection → floor box → along the floor → up the display wall.
+    // One line for the whole bundle; the drawing set has the cable-by-cable detail.
+    const cableGroup = new THREE.Group()
+    cableGroup.visible = showCablePath ?? false
+    cableRef.current = cableGroup
+    scene.add(cableGroup)
+    if (p.cablePath) {
+      // Drawn through the table and chairs, like a hidden line on a drawing: the route is under the floor anyway.
+      const pathMat = new THREE.MeshBasicMaterial({ color: '#0fa597', toneMapped: false, transparent: true, opacity: 0.9, depthTest: false })
+      const boxMat = new THREE.MeshBasicMaterial({ color: '#0c8a80', toneMapped: false, transparent: true, opacity: 0.55, depthTest: false })
+      extraMats.push(pathMat, boxMat)
+      const r = 0.08
+      const wallZ = 0.12 // just in front of the wall, behind the credenza and the display
+      const runs: [THREE.Vector3, THREE.Vector3][] = [
+        [new THREE.Vector3(cx, TABLE_TOP, cubbyZ), new THREE.Vector3(cx, r, cubbyZ)],
+        [new THREE.Vector3(cx, r, cubbyZ), new THREE.Vector3(cx, r, wallZ)],
+        [new THREE.Vector3(cx, r, wallZ), new THREE.Vector3(cx, p.cablePath.wallBoxFt, wallZ)],
+      ]
+      for (const [a, b] of runs) {
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(a, b), 1, r, 10, false), pathMat)
+        tube.renderOrder = 8
+        add(tube, 0, 'drop', undefined, cableGroup)
+        const joint = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), pathMat)
+        joint.position.copy(b)
+        joint.renderOrder = 8
+        add(joint, 0, 'drop', undefined, cableGroup)
+      }
+      const floorBox = boxMesh(1, 0.04, 1, boxMat, cx, 0.02, cubbyZ)
+      const wallBox = boxMesh(0.4, 0.5, 0.04, boxMat, cx, p.cablePath.wallBoxFt, 0.1)
+      for (const b of [floorBox, wallBox]) {
+        b.renderOrder = 7
+        add(b, 0, 'drop', undefined, cableGroup)
+      }
+      const { sprite, texture } = zoneLabel(`CABLE PATH · ≈ ${p.cablePath.lengthFt} FT`, '#0c8a80')
+      labelTextures.push(texture)
+      extraMats.push(sprite.material)
+      sprite.position.set(cx + 2.2, 0.7, Math.max(cubbyZ / 2, 1.6))
+      add(sprite, 0, 'drop', undefined, cableGroup)
+    }
+
     // Laptop on the near (right) side, facing the person in that chair, with its USB-C cable to the table connection
     if (p.laptop) {
       const lx = cx + halfW * 0.55
@@ -565,6 +612,7 @@ export default function Room3D(props: Room3DProps) {
       screenMat.dispose()
       renderer.dispose()
       coverageRef.current = null
+      cableRef.current = null
       el.removeChild(renderer.domElement)
     }
     // Rebuild the scene whenever a scene prop changes (key is the serialized props, minus the coverage toggle).

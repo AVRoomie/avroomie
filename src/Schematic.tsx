@@ -1,8 +1,9 @@
 // Printable AV drawing set for one setup, in integrator style: single-line diagram, elevation and riser,
 // cable schedule with power and data requirements. Opens in its own tab (?view=schematic).
+import { CablePathSheet } from './CablePathSheet'
 import { displayDimensions } from './engine/display'
 import type { RoomPlan } from './engine/layout'
-import { SIGNAL_LABEL, ZONE_LABEL, ZONES, type Cable, type Device, type Schematic, type Signal } from './engine/schematic'
+import { pathConnection, SIGNAL_LABEL, ZONE_LABEL, ZONES, type Cable, type Device, type Schematic, type Signal } from './engine/schematic'
 import './Schematic.css'
 
 const COLOR: Record<Signal, string> = {
@@ -36,7 +37,9 @@ export function SchematicView({ s, plan, setupName }: Props) {
         <button onClick={() => window.print()}>Print / save PDF</button>
       </div>
       {sheet('AV-101', 'AV single line diagram', <SingleLine s={s} />)}
+      {s.pathCables.length > 0 && sheet('AV-102', 'Table connection detail', <ConnectionDetail s={s} />)}
       {sheet('AV-201', 'AV elevation and cable riser', <ElevationAndRiser s={s} plan={plan} bar={setupName} />)}
+      {sheet('AV-202', 'Cable path and route options', <CablePathSheet s={s} plan={plan} />)}
       {sheet('AV-301', 'Cable schedule', <CableSchedule s={s} />)}
       {sheet('AV-302', 'Infrastructure and notes', <InfrastructureAndNotes s={s} />)}
     </div>
@@ -252,6 +255,66 @@ function Wire({ c, k, a, b, crossZone, bus }: WireProps) {
   )
 }
 
+/* ---------- AV-102 table connection detail ---------- */
+
+/** Only what goes through the cable path, with every port and where its cable goes. */
+function ConnectionDetail({ s }: { s: Schematic }) {
+  const part = pathConnection(s)
+  const detail: Schematic = { ...s, ...part }
+  const dev = (tag: string) => part.devices.find((d) => d.tag === tag)!
+  const conn = (tag: string, port: string) => dev(tag).ports.find((p) => p.label === port)?.conn
+  // Cables in the path first, then the rest by ID
+  const rows = [...part.cables].sort((x, y) => Number(s.pathCables.includes(y.id)) - Number(s.pathCables.includes(x.id)) || x.id.localeCompare(y.id))
+  return (
+    <div className="conn-detail">
+      <figure>
+        <SingleLine s={detail} />
+        <figcaption>
+          <span className="callout">1</span> TABLE CONNECTION DETAIL{' '}
+          <small>
+            Devices on the cables through the floor box and conduit ({s.pathCables.join(', ')}), with the devices they connect to. Route on AV-202; full
+            system on AV-101.
+          </small>
+        </figcaption>
+      </figure>
+      <div className="schedules">
+        <h4>Connections (out → in)</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>Cable</th>
+              <th>From: device · port</th>
+              <th>To: device · port</th>
+              <th>Cable type</th>
+              <th>Length</th>
+              <th>Route</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((c) => (
+              <tr key={c.id}>
+                <td>
+                  <span className="swatch" style={{ background: COLOR[c.signal] }} />
+                  {c.id}
+                </td>
+                {[c.from, c.to].map((e) => (
+                  <td key={e.tag + e.port}>
+                    {e.tag} · {e.port} {conn(e.tag, e.port) && conn(e.tag, e.port) !== '—' ? `(${conn(e.tag, e.port)})` : ''}
+                    <small>{dev(e.tag).title}</small>
+                  </td>
+                ))}
+                <td>{c.type}</td>
+                <td>{c.lengthFt !== null ? `≈ ${c.lengthFt} ft` : '—'}</td>
+                <td>{s.pathCables.includes(c.id) ? 'Floor box → conduit → wall (AV-202)' : 'Local'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
 /* ---------- AV-201 elevation and riser ---------- */
 
 const IN = 5 // px per inch on the elevation
@@ -281,7 +344,7 @@ function ElevationAndRiser({ s, plan, bar }: { s: Schematic; plan: RoomPlan; bar
   const tableIn = plan.table.frontGapFt * 12
   const RW = 520
   const rx = (inFromWall: number) => 40 + RW - inFromWall * (RW / Math.max(tableIn + 60, 120))
-  const tableCables = s.requirements.find((r) => r.location === 'Between table and wall')?.detail
+  const tableCables = s.pathCables.length ? `CARRIES ${s.pathCables.join(', ')}` : undefined
 
   return (
     <div className="elev-grid">
@@ -419,13 +482,14 @@ function InfrastructureAndNotes({ s }: { s: Schematic }) {
     <div className="schedules">
       <div className="sched-row">
         <div>
-          <h4>Power and data requirements</h4>
+          <h4>Infrastructure by others (electrical, IT, construction, furniture)</h4>
           <table>
             <thead>
               <tr>
                 <th>Location</th>
                 <th>Item</th>
                 <th>Qty</th>
+                <th>Trade</th>
                 <th>Detail</th>
               </tr>
             </thead>
@@ -435,6 +499,7 @@ function InfrastructureAndNotes({ s }: { s: Schematic }) {
                   <td>{r.location}</td>
                   <td>{r.item}</td>
                   <td>{r.qty}</td>
+                  <td>{r.trade}</td>
                   <td>{r.detail}</td>
                 </tr>
               ))}
@@ -464,7 +529,7 @@ function InfrastructureAndNotes({ s }: { s: Schematic }) {
           <h4>General notes</h4>
           <ol className="gen-notes">
             <li>Planning drawing generated from manufacturer datasheets. Verify with a certified AV integrator before purchase or construction.</li>
-            <li>Lengths marked "estimate" include a 10 ft routing allowance; field verify.</li>
+            <li>Lengths marked "estimate" follow the default cable path on AV-202 (floor box), service loops included; field verify.</li>
             <li>"Not stated": the manufacturer's datasheet does not specify this connection.</li>
             <li>Provide pull string in all conduit. Display backing per mount manufacturer and local code.</li>
             {s.notes.map((n) => (

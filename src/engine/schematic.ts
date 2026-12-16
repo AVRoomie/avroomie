@@ -2,8 +2,9 @@
 // Pure logic. Mirrors integrator drawing conventions: device tags (VB-01), cable IDs by signal (V101, N101, P101),
 // zones (above table, below table, display wall). Anything a datasheet doesn't state is marked "not stated".
 import type { Product } from '../catalog/types'
-import { tableRunFt } from './bom'
-import { sizeDisplay, type DisplayPlan } from './display'
+import { cableRoutes, type CableRoute } from './cablePath'
+import { ELEVATION, sizeDisplay, wallBoxAffIn, type DisplayPlan } from './display'
+export { ELEVATION }
 import type { Mode, RoomPlan } from './layout'
 import { farthestSeatFt, type Recommendation } from './recommend'
 
@@ -55,20 +56,19 @@ export interface Cable {
   lengthFt: number | null
   basis: Basis
   note?: string
+  /** Longest run the manufacturer allows for this connection, when the datasheet states one. */
+  maxFt?: number
+  /** Who provides the cable: the AV contractor (default), the device itself (in the box or captive), or IT. */
+  supply?: CableSupply
 }
+export type CableSupply = 'AV' | 'included' | 'IT'
+export type Trade = 'Electrical' | 'IT / network' | 'General contractor' | 'Furniture'
 export interface Requirement {
   location: 'Display wall' | 'Table' | 'Between table and wall'
   item: string
   qty: number
   detail: string
-}
-
-/** Mounting heights in inches above finished floor (AFF). Reference defaults, adjust to site. */
-export const ELEVATION = {
-  lensAffIn: 48, // camera lens centre
-  displayBottomAffIn: 51, // bottom edge of the display, just above the bar
-  ceilingAffIn: 108, // 9'-0" ceiling
-  source: 'Reference defaults from a typical corporate integrator elevation; confirm on site.',
+  trade: Trade
 }
 
 export interface Elevation {
@@ -88,8 +88,12 @@ export interface Schematic {
   requirements: Requirement[]
   display: DisplayPlan
   elevation: Elevation
-  /** Distance from the table connection point to the display wall, routing included. */
+  /** Distance from the table connection point to the display wall, routing included (default route). */
   tableRunFt: number
+  /** Table-to-wall routes, default first, each with the cables that would be over their limit on it. */
+  routes: RouteCheck[]
+  /** Cables that run between the table and the display wall, so follow the cable path. */
+  pathCables: string[]
   notes: string[]
 }
 
@@ -121,13 +125,16 @@ export function hubsNeeded(pods: number, inputs: number): number {
   return pods <= inputs ? 1 : Math.ceil((pods - 1) / (inputs - 1))
 }
 
+export interface RouteCheck extends CableRoute {
+  overLimit: { id: string; maxFt: number; fix?: string }[]
+}
+
 export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, displays: 1 | 2): Schematic {
   const p = r.product
   const devices: Device[] = []
   const cables: Cable[] = []
   const counters: Record<string, number> = {}
   const notes: string[] = []
-  const run = tableRunFt(plan)
 
   const add = (d: Omit<Device, 'ports'>) => {
     const dev = { ...d, ports: [] as Port[] }
@@ -147,6 +154,8 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
 
   // Display sizing from the farthest seat
   const display = sizeDisplay(farthestSeatFt(plan), displays, plan.widthFt.value)
+  const routes = cableRoutes(plan, wallBoxAffIn(display.heightIn))
+  const run = routes[0].lengthFt
 
   // Devices on the display wall
   const poe = /PoE/i.test(p.power?.bar ?? '')
@@ -168,21 +177,22 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
 
   // Bar network and power
   link('network', ['VB-01', poe ? 'LAN (PoE++)' : 'LAN', 'RJ45'], ['NET-01', 'PORT', 'RJ45'], {
-    type: 'Cat6',
+    type: 'Cat6 patch cord to the wall data port',
     lengthFt: null,
     basis: 'not stated',
-    note: poe ? `Bar is powered over the network: ${p.power?.bar}` : 'Run length to the network closet set by site',
+    note: poe ? `Bar is powered over the network: ${p.power?.bar}` : 'Horizontal cable to the network closet by IT',
   })
   if (!poe) {
     link('power', ['VB-01', 'POWER', 'DC'], ['REC-01', 'OUTLET', 'AC'], {
       type: 'Manufacturer power supply',
       lengthFt: null,
       basis: 'catalog',
+      supply: 'included',
       note: p.power?.bar ?? undefined,
     })
   }
   for (let i = 1; i <= displays; i++) {
-    link('power', [`MON-0${i}`, 'POWER', 'AC'], ['REC-01', 'OUTLET', 'AC'], { type: 'AC power cord', lengthFt: 6, basis: 'estimate' })
+    link('power', [`MON-0${i}`, 'POWER', 'AC'], ['REC-01', 'OUTLET', 'AC'], { type: 'AC power cord', lengthFt: 6, basis: 'estimate', supply: 'included', note: 'Usually ships with the display' })
   }
 
   // Table connection: laptop
@@ -215,14 +225,16 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
       lengthFt: run,
       basis: 'estimate',
       note: pd.max_run_m ? `Up to ${pd.max_run_m} m per datasheet` : undefined,
+      maxFt: pd.max_run_m ? Math.floor(pd.max_run_m * 3.28084) : undefined,
     })
     link('power', ['PSU-01', 'USB-C', 'USB-C'], ['TX-01', 'POWER IN', 'USB-C'], {
       type: 'USB-C (adapter cable)',
       lengthFt: null,
       basis: 'catalog',
+      supply: 'included',
       note: pd.pd_requires,
     })
-    link('power', ['PSU-01', 'AC', 'AC'], tableOutlet(), { type: 'AC', lengthFt: null, basis: 'estimate' })
+    link('power', ['PSU-01', 'AC', 'AC'], tableOutlet(), { type: 'AC cord of the adapter', lengthFt: null, basis: 'estimate', supply: 'included' })
     const rx = pd.display_side
     if (rx) {
       link('video', ['RX-01', 'HDMI OUT', 'HDMI'], ['VB-01', 'HDMI IN', 'HDMI'], {
@@ -237,7 +249,7 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
         basis: 'estimate',
         note: rx.wiring_diagram ? `Port on the bar per ${rx.wiring_diagram}` : undefined,
       })
-      link('power', ['RX-01', 'POWER', 'DC'], ['REC-01', 'OUTLET', 'AC'], { type: 'Included power supply', lengthFt: null, basis: 'catalog', note: rx.power })
+      link('power', ['RX-01', 'POWER', 'DC'], ['REC-01', 'OUTLET', 'AC'], { type: 'Included power supply', lengthFt: null, basis: 'catalog', note: rx.power, supply: 'included' })
     } else {
       link('usb', ['RX-01', 'TO BAR', '—'], ['VB-01', 'EXTEND', '—'], {
         type: 'Per manufacturer',
@@ -259,8 +271,8 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
     })
     if (/PD power adapter/i.test(p.power?.controller ?? '')) {
       add({ tag: 'PSU-01', title: 'USB-C PD adapter', maker: p.brand, model: `In kit ${ctl.included_in_kit ?? ''}`.trim(), zone: 'below-table' })
-      link('power', ['PSU-01', 'USB-C', 'USB-C'], ['TP-01', 'POWER IN', 'USB-C'], { type: 'USB-C to C (in kit)', lengthFt: null, basis: 'catalog' })
-      link('power', ['PSU-01', 'AC', 'AC'], tableOutlet(), { type: 'AC', lengthFt: null, basis: 'estimate' })
+      link('power', ['PSU-01', 'USB-C', 'USB-C'], ['TP-01', 'POWER IN', 'USB-C'], { type: 'USB-C to C (in kit)', lengthFt: null, basis: 'catalog', supply: 'included' })
+      link('power', ['PSU-01', 'AC', 'AC'], tableOutlet(), { type: 'AC cord of the adapter', lengthFt: null, basis: 'estimate', supply: 'included' })
     }
   } else if (laptopAtTable) {
     // No table accessory: the laptop cable runs to the bar
@@ -290,6 +302,7 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
         lengthFt: run,
         basis: 'estimate',
         note: ctl.connection ?? p.power?.controller ?? undefined,
+        supply: 'IT',
       })
       tableDataDrop = true
     }
@@ -321,11 +334,15 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
           ? `Run ≈ ${run} ft exceeds the extension limit: use ${podSpec.cat_coupler.model} (${podSpec.cat_coupler.part_number}) with ${podSpec.cat_coupler.cable}, max ${podSpec.cat_coupler.max_run_ft} ft`
           : `Run ≈ ${run} ft is longer than the captive cable and no extension is listed`
       }
+      const captiveFt = hub.cable_ft ?? podSpec.cable_ft ?? 0
+      const extLimit = podSpec.extension ? captiveFt + podSpec.extension.max_count * podSpec.extension.length_ft : undefined
       link('audio', [tag, 'OUT', '12-PIN'], toBar ? ['VB-01', 'MIC POD IN', '12-PIN'] : [hubTags[h - 1], `IN ${hub.inputs}`, '12-PIN'], {
         type,
         lengthFt: toBar ? run : hub.cable_ft ?? null,
         basis: toBar ? 'estimate' : 'catalog',
         note,
+        maxFt: toBar ? extLimit : undefined,
+        supply: 'included',
       })
     })
   }
@@ -347,6 +364,7 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
         note: isTight(i)
           ? `TIGHT: run ≈ ${podRuns[i - 1].toFixed(1)} ft, cable is ${podSpec.cable_ft} ft. See general notes`
           : podSpec.topology,
+        supply: 'included',
       })
     } else {
       link('audio', [`MIC-0${i}`, 'MIC', '—'], ['VB-01', 'MIC IN', '—'], {
@@ -365,31 +383,97 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
     )
   }
 
-  // Power and data requirements, derived from the cables
-  const wallOutlets = cables.filter((c) => c.to.tag === 'REC-01').length
-  const requirements: Requirement[] = [
-    { location: 'Display wall', item: 'Duplex receptacle', qty: Math.ceil(wallOutlets / 2), detail: `${wallOutlets} plug(s) behind the display(s)` },
-    { location: 'Display wall', item: 'Data port', qty: 1, detail: poe ? 'PoE++ Class 6 for the bar' : 'Video bar LAN' },
-    {
-      location: 'Display wall',
-      item: 'In-wall backing for display mount',
-      qty: displays,
-      detail: `Sized for ${display.sizeIn}" display(s); mount weight per display and mount datasheets`,
-    },
-  ]
-  if (tableReceptacle) requirements.push({ location: 'Table', item: 'Receptacle (floor box or poke-thru)', qty: 1, detail: 'Table power adapter' })
-  if (tableDataDrop) requirements.push({ location: 'Table', item: 'Data port (PoE)', qty: 1, detail: `${ctl.model}: ${p.power?.controller}` })
+  // Cables that leave the table for the display wall or the building. The table receptacle (REC-02) is under
+  // the table, so its power cords stay local.
   const crossing = cables.filter((c) => {
+    if (c.to.tag === 'REC-02') return false
     const za = devices.find((d) => d.tag === c.from.tag)!.zone
     const zb = devices.find((d) => d.tag === c.to.tag)!.zone
     return za !== zb && (za === 'above-table' || za === 'below-table') && zb !== 'above-table' && zb !== 'below-table'
   })
+  const ids = (list: Cable[]) => list.map((c) => c.id).join(', ')
+
+  // Infrastructure by others, derived from the cables: what each trade installs, and where.
+  const wallPlugs = cables.filter((c) => c.to.tag === 'REC-01')
+  const boxAff = Math.round(ELEVATION.displayBottomAffIn + display.heightIn / 2)
+  const requirements: Requirement[] = [
+    {
+      location: 'Display wall',
+      item: '2-gang box behind the display',
+      qty: 1,
+      detail: `Centred on the display group, ℄ ${boxAff}" AFF (AV-201). Holds the receptacle and the data port.`,
+      trade: 'Electrical',
+    },
+    {
+      location: 'Display wall',
+      item: 'Duplex receptacle, in the 2-gang box',
+      qty: Math.ceil(wallPlugs.length / 2),
+      detail: `${wallPlugs.length} plug(s): ${ids(wallPlugs)}`,
+      trade: 'Electrical',
+    },
+    {
+      location: 'Display wall',
+      item: poe ? 'Data port, PoE++ (Class 6)' : 'Data port',
+      qty: 1,
+      detail: poe ? `Powers the video bar: ${p.power?.bar}` : 'Video bar LAN, home run to the network closet',
+      trade: 'IT / network',
+    },
+    {
+      location: 'Display wall',
+      item: 'Conduit from the 2-gang box to above the ceiling',
+      qty: 1,
+      detail: 'For the data cable to the closet. Size per cable fill; pull string.',
+      trade: 'Electrical',
+    },
+    {
+      location: 'Display wall',
+      item: 'In-wall backing for the display mount',
+      qty: displays,
+      detail: `Sized for ${display.sizeIn}" display(s); weight per the display and mount datasheets`,
+      trade: 'General contractor',
+    },
+  ]
+  if (crossing.length || tableReceptacle || tableDataDrop) {
+    const parts = [
+      tableReceptacle ? 'power (1 duplex receptacle)' : null,
+      tableDataDrop ? 'data (1 PoE port)' : null,
+      crossing.length ? `AV pass-through for ${ids(crossing)}` : null,
+    ].filter(Boolean)
+    requirements.push({
+      location: 'Table',
+      item: 'Floor box under the table connection',
+      qty: 1,
+      detail: `Compartments: ${parts.join('; ')}. Keep power and low voltage apart. Position on AV-202.`,
+      trade: 'Electrical',
+    })
+    if (tableReceptacle) {
+      requirements.push({ location: 'Table', item: 'Duplex receptacle, in the floor box', qty: 1, detail: 'Table power adapter (PSU-01)', trade: 'Electrical' })
+    }
+    if (tableDataDrop) {
+      requirements.push({
+        location: 'Table',
+        item: 'Data port (PoE), in the floor box',
+        qty: 1,
+        detail: `${ctl.model}: ${p.power?.controller ?? ctl.connection ?? 'PoE'}`,
+        trade: 'IT / network',
+      })
+    }
+    requirements.push({
+      location: 'Table',
+      item: 'Cable pass-through in the table base',
+      qty: 1,
+      detail: 'From the table connection down to the floor box, with a grommet or cubby at the top',
+      trade: 'Furniture',
+    })
+  }
   if (crossing.length) {
+    const [, inFloor, upWall] = routes[0].segments
     requirements.push({
       location: 'Between table and wall',
-      item: 'Conduit or floor raceway',
+      item: 'Conduit, floor box to the 2-gang box',
       qty: 1,
-      detail: `≈ ${run} ft; carries ${crossing.map((c) => c.id).join(', ')}`,
+      detail: `≈ ${Math.ceil(inFloor.ft + upWall.ft)} ft (${inFloor.ft} ft in the floor, ${upWall.ft} ft up the wall); carries ${ids(crossing)}. Size per cable fill; pull string. Other routes on AV-202.`,
+      trade: 'Electrical',
     })
   }
 
@@ -407,6 +491,39 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
       boxAffIn: displayCenterAffIn,
     },
     tableRunFt: run,
+    routes: routes.map((rt) => ({
+      ...rt,
+      overLimit: crossing
+        .filter((c) => c.maxFt !== undefined && rt.lengthFt > c.maxFt)
+        .map((c) => ({
+          id: c.id,
+          maxFt: c.maxFt!,
+          fix: c.signal === 'audio' && podSpec.cat_coupler ? `${podSpec.cat_coupler.model}, up to ${podSpec.cat_coupler.max_run_ft} ft` : undefined,
+        })),
+    })),
+    pathCables: crossing.map((c) => c.id),
     notes,
   }
+}
+
+/**
+ * The part of the schematic that goes through the cable path: the cables between the table and the display wall,
+ * plus one hop from the devices at their ends (e.g. laptop → Extend TX, Extend RX → bar). The bar and the building
+ * connections (network, receptacles) are end points only, so the detail doesn't pull in the whole room.
+ */
+export function pathConnection(s: Schematic): Pick<Schematic, 'devices' | 'cables'> {
+  const endOnly = (tag: string) => tag === 'VB-01' || tag === 'NET-01' || tag.startsWith('REC-') || tag.startsWith('MON-')
+  const path = s.cables.filter((c) => s.pathCables.includes(c.id))
+  const ends = new Set(path.flatMap((c) => [c.from.tag, c.to.tag]))
+  const hubs = [...ends].filter((t) => !endOnly(t))
+  const cables = s.cables.filter((c) => s.pathCables.includes(c.id) || hubs.includes(c.from.tag) || hubs.includes(c.to.tag))
+  const tags = new Set(cables.flatMap((c) => [c.from.tag, c.to.tag]))
+  // Each device keeps only the ports used in this detail
+  const devices = s.devices
+    .filter((d) => tags.has(d.tag))
+    .map((d) => ({
+      ...d,
+      ports: d.ports.filter((p) => cables.some((c) => (c.from.tag === d.tag && c.from.port === p.label) || (c.to.tag === d.tag && c.to.port === p.label))),
+    }))
+  return { devices, cables }
 }

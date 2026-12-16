@@ -364,3 +364,138 @@ figcaption small {
     background: #fff !important;
   }
 }
+
+/* AV-202 cable path */
+.cable-path {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.cable-path figure {
+  margin: 0;
+}
+.cp-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  align-items: start;
+}
+.wall-thick {
+  stroke: #111;
+  stroke-width: 6;
+}
+.table-plan {
+  fill: #e9ecef;
+  stroke: #111;
+}
+.floor-box {
+  fill: #fff;
+  stroke: #0c8a80;
+  stroke-width: 2.5;
+}
+.alt-route {
+  fill: none;
+  stroke: #868e96;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.note.small {
+  font-size: 11px;
+}
+.schedules td.num {
+  text-align: right;
+  white-space: nowrap;
+}
+.schedules tr.total td {
+  font-weight: 700;
+  border-top: 2px solid #111;
+}
+.cp-h {
+  margin: 0 0 8px;
+  font-size: 15px;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  border-top: 1px solid #111;
+  padding-top: 6px;
+}
+.cp-h small {
+  font-weight: 400;
+  font-size: 11px;
+  color: #555;
+}
+.cp-options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+.cp-card {
+  border: 1px solid #111;
+  padding: 8px;
+  font-size: 10.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cp-card.default {
+  border: 2.5px solid #0c8a80;
+}
+.cp-card-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.cp-len {
+  font-weight: 700;
+  color: #0c8a80;
+}
+.cp-path {
+  margin: 0;
+  color: #333;
+}
+.cp-card dl {
+  margin: 0;
+}
+.cp-card dt {
+  font-size: 9px;
+  text-transform: uppercase;
+  color: #555;
+  margin-top: 4px;
+}
+.cp-card dd {
+  margin: 0;
+  color: #111;
+  font-family: inherit;
+}
+.cp-card dd.ok {
+  color: #2b8a3e;
+}
+.cp-card dd.warn {
+  color: #c92a2a;
+  font-weight: 600;
+}
+.cp-section .thin {
+  stroke: #111;
+  stroke-width: 1;
+}
+.cp-section .dashed {
+  stroke-dasharray: 4 3;
+}
+.cp-section .slab {
+  fill: #ced4da;
+  stroke: #111;
+  stroke-width: 0.8;
+}
+
+/* AV-102 table connection detail */
+.conn-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.conn-detail figure {
+  margin: 0;
+}
+.schedules tr.same-dev td:first-child {
+  border-top-color: transparent;
+}

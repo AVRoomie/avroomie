@@ -8,14 +8,14 @@ import { MicPicker } from './MicPicker'
 import { SetupDetail } from './SetupDetail'
 import { SchematicView } from './Schematic'
 import { buildSchematic } from './engine/schematic'
-import { sizeDisplay } from './engine/display'
+import { sizeDisplay, wallBoxAffIn } from './engine/display'
 import { farthestSeatFt } from './engine/recommend'
 import { RoomScene } from './RoomScene'
 import { TierPicker } from './TierPicker'
 import { useReveal, Words } from './reveal'
 import { deviceInfo } from './deviceInfo'
 import { PartsListDialog } from './PartsList'
-import { buildBom } from './engine/bom'
+import { buildBom, tableRunFt } from './engine/bom'
 
 // three.js is a separate download, so the rest of the page shows up before the 3D room is ready.
 const Room3D = lazy(() => import('./Room3D'))
@@ -47,6 +47,7 @@ function App() {
     return v === '3d' || v === 'room' || v === 'plan' ? v : defaultStage
   })
   const [showCoverage, setShowCoverage] = useState(true)
+  const [showCablePath, setShowCablePath] = useState(false)
   useReveal()
 
   const params = new URLSearchParams()
@@ -193,6 +194,11 @@ function App() {
             <label className="cov-toggle">
               <input type="checkbox" checked={showCoverage} onChange={(e) => setShowCoverage(e.target.checked)} /> Mic coverage
             </label>
+            {stageView === '3d' && (
+              <label className="cov-toggle">
+                <input type="checkbox" checked={showCablePath} onChange={(e) => setShowCablePath(e.target.checked)} /> Cable path
+              </label>
+            )}
           </div>
           {!plan ? (
             <p className="empty">Enter seats or a room size to draw the plan.</p>
@@ -226,6 +232,8 @@ function App() {
                 barRangeFt={selected.coverage.barRangeFt}
                 podRangeFt={selected.coverage.podRangeFt}
                 showCoverage={showCoverage}
+                cablePath={{ lengthFt: tableRunFt(plan, displays), wallBoxFt: wallBoxAffIn(display.heightIn) / 12 }}
+                showCablePath={showCablePath}
               />
             </Suspense>
           ) : (

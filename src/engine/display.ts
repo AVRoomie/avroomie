@@ -28,6 +28,17 @@ export function displayDimensions(diagonalIn: number) {
   return { widthIn: diagonalIn * W, heightIn: diagonalIn * H }
 }
 
+/** Mounting heights in inches above finished floor (AFF). Reference defaults, adjust to site. */
+export const ELEVATION = {
+  lensAffIn: 48, // camera lens centre
+  displayBottomAffIn: 51, // bottom edge of the display, just above the bar
+  ceilingAffIn: 108, // 9'-0" ceiling
+  source: 'Reference defaults from a typical corporate integrator elevation; confirm on site.',
+}
+
+/** Height of the 2-gang box behind the display (its centre), in inches above the floor. */
+export const wallBoxAffIn = (displayHeightIn: number) => ELEVATION.displayBottomAffIn + displayHeightIn / 2
+
 /** Gap between two side-by-side displays, and the free wall to keep on each side of them. */
 const DISPLAY_GAP_IN = 4
 const WALL_MARGIN_IN = 12
