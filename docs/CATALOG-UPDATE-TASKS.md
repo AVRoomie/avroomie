@@ -30,7 +30,7 @@
 ## Section A — Data fixes to the existing catalog
 
 ### A1. Poly extra-mic limits are published — fix them
-- [ ] Update the Poly entries with the HP-published HP Poly Studio A2 Table Microphone limits:
+- [x] Update the Poly entries with the HP-published HP Poly Studio A2 Table Microphone limits:
 
 | Bar | Max A2 Table Mics |
 |---|---|
@@ -38,41 +38,41 @@
 | Studio X52 | 4 |
 | Studio X72 | 4 |
 
-- [ ] Change the X52 card text from **"Supports extra mics (maximum not published)"** to **"Expandable to 4 extra mics (HP Poly Studio A2)"**. Do the same pattern for X32 (2) and X72 (4).
-- [ ] Mic accessory name in the BOM: **HP Poly Studio A2 Table Microphone**.
+- [x] Change the X52 card text from **"Supports extra mics (maximum not published)"** to **"Expandable to 4 extra mics (HP Poly Studio A2)"**. Do the same pattern for X32 (2) and X72 (4).
+- [x] Mic accessory name in the BOM: **HP Poly Studio A2 Table Microphone**.
 - **Source:** HP Poly Studio E360 page, footnote 1 (lists A2 support per bar) — https://www.hp.com/us-en/poly/video-conferencing/cameras-and-accessories/studio-e360.html
 - **Checkpoint:** 8-seat BYOD room → X52 card shows "Expandable to 4 extra mics", no "maximum not published".
 
 ### A2. Mic-pod generation — prevent wrong pairings
-- [ ] Add a `generation` field to every mic-pod / accessory entry (e.g. `Rally Mic Pod` = gen 1, `Rally Mic Pod 2` = gen 2).
-- [ ] Add a `compatible_accessories` list to each bar. The engine must only add pods that appear in the selected bar's list.
-- [ ] Why: Logitech lists **Rally Bar 2** as incompatible with first-generation Rally Bar / Rally Bar Mini accessories, and pairs it with **Rally Mic Pod 2**.
+- [x] Add a `generation` field to every mic-pod / accessory entry (e.g. `Rally Mic Pod` = gen 1, `Rally Mic Pod 2` = gen 2).
+- [x] Add a `compatible_accessories` list to each bar. The engine must only add pods that appear in the selected bar's list.
+- [x] Why: Logitech lists **Rally Bar 2** as incompatible with first-generation Rally Bar / Rally Bar Mini accessories, and pairs it with **Rally Mic Pod 2**.
 - **Sources:** Logitech Sync announcement — https://hub.sync.logitech.com/learn/post/introducing-logitech-s-next-gen-teams-rooms-solutions-built-on-the-Iqoum89KDQHvhtt · partner-event report with compatibility slide (third-party, confirm on Logitech's own compatibility page before shipping) — https://hwbusters.com/peripherals/logitech-rally-bar-2-limassol/
-- [ ] Add a unit test: "Rally Bar 2 + Rally Mic Pod (gen 1)" must be rejected.
+- [x] Add a unit test: "Rally Bar 2 + Rally Mic Pod (gen 1)" must be rejected.
 - **Checkpoint:** test passes; existing Rally Bar Mini rooms still recommend `Rally Mic Pod` (gen 1).
 
 ### A3. Logitech mic pickup ranges — sanity check
-- [ ] The site currently shows **Rally Bar Mini: 23 ft** and **Rally Bar: 15 ft** bar-mic reach. The larger bar covering less than the smaller one is backwards from how Logitech positions them. Re-open both datasheets and confirm the exact published values and units.
+- [x] The site currently shows **Rally Bar Mini: 23 ft** and **Rally Bar: 15 ft** bar-mic reach. The larger bar covering less than the smaller one is backwards from how Logitech positions them. Re-open both datasheets and confirm the exact published values and units.
   - Rally Bar — https://www.logitech.com/en-us/products/video-conferencing/room-solutions/rallybar.html
   - Rally Bar Mini — https://www.logitech.com/en-us/products/video-conferencing/room-solutions/rally-bar-mini.html
-- [ ] Add a catalog validation warning (not a failure) when a bigger-tier bar has a shorter mic range than a smaller-tier bar from the same brand, so this kind of data slip is caught automatically.
+- [x] Add a catalog validation warning (not a failure) when a bigger-tier bar has a shorter mic range than a smaller-tier bar from the same brand, so this kind of data slip is caught automatically.
 - **Checkpoint:** values match datasheets; `verified:` date updated.
 
 ### A4. Yealink A40 mic range — confirm
-- [ ] Site shows **A40: 13 ft**. Yealink pages give a 4.5 m pick-up range figure (≈14.8 ft) on one page; confirm against the official A40 datasheet and use that exact value.
+- [x] Site shows **A40: 13 ft**. Yealink pages give a 4.5 m pick-up range figure (≈14.8 ft) on one page; confirm against the official A40 datasheet and use that exact value.
   - A40 page — https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a40
   - Android solutions overview — https://www.yealink.com/en/onepage/android-meeting-solutions-2025-old
 - **Checkpoint:** A40 card value matches the datasheet; if it changes to ~15 ft, the 8-seat room may no longer need the extra mic — check the recommendation updates correctly.
 
 ### A5. Yealink CTP25 charging wattage — keep the honest flag
-- [ ] Keep **"Yealink CTP25 (USB-C) charges the laptop, but the wattage isn't published."** Yealink confirms the single USB-C cable from the CTP25 carries content, BYOD and laptop charging, but publishes no wattage.
-- [ ] Do **not** use the 65W figure from the separate **Yealink BYOD Box** — different product.
+- [x] Keep **"Yealink CTP25 (USB-C) charges the laptop, but the wattage isn't published."** Yealink confirms the single USB-C cable from the CTP25 carries content, BYOD and laptop charging, but publishes no wattage.
+- [x] Do **not** use the 65W figure from the separate **Yealink BYOD Box** — different product.
 - **Source:** https://www.yealink.com/en/onepage/what-is-one%E2%80%91cable-solution
 
 ### A6. Poly table USB-C wording
-- [ ] Change **"No table USB-C with laptop charging stated; laptop connects at the bar"** to:
+- [x] Change **"No table USB-C with laptop charging stated; laptop connects at the bar"** to:
   **"No first-party table USB-C kit. Laptop connects to the bar's USB-C port (DisplayPort Alt Mode). A validated third-party table extender can add charging."**
-- [ ] Research task (do **not** add to catalog yet): Lightware validated its **Taurus UCX** with the Poly Studio X series for BYOD, laptop charging and networking, but the test used X30/X50/X70. Confirm whether it's validated for X32/X52/X72 before adding it as a Poly table option.
+- [x] Research task (do **not** add to catalog yet): Lightware validated its **Taurus UCX** with the Poly Studio X series for BYOD, laptop charging and networking, but the test used X30/X50/X70. Confirm whether it's validated for X32/X52/X72 before adding it as a Poly table option.
   - Lightware validation report — https://lightware.com/pub/media/lightware/filedownloader/file/Compatibility-Report/Poly_Studio_X_series_validation_for_connectivity_for_Taurus_applications_v1.1.pdf
   - HP Poly compatibility guide (section "Table extension for BYOD and IP microphones or BYOD only") — https://kaas.hpcloud.hp.com/pdf-public/pdf_12785808_en-US-1.pdf
 
@@ -81,7 +81,7 @@
 ## Section B — Wording, warnings and new catalog fields
 
 ### B1. Standardize the card icons (one meaning each)
-- [ ] Document and enforce in code:
+- [x] Document and enforce in code:
 
 | Icon | Meaning | Example |
 |---|---|---|
@@ -89,10 +89,10 @@
 | ! | Gap or risk the user must act on | "Charging wattage not published" |
 | i | Requirement or info, not a problem | "Laptop needs USB-C with DisplayPort Alt Mode" |
 
-- [ ] Every `!` must say **what to do**, not only what's missing (e.g. "…confirm with Yealink or your integrator").
+- [x] Every `!` must say **what to do**, not only what's missing (e.g. "…confirm with Yealink or your integrator").
 
 ### B2. NEW FIELD — Teams Rooms certification status + warning
-- [ ] Add to every bar:
+- [x] Add to every bar:
 ```yaml
 mtr_certification:
   android_certified: null        # true/false from Microsoft's list
@@ -101,27 +101,27 @@ mtr_certification:
   source: https://learn.microsoft.com/en-us/microsoftteams/devices/certified-hardware-android
   verified: null
 ```
-- [ ] Engine rule: if `mode == MTR` and `cert_end_date` < today → show **"! Microsoft Teams Rooms certification for this device ended on {date}. Check Microsoft's certified-devices list before buying."** and lower its score.
-- [ ] Why: Microsoft extended the certification end date for Android 10 and 11 devices from September 3, 2025, to **September 3, 2026**, which has now passed.
+- [x] Engine rule: if `mode == MTR` and `cert_end_date` < today → show **"! Microsoft Teams Rooms certification for this device ended on {date}. Check Microsoft's certified-devices list before buying."** and lower its score.
+- [x] Why: Microsoft extended the certification end date for Android 10 and 11 devices from September 3, 2025, to **September 3, 2026**, which has now passed.
 - **Checkpoint:** add a fixture bar with an expired date → MTR mode shows the warning; BYOD mode does not.
 
 ### B3. Laptop requirement on every USB-C BYOD path
-- [ ] Every one-cable USB-C option (Logitech Extend, Yealink CTP25, Cisco Room Bar) shows: **"i Laptop needs a USB-C port with DisplayPort Alt Mode."** (Already shown for Logitech; apply everywhere.)
+- [x] Every one-cable USB-C option (Logitech Extend, Yealink CTP25, Cisco Room Bar) shows: **"i Laptop needs a USB-C port with DisplayPort Alt Mode."** (Already shown for Logitech; apply everywhere.)
 
 ### B4. NEW FIELD — `displays.max_in_byod_only`
-- [ ] Some bars support fewer screens in BYOD-only mode than in MTR mode (e.g. Neat Bar 2 without Neat Pad = single screen). Engine must use the BYOD value when `mode == BYOD` and rule the bar out of 2-display BYOD rooms if needed.
+- [x] Some bars support fewer screens in BYOD-only mode than in MTR mode (e.g. Neat Bar 2 without Neat Pad = single screen). Engine must use the BYOD value when `mode == BYOD` and rule the bar out of 2-display BYOD rooms if needed.
 
 ### B5. NEW FIELD — product `status`
-- [ ] Values: `active` | `announced` | `discontinued`.
-- [ ] `announced` products are hidden by default (toggle "Show announced products") and show **"! Announced — not yet shipping. Availability: {date or 'unconfirmed'}"**.
-- [ ] Apply: Rally Bar 2 = `announced` until ship date is confirmed. Logitech's Rally System 2 Pro, RoomMate 2 Pro and Rally Speaker 2 are stated as **Summer 2027** — do not add yet.
+- [x] Values: `active` | `announced` | `discontinued`.
+- [x] `announced` products are hidden by default (toggle "Show announced products") and show **"! Announced — not yet shipping. Availability: {date or 'unconfirmed'}"**.
+- [x] Apply: Rally Bar 2 = `announced` until ship date is confirmed. Logitech's Rally System 2 Pro, RoomMate 2 Pro and Rally Speaker 2 are stated as **Summer 2027** — do not add yet.
 
 ### B6. NEW FIELD — `field_notices`
-- [ ] Optional list on each product: `{ id, title, date, url }`. Show as `i` on the card.
-- [ ] First entry: Cisco Room Bar — see C1.
+- [x] Optional list on each product: `{ id, title, date, url }`. Show as `i` on the card.
+- [x] First entry: Cisco Room Bar — see C1.
 
 ### B7. SEO / link previews
-- [ ] The app renders client-side, so crawlers and link previews see an empty page titled "AVRoomie". Add to `index.html`:
+- [x] The app renders client-side, so crawlers and link previews see an empty page titled "AVRoomie". Add to `index.html`:
   - `<meta name="description" content="Brand-neutral conference room planner: enter seats or room size, get the right video bar, a parts list and a wiring schematic.">`
   - Open Graph tags: `og:title`, `og:description`, `og:url`, `og:image` (a screenshot of the 3D room)
 - **Checkpoint:** paste the URL into a link-preview checker or Slack DM to yourself → title + description appear.
@@ -210,11 +210,11 @@ three_d: { width_in: 21, height_in: 3.2, depth_in: 2.5, label: "Cisco Room Bar" 
 ```
 
 #### Engine rules for Cisco Room Bar
-- [ ] Huddle (≤4) and Small (≤6): eligible. ≤5 seats on built-in mics; **6 seats → add 1 Table Microphone Pro**.
-- [ ] Medium (7–12): eligible **only with** external mic(s); mark external-mic count as an estimate (max not published).
-- [ ] Large: rule out ("Made for huddle/small rooms").
-- [ ] MTR mode → BOM adds **Cisco Room Navigator (table stand)** and uses the Room Bar SKU, not Room Bar BYOD.
-- [ ] BYOD mode → BOM uses **Room Bar BYOD**; no Extend-style table box; table item = "USB-C cable, laptop to bar (length per run)" + "i laptop needs DP Alt Mode" + "! charging not published".
+- [x] Huddle (≤4) and Small (≤6): eligible. ≤5 seats on built-in mics; **6 seats → add 1 Table Microphone Pro**.
+- [x] Medium (7–12): eligible **only with** external mic(s); mark external-mic count as an estimate (max not published).
+- [x] Large: rule out ("Made for huddle/small rooms").
+- [x] MTR mode → BOM adds **Cisco Room Navigator (table stand)** and uses the Room Bar SKU, not Room Bar BYOD.
+- [x] BYOD mode → BOM uses **Room Bar BYOD**; no Extend-style table box; table item = "USB-C cable, laptop to bar (length per run)" + "i laptop needs DP Alt Mode" + "! charging not published".
 
 #### Setup notes to show in the app's device-details panel (BYOD SKU)
 From Cisco's Room Bar BYOD admin guide:
@@ -240,17 +240,17 @@ From Cisco's Room Bar BYOD admin guide:
 - **Checkpoint:** 4-seat BYOD room → Cisco Room Bar BYOD appears with ✓ mic coverage, `i` DP Alt Mode, `!` charging not published. 8-seat MTR room → Cisco appears only with Table Mic Pro in the BOM, plus Room Navigator.
 
 #### Next Cisco step (research, not yet)
-- [ ] **Cisco Room Bar Pro** — medium rooms, up to 3 screens, single USB-C BYOD, native Teams Rooms. Data sheet: https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/room-bar-pro-ds.html · BYOD admin: https://help.webex.com/article/dv34gx · Medium room design guide: https://www.webex.com/content/dam/www/us/en/documents/workspaces/pdf/cisco-design-guide-medium-collaboration-room.pdf
+- [x] **Cisco Room Bar Pro** — medium rooms, up to 3 screens, single USB-C BYOD, native Teams Rooms. Data sheet: https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/room-bar-pro-ds.html · BYOD admin: https://help.webex.com/article/dv34gx · Medium room design guide: https://www.webex.com/content/dam/www/us/en/documents/workspaces/pdf/cisco-design-guide-medium-collaboration-room.pdf
 
 ---
 
 ### C2. Logitech Rally Bar 2 + Rally Mic Pod 2 + Tap IP 2  ⏳ add as `announced`
-- [ ] Add with `status: announced` until ship date is confirmed with a distributor.
+- [x] Add with `status: announced` until ship date is confirmed with a distributor.
 - Known from Logitech's product page: USB-C 1 × USB 3.2 with **DP Alt Mode**, 2 × USB-A 3.2, 3.5 mm line out, 1 GbE, **1 × Logitech Link (RJ45)** for mic pods/cameras over category cable; dimensions 860 × 97 × 93 mm, 4.8 kg; part numbers Graphite `960-001795`, Off-White `960-001815`; modes Android, PC, BYOD; built on Microsoft MDEP.
   - https://www.logitech.com/en-my/products/video-conferencing/room-solutions/rally-bar-2.html
 - Room fit: Logitech positions it from former Rally Bar Mini rooms up to **15–18 people** (stated at a Logitech partner event — confirm on Logitech's own spec sheet).
-- [ ] Mic pickup range, mic-pod max count, Extend compatibility with Rally Bar 2 → **`null` until published**.
-- [ ] Companions: Rally Mic Pod 2 (gen 2), Tap IP 2, Tap Scheduler 2. Announcement: https://hub.sync.logitech.com/learn/post/introducing-logitech-s-next-gen-teams-rooms-solutions-built-on-the-Iqoum89KDQHvhtt
+- [x] Mic pickup range, mic-pod max count, Extend compatibility with Rally Bar 2 → **`null` until published**.
+- [x] Companions: Rally Mic Pod 2 (gen 2), Tap IP 2, Tap Scheduler 2. Announcement: https://hub.sync.logitech.com/learn/post/introducing-logitech-s-next-gen-teams-rooms-solutions-built-on-the-Iqoum89KDQHvhtt
 
 ### C3. Neat Bar 2 / Neat Bar Pro  🔍 research next
 - Single USB-C BYOD; Teams Rooms on Android; **BYOD-only without Neat Pad = single screen** (use B4 field).
@@ -271,60 +271,60 @@ From Cisco's Room Bar BYOD admin guide:
 
 ### D1. Raceway contents — separate power from low-voltage  🔴 correctness / code
 - **Problem:** AV-201 (cable riser) and AV-302 (infrastructure table) say the table-to-wall raceway **"carries N102, P104"**. P104 is the AC cord from the USB-C power adapter (PSU-01) to the **table** receptacle (REC-02) — it never travels to the wall. Also, line-voltage power and low-voltage cabling must not share a raceway without a divider.
-- [ ] Raceway contents are computed from cables whose endpoints are in **different zones**, excluding any cable with `signal: power` where both ends are at the table.
-- [ ] Never place `signal: power` (AC) in the same raceway as low-voltage cables. If the generator ever would, emit a warning instead.
-- [ ] Change the AV-201 riser label and AV-302 row to: **"≈ 17 ft; carries N102"**.
-- [ ] Add AV-302 general note: **"Power to table receptacle (REC-02) by electrical contractor in a separate raceway per local code."**
+- [x] Raceway contents are computed from cables whose endpoints are in **different zones**, excluding any cable with `signal: power` where both ends are at the table.
+- [x] Never place `signal: power` (AC) in the same raceway as low-voltage cables. If the generator ever would, emit a warning instead.
+- [x] Change the AV-201 riser label and AV-302 row to: **"≈ 17 ft; carries N102"**.
+- [x] Add AV-302 general note: **"Power to table receptacle (REC-02) by electrical contractor in a separate raceway per local code."**
 - **Checkpoint:** 8-seat BYOD Rally Bar Mini → raceway lists N102 only; the new note appears.
 
 ### D2. HDMI cable grade for 4K60  🔴 correctness
 - **Problem:** V101 and V102 are specified as **"HDMI, high speed"**. The Extend RX output is **HDMI 2.0 4K60 4:4:4** (Logitech Extend spec), which needs 18 Gbps. Standard "High Speed" HDMI is rated for 10.2 Gbps and can drop out or downscale at 4K60.
   - Source: https://logitech.com/en-gb/products/video-conferencing/accessories/extend-byod-connection.html
-- [ ] Add `hdmi_rate` to each device's HDMI ports (e.g. `4K60-444`, `4K30`) from datasheets.
-- [ ] Cable-type rule: any HDMI run where either end is 4K60 → **"Premium High Speed HDMI (18 Gbps, certified)"**. Otherwise "High Speed HDMI".
-- [ ] Add AV-302 note: **"Use certified HDMI cables rated for the signal; field-test each run at the display's native resolution."**
+- [x] Add `hdmi_rate` to each device's HDMI ports (e.g. `4K60-444`, `4K30`) from datasheets.
+- [x] Cable-type rule: any HDMI run where either end is 4K60 → **"Premium High Speed HDMI (18 Gbps, certified)"**. Otherwise "High Speed HDMI".
+- [x] Add AV-302 note: **"Use certified HDMI cables rated for the signal; field-test each run at the display's native resolution."**
 - **Checkpoint:** V101 and V102 both read "Premium High Speed HDMI (18 Gbps, certified)".
 
 ### D3. C101 table USB-C cable length is published
 - **Problem:** C101 (laptop → Extend TX) shows length **"—" / basis "not stated"**. Logitech lists the included cable as **USB-C to USB-C 3.2 Gen 1, 1.5 m**.
   - Source: https://www.logitech.com/en-au/products/video-conferencing/accessories/extend-byod-connection.html
-- [ ] C101: cable type **"USB-C to USB-C 3.2 Gen 1 (included with Extend)"**, length **≈ 5 ft (1.5 m)**, basis **catalog**.
-- [ ] Generic rule: when a kit's in-box cable is in the catalog, use it for that run instead of "not stated".
+- [x] C101: cable type **"USB-C to USB-C 3.2 Gen 1 (included with Extend)"**, length **≈ 5 ft (1.5 m)**, basis **catalog**.
+- [x] Generic rule: when a kit's in-box cable is in the catalog, use it for that run instead of "not stated".
 
 ### D4. Bar-to-display clearance on the elevation (AV-201)
 - **Problem:** Elevation uses fixed defaults — bottom of display **51"**, lens centerline **48"**. That leaves ~3" for half the bar height plus its mount, which may not fit. The 48" lens height itself is a good choice (near seated eye height, so far-end sees people straight-on); keep it as the default.
-- [ ] Add to each bar: `height_in`, `mount_offset_in` (from datasheet / mount spec; `null` if unpublished).
-- [ ] Compute: `bottom_of_display = lens_centerline + bar_height/2 + mount_offset + clearance (default 1")`, round up to the nearest inch. **Raise the display, not the camera.**
-- [ ] If `height_in` is `null`, keep the default but show on the sheet: **"Verify bar height and mount clearance on site."**
-- [ ] Unit test: a bar whose top edge would overlap the display bottom → elevation pushes the display up and the dimension updates.
+- [x] Add to each bar: `height_in`, `mount_offset_in` (from datasheet / mount spec; `null` if unpublished).
+- [x] Compute: `bottom_of_display = lens_centerline + bar_height/2 + mount_offset + clearance (default 1")`, round up to the nearest inch. **Raise the display, not the camera.**
+- [x] If `height_in` is `null`, keep the default but show on the sheet: **"Verify bar height and mount clearance on site."**
+- [x] Unit test: a bar whose top edge would overlap the display bottom → elevation pushes the display up and the dimension updates.
 - **Checkpoint:** Rally Bar Mini elevation shows a non-overlapping bar and a computed bottom-of-display dimension.
 
 ### D5. Network notes for IT (AV-302)
-- [ ] N101 note: **"Bar LAN to owner network; port VLAN per owner IT standards (AV/IoT VLAN recommended)."**
-- [ ] AV-302 general note: **"Provide DHCP (or reservation) for AV devices. Allow outbound access per the manufacturer's network requirements document; see catalog link."**
-- [ ] Catalog: add `network_requirements_url` per brand (Logitech Sync, Yealink, Poly Lens, Cisco Control Hub). **Link the manufacturer document — do not hard-code port lists.**
+- [x] N101 note: **"Bar LAN to owner network; port VLAN per owner IT standards (AV/IoT VLAN recommended)."**
+- [x] AV-302 general note: **"Provide DHCP (or reservation) for AV devices. Allow outbound access per the manufacturer's network requirements document; see catalog link."**
+- [x] Catalog: add `network_requirements_url` per brand (Logitech Sync, Yealink, Poly Lens, Cisco Control Hub). **Link the manufacturer document — do not hard-code port lists.**
 
 ### D6. Extend Cat6a run — homerun / patching note
 - Current N102 note "Up to 100 m per datasheet" is correct for Cat6a; Logitech lists **up to 60 m with Cat5e/6**.
-- [ ] Add both limits to N102's note: **"Cat6a up to 100 m; Cat5e/6 up to 60 m (Logitech)."**
-- [ ] Research: confirm in Logitech's Extend installation guide whether patch panels/couplers are allowed in the TX↔RX run. Put the confirmed wording on the drawing; until confirmed: **"Direct homerun recommended; verify patching per Logitech Extend installation guide."**
+- [x] Add both limits to N102's note: **"Cat6a up to 100 m; Cat5e/6 up to 60 m (Logitech)."**
+- [x] Research: confirm in Logitech's Extend installation guide whether patch panels/couplers are allowed in the TX↔RX run. Put the confirmed wording on the drawing; until confirmed: **"Direct homerun recommended; verify patching per Logitech Extend installation guide."**
 
 ### D7. Recessed box behind the display
-- [ ] AV-201 elevation and AV-302: change **"2-gang box behind display"** to **"Recessed 2-gang power/data box behind display"** so the display mounts flush.
+- [x] AV-201 elevation and AV-302: change **"2-gang box behind display"** to **"Recessed 2-gang power/data box behind display"** so the display mounts flush.
 
 ### D8. Power-supply values need sources
-- [ ] P101 (Rally Bar Mini PSU "100-240V in, 19V 4.74A out") and P105 (Extend RX PSU "48V 0.5A") are marked **catalog**. Make sure each has a `source:` URL in the YAML. If not found on the datasheet, change basis to **not stated** and remove the values.
+- [x] P101 (Rally Bar Mini PSU "100-240V in, 19V 4.74A out") and P105 (Extend RX PSU "48V 0.5A") are marked **catalog**. Make sure each has a `source:` URL in the YAML. If not found on the datasheet, change basis to **not stated** and remove the values.
 
 ### D9. Drawing-set polish
-- [ ] **AV-101 layout:** the diagram uses the top ~half of the sheet. Scale it to fill the drawing area; port labels are hard to read on screen.
-- [ ] **AV-001 cover sheet:** project info, sheet index (AV-001, AV-101, AV-201, AV-301, AV-302), signal legend (move/duplicate from AV-302), abbreviations (BYOD, MTR, PD, DP Alt Mode, NTS, REC, TX/RX), general disclaimer.
-- [ ] **Revision block** in every title block: `Rev | Date | Description` (start at Rev A, auto-dated). Store the revision in the URL/state so a re-printed set keeps its rev.
-- [ ] **Sheet footer:** "Sheet X of N" on every sheet.
-- [ ] **Print check:** "Print / save PDF" produces one sheet per page, landscape, no title block split across pages.
+- [x] **AV-101 layout:** the diagram uses the top ~half of the sheet. Scale it to fill the drawing area; port labels are hard to read on screen.
+- [x] **AV-001 cover sheet:** project info, sheet index (AV-001, AV-101, AV-201, AV-301, AV-302), signal legend (move/duplicate from AV-302), abbreviations (BYOD, MTR, PD, DP Alt Mode, NTS, REC, TX/RX), general disclaimer.
+- [x] **Revision block** in every title block: `Rev | Date | Description` (start at Rev A, auto-dated). Store the revision in the URL/state so a re-printed set keeps its rev.
+- [x] **Sheet footer:** "Sheet X of N" on every sheet.
+- [x] **Print check:** "Print / save PDF" produces one sheet per page, landscape, no title block split across pages.
 
 ### D10. Regression tests for the drawing set
-- [ ] Snapshot test of the generated cable schedule for 3 fixtures: 4-seat BYOD (Huddle), 8-seat BYOD (Rally Bar Mini + Extend), 8-seat MTR 2 displays.
-- [ ] Assertions: every cable has a `basis`; no AC cable in a raceway with low-voltage; every 4K60 HDMI run is Premium High Speed; every device tag referenced in the schedule exists on AV-101.
+- [x] Snapshot test of the generated cable schedule for 3 fixtures: 4-seat BYOD (Huddle), 8-seat BYOD (Rally Bar Mini + Extend), 8-seat MTR 2 displays.
+- [x] Assertions: every cable has a `basis`; no AC cable in a raceway with low-voltage; every 4K60 HDMI run is Premium High Speed; every device tag referenced in the schedule exists on AV-101.
 
 ---
 

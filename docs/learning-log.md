@@ -78,3 +78,16 @@ least-privilege permissions, first push). Then Stage 3, deploy to GitHub Pages.
   - No verified photo for the Poly table microphones.
 
 **Next:** cable runs in 3D (v0.3); default table-to-wall cable path still to be decided.
+
+## 2026-12-16 (afternoon): catalog update tasks, Rev B (Jonathan + Clint)
+
+- **Built:** every task in `docs/CATALOG-UPDATE-TASKS.md` sections A, B, D, plus C1 (Cisco Room Bar / Room Bar BYOD) and C2 (Rally Bar 2 + Rally Mic Pod 2), one commit each. Catalog is now 11 bars. New checks: a catalog sanity test (mic accessory on the bar's list; bigger bar with a shorter mic range), drawing-set snapshots, and rules run on every bar in both modes (293 tests).
+- **Where the research differed from the task file:**
+  - A5: Yealink does publish CTP25 charging: 45 W with the 65 W adapter in the kit (60 W with a 100 W adapter). Used with the datasheet source.
+  - A3: Rally Bar's current datasheet (July 2025) says 23 ft, not 15 ft. This replaces our earlier "datasheet 15 ft" decision.
+  - C2/B5: Rally Bar 2 is shipping (October 8, 2026), so it is `active`, not `announced`. With Teams Rooms it pairs with Tap IP 2; Logitech says the original Tap IP is not certified with it. Extend support is "coming soon". Mic Pod 2 daisy-chains over shielded Cat6 (2-pod chains documented; up to 4 supported).
+  - Bar mounts differ per product. Included: Yealink A40/A50, Rally Bar Huddle, Poly X72, Cisco, Rally Bar 2. Sold separately: Rally Bar, Rally Bar Mini, Poly X32/X52 (clamp only).
+- **Engine changes worth knowing:** the display bottom now clears the bar (lens + half bar + offset + 1"), so Rally Bar puts the display at 53" AFF. HDMI grade follows the signal (4K60 or unspecified 4K → Premium High Speed). Cisco is rated by headcount (5 people), not distance.
+- **Open questions:** Tap IP 2 part number (not published yet); Rally Bar 2 power rating; whether Cisco's Navigator and IP mic share the one PoE port; how Mic Pod 2 pods 3–4 connect; Poly bar heights (dimensions lack axis order); photos for Cisco Table Mic Pro, Room Navigator and Rally Mic Pod 2.
+
+**Next:** push this batch (waiting on Jonathan), then C3 (Neat) and C4 (Jabra) research.
