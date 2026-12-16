@@ -114,13 +114,27 @@
           "included": false,
           "included_in_kit": "A40-031",
           "usb_pd": true,
-          "usb_pd_watts": null,
+          "usb_pd_watts": 45,
           "notes": "Kit includes a USB C to C cable and 65W PD adapter for the CTP25, but laptop charging is not stated in the A40 datasheet.",
           "field_note": {
             "by": "Project owner (AV field experience)",
             "date": "2026-12-11",
             "note": "A40 + CTP25 charges a connected laptop: power delivery is handled by the CTP25 touch console, not the bar."
-          }
+          },
+          "previous": {
+            "usb_pd_watts": null,
+            "verified": "2026-12-11"
+          },
+          "usb_pd_note": "(with the 65W adapter in the kit; up to 60W with a 100W adapter)",
+          "laptop_requires": "USB-C port with DisplayPort Alt Mode",
+          "pd_source": "https://support.yealink.com/docs/ctp25/yealink-ctp25-datasheet/8e1c7daa8f2b48bb9fa2f972ff22f148",
+          "pd_notes": "Yealink CTP25 datasheet (support.yealink.com, page dated 2026-11-30): 'And with the default PD Power Adapter (65W), it can provide up to 45W PD 2.0 for laptop charging.' and 'By replacing it with a 100W power adapter, you can achieve a maximum power output of 60w'. Not the 65W figure of the separate Yealink BYOD Box.",
+          "laptop_requires_note": {
+            "by": "AV review (Jonathan + Clint)",
+            "date": "2026-12-16",
+            "note": "Video over a single USB-C cable needs DisplayPort Alt Mode on the laptop (task B3)."
+          },
+          "verified": "2026-12-16"
         }
       ],
       "source": "datasheet",

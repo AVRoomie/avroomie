@@ -19,6 +19,12 @@ export const ASPECT_LABEL: Record<Aspect, string> = {
   laptop: 'Laptop requirement',
 }
 
+/**
+ * One line on a setup card. The tone sets its icon, and each icon has one meaning (task B1):
+ *   ok   ✓  meets the requirement, from a sourced value
+ *   warn !  a gap or risk the user must act on: the text always says what to do
+ *   info i  a requirement or information, not a problem
+ */
 export interface Note {
   aspect: Aspect
   tone: Tone
@@ -203,18 +209,18 @@ export function coverageFor(p: Product, plan: RoomPlan, pods: number): Coverage 
   }
 }
 
-function tableOptionNote(o: TableOption): Note {
+function tableOptionNote(o: TableOption, brand: string): Note {
   if (o.usb_pd === true && o.usb_pd_watts) {
     return {
       aspect: 'charging',
       tone: 'ok',
-      text: `Laptop charging up to ${o.usb_pd_watts}W via ${o.model}${o.pd_requires ? ` (needs ${lowerFirst(o.pd_requires)})` : ''}`,
+      text: `Laptop charging up to ${o.usb_pd_watts}W via ${o.model}${o.pd_requires ? ` (needs ${lowerFirst(o.pd_requires)})` : ''}${o.usb_pd_note ? ` ${o.usb_pd_note}` : ''}`,
     }
   }
   if (o.usb_pd === true) {
-    return { aspect: 'charging', tone: 'warn', text: `${o.model} charges the laptop, but the wattage isn't published` }
+    return { aspect: 'charging', tone: 'warn', text: `${o.model} charges the laptop, but the wattage isn't published: confirm with ${brand} or your integrator` }
   }
-  return { aspect: 'charging', tone: 'warn', text: `Laptop charging through ${o.model} not stated` }
+  return { aspect: 'charging', tone: 'warn', text: `Laptop charging through ${o.model} not stated: confirm with ${brand} or plan a table power outlet` }
 }
 
 /** "Standard USB-C adapter" → "standard USB-C adapter", but leave acronyms like "USB-C port" alone. */
@@ -259,10 +265,10 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
     notes.push({
       aspect: 'mics',
       tone: distance <= range ? 'ok' : 'warn',
-      text: `Bar mics reach ${range} ft; farthest seat ≈ ${distance} ft`,
+      text: `Bar mics reach ${range} ft; farthest seat ≈ ${distance} ft${distance <= range ? '' : ': add extra mics to cover the far end'}`,
     })
   } else {
-    notes.push({ aspect: 'mics', tone: 'warn', text: 'Mic pickup range not published' })
+    notes.push({ aspect: 'mics', tone: 'warn', text: `Mic pickup range not published: confirm with ${p.brand} or your integrator` })
   }
 
   if (plan.lengthFt.source === 'estimated') {
@@ -290,7 +296,7 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
   const pickerMax = supported ? (pod.max ?? 1) : 0
   if (needed > 0) {
     if (supported && pod.max !== null && needed > pod.max) {
-      notes.push({ aspect: 'pods', tone: 'warn', text: `Needs ${needed} mic pods but supports only ${pod.max}`, impact: -40 })
+      notes.push({ aspect: 'pods', tone: 'warn', text: `Needs ${needed} mic pods but supports only ${pod.max}: pick a bar made for larger rooms`, impact: -40 })
     } else if (supported) {
       const estimate = pod.pickup_range_ft == null ? ' (estimate: pod pickup range not published)' : ''
       notes.push({
@@ -300,7 +306,7 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
         impact: -5 * needed,
       })
     } else {
-      notes.push({ aspect: 'pods', tone: 'warn', text: 'Room needs extra mics; expansion not confirmed', impact: -40 })
+      notes.push({ aspect: 'pods', tone: 'warn', text: `Room needs extra mics, but expansion isn't confirmed: check ${p.brand}'s accessory list or pick another bar`, impact: -40 })
     }
   }
   if (supported) {
@@ -353,7 +359,7 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
   // Table USB-C (spec §9): one cable that also charges the laptop
   const pdOption = p.companions.table_connectivity.options.find((o) => o.usb_pd === true)
   if (pdOption) {
-    const chargingNote = tableOptionNote(pdOption)
+    const chargingNote = tableOptionNote(pdOption, p.brand)
     chargingNote.impact = pdOption.usb_pd_watts == null ? -5 : 0
     notes.push(chargingNote)
     if (pdOption.laptop_requires) {
@@ -375,7 +381,7 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
     notes.push({
       aspect: 'charging',
       tone: 'warn',
-      text: 'No table USB-C with laptop charging stated; laptop connects at the bar',
+      text: 'No first-party table USB-C kit. Laptop connects to the bar\'s USB-C port (DisplayPort Alt Mode). A validated third-party table extender can add charging.',
       impact: -25,
     })
   }

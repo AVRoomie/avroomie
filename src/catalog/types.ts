@@ -9,6 +9,8 @@ export interface TableOption {
   included_in_kit?: string
   usb_pd?: boolean | null
   usb_pd_watts?: number | null
+  /** Shown after the wattage, e.g. "(with the 65W adapter in the kit)". */
+  usb_pd_note?: string
   pd_requires?: string
   laptop_requires?: string
   max_run_m?: number

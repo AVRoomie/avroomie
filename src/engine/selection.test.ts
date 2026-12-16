@@ -79,7 +79,7 @@ describe('mic pod choice', () => {
   it('warns when the room needs more pods than the bar supports', () => {
     const limited = { ...rally, companions: { ...rally.companions, mic_pods: { ...rally.companions.mic_pods, max: 1 } } }
     const r = explain(limited, { ...input, plan: planRoom({ seats: 20, displays: 1, mode: 'MTR' })! })
-    expect(r.notes.map((n) => n.text)).toContain('Needs 3 mic pods but supports only 1')
+    expect(r.notes.map((n) => n.text)).toContain('Needs 3 mic pods but supports only 1: pick a bar made for larger rooms')
   })
 
   it('does not claim a reach when the pod range is unpublished', () => {
@@ -175,5 +175,34 @@ describe('bill of materials', () => {
     expect(csv.split('\n')[3]).toBe('Section,Category,Item,Part number,Qty,Drawing ref,Supplied by,Purpose,Basis')
     const line = { section: 'Cabling', category: 'Cable', item: 'a, "b"', qty: 1, purpose: 'x', suppliedBy: 'AV', basis: 'note' } as const
     expect(bomToCsv([line], 't')).toContain('"a, ""b"""')
+  })
+})
+
+describe('card wording (tasks A5, A6, B1, B3)', () => {
+  const byod = { plan: planRoom({ seats: 8, displays: 1, mode: 'BYOD' })!, mode: 'BYOD' as const, displays: 1 as const }
+  const texts = (id: string) => explain(byId(id), byod).notes
+
+  it('every "!" says what to do', () => {
+    for (const p of PRODUCTS) {
+      for (const n of explain(p, byod).notes.filter((x) => x.tone === 'warn')) {
+        expect(n.text, `${p.id}: ${n.text}`).toMatch(/confirm|check|add|pick|plan|use|can add|Laptop connects/i)
+      }
+    }
+  })
+
+  it('A5: Yealink CTP25 shows its published charging (45W with the kit adapter)', () => {
+    expect(texts('yealink-meetingbar-a40').some((n) => n.tone === 'ok' && n.text.startsWith('Laptop charging up to 45W via Yealink CTP25'))).toBe(true)
+  })
+
+  it('A6: Poly says how the laptop connects and that a third-party extender can add charging', () => {
+    expect(texts('poly-studio-x52').map((n) => n.text)).toContain(
+      "No first-party table USB-C kit. Laptop connects to the bar's USB-C port (DisplayPort Alt Mode). A validated third-party table extender can add charging.",
+    )
+  })
+
+  it('B3: every one-cable USB-C table option shows the DP Alt Mode requirement', () => {
+    for (const id of ['logitech-rally-bar-mini', 'yealink-meetingbar-a40', 'yealink-meetingbar-a50']) {
+      expect(texts(id).some((n) => n.tone === 'info' && n.text === 'Laptop needs USB-C port with DisplayPort Alt Mode')).toBe(true)
+    }
   })
 })
