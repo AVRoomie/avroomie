@@ -52,12 +52,12 @@ export interface BarSize {
  */
 export function displayBottomFor(bar?: BarSize): { affIn: number; note?: string } {
   if (bar?.height_in == null) {
-    return { affIn: ELEVATION.displayBottomAffIn, note: 'Verify bar height and mount clearance on site.' }
+    return { affIn: ELEVATION.displayBottomAffIn, note: 'Bar height not published; verify mount clearance on site.' }
   }
   const fromBar = Math.ceil(ELEVATION.lensAffIn + bar.height_in / 2 + (bar.mount_offset_in ?? 0) + BAR_CLEARANCE_IN)
   return {
     affIn: Math.max(fromBar, ELEVATION.displayBottomAffIn),
-    note: bar.mount_offset_in == null ? 'Bar height per datasheet; mount offset not published, verify clearance on site.' : undefined,
+    note: bar.mount_offset_in == null ? 'Mount offset not published; verify clearance on site.' : undefined,
   }
 }
 

@@ -25,7 +25,14 @@ export function MicPicker({ selected, onPods }: { selected: Recommendation; onPo
         <p className="hint">No extra microphone expansion listed for this bar.</p>
       )}
       <ul className="coverage">
-        <li>Bar mics: {coverage.barRangeFt !== null ? `${coverage.barRangeFt} ft` : 'range not published'}</li>
+        <li>
+          Bar mics:{' '}
+          {coverage.seatLimit
+            ? `rated for up to ${coverage.seatLimit} people${coverage.barRangeFt !== null ? ` within ${coverage.barRangeFt} ft` : ''}`
+            : coverage.barRangeFt !== null
+              ? `${coverage.barRangeFt} ft`
+              : 'range not published'}
+        </li>
         <li>Farthest seat: ≈ {Math.round(coverage.farthestSeatFt)} ft from the display wall</li>
         {pods.chosen > 0 && (
           <li>
@@ -36,7 +43,9 @@ export function MicPicker({ selected, onPods }: { selected: Recommendation; onPo
           {coverage.coversTable === true
             ? 'Covers the whole table'
             : coverage.coversTable === false
-              ? 'Far end of the table is beyond the published range'
+              ? coverage.seatLimit
+                ? `More than ${coverage.seatLimit} people: add an external mic`
+                : 'Far end of the table is beyond the published range'
               : 'Full coverage cannot be confirmed from published specs'}
         </li>
       </ul>

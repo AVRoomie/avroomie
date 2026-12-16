@@ -194,14 +194,14 @@ describe('display clears the bar (task D4)', () => {
 
   it('never below the reference default, and a note when the bar height is unknown', () => {
     expect(displayBottomFor({ height_in: 3.1, mount_offset_in: 0 }).affIn).toBe(ELEVATION.displayBottomAffIn)
-    expect(displayBottomFor({ height_in: null })).toEqual({ affIn: ELEVATION.displayBottomAffIn, note: 'Verify bar height and mount clearance on site.' })
+    expect(displayBottomFor({ height_in: null })).toEqual({ affIn: ELEVATION.displayBottomAffIn, note: 'Bar height not published; verify mount clearance on site.' })
   })
 
   it('the drawing uses the raised display: Rally Bar sits the display at 53" AFF', () => {
     const e = setup('logitech-rally-bar-tap-ip', 12, 'MTR', 1).elevation
     expect(e.displayBottomAffIn).toBe(53)
     expect(e.barHeightIn).toBeCloseTo(6.46)
-    expect(setup('poly-studio-x52', 8, 'MTR', 1).elevation.clearanceNote).toBe('Verify bar height and mount clearance on site.')
+    expect(setup('poly-studio-x52', 8, 'MTR', 1).elevation.clearanceNote).toBe('Bar height not published; verify mount clearance on site.')
   })
 })
 

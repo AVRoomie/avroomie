@@ -594,14 +594,18 @@ function ElevationAndRiser({ s, plan, bar }: { s: Schematic; plan: RoomPlan; bar
           <text x={60 + W + 10} y={y(e.lensAffIn)} className="note left">
             ◂ VIDEO BAR: {bar.toUpperCase()}
           </text>
-          <text x={60 + W + 10} y={y(e.lensAffIn) + 14} className="note left">
-            {e.barHeightIn !== null ? `BAR ${e.barHeightIn}" TALL + 1" CLEAR TO DISPLAY` : 'BAR HEIGHT NOT PUBLISHED'}
-          </text>
-          {e.clearanceNote && (
-            <text x={60 + W + 10} y={y(e.lensAffIn) + 28} className="note left">
-              {e.clearanceNote.toUpperCase()}
+          {e.barHeightIn !== null && (
+            <text x={60 + W + 10} y={y(e.lensAffIn) + 14} className="note left">
+              BAR {e.barHeightIn}" TALL + 1" CLEAR TO DISPLAY
             </text>
           )}
+          {e.clearanceNote
+            ?.split(/(?<=[.;:])\s+/)
+            .map((line, i) => (
+              <text key={line} x={60 + W + 10} y={y(e.lensAffIn) + (e.barHeightIn !== null ? 28 : 14) + i * 14} className="note left">
+                {line.replace(/[.;]$/, '').toUpperCase()}
+              </text>
+            ))}
         </svg>
         <figcaption>
           <span className="callout">1</span> DISPLAY WALL ELEVATION <small>{e.source}</small>

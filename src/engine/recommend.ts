@@ -64,6 +64,8 @@ export interface Coverage {
   /** How far from the display wall voices are picked up; null when a range is unpublished. */
   reachFt: number | null
   coversTable: boolean | null
+  /** People the built-in mics are rated for, when the manufacturer rates by headcount. */
+  seatLimit?: number | null
 }
 
 export interface Recommendation {
@@ -211,13 +213,17 @@ export function coverageFor(p: Product, plan: RoomPlan, pods: number): Coverage 
   if (barRangeFt !== null && pods > 0) {
     reachFt = podRangeFt !== null ? Math.max(barRangeFt, ...positions.map((y) => y + podRangeFt)) : null
   }
+  // Bars rated by headcount: on their own mics they cover the room up to that many people
+  const seatLimit = p.coverage.builtin_mic_max_seats ?? null
+  const bySeats = seatLimit !== null && pods === 0 ? plan.seats.value <= seatLimit : null
   return {
     barRangeFt,
     podRangeFt,
     farthestSeatFt: farthest,
     podPositionsFt: positions,
     reachFt,
-    coversTable: reachFt === null ? null : reachFt >= farthest,
+    coversTable: bySeats ?? (reachFt === null ? null : reachFt >= farthest),
+    seatLimit,
   }
 }
 
