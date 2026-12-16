@@ -62,7 +62,13 @@ export function Recommendations({ result, tierLabel, selectedId, onSelect }: Pro
               {r.notes.map((n) => (
                 <li key={n.text} className={n.tone}>
                   <span className="icon">{ICON[n.tone]}</span>
-                  {n.text}
+                  {n.href ? (
+                    <a href={n.href} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+                      {n.text}
+                    </a>
+                  ) : (
+                    n.text
+                  )}
                 </li>
               ))}
             </ul>

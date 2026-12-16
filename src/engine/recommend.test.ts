@@ -133,3 +133,30 @@ describe('Teams Rooms certification end date (task B2)', () => {
     expect(warn(explain(huddle, { plan, mode: 'MTR', displays: 1 }, { today: '2026-12-16' }))?.text).toMatch(/re-certification as pending/)
   })
 })
+
+describe('new catalog fields (tasks B4, B5, B6)', () => {
+  const base = PRODUCTS.find((p) => p.id === 'logitech-rally-bar-mini')!
+  const room = (mode: 'BYOD' | 'MTR', displays: 1 | 2) => ({ plan: planRoom({ seats: 8, displays, mode })!, mode, displays })
+
+  it('B4: a bar that drives one screen in a laptop-only room is ruled out of 2-display BYOD, not MTR', () => {
+    const p = { ...base, displays: { ...base.displays, max_in_byod_only: 1 } }
+    expect(hardFailures(p, room('BYOD', 2))).toContain('Supports 1 display in BYOD')
+    expect(hardFailures(p, room('MTR', 2))).toEqual([])
+  })
+
+  it('B5: an announced product says so, with its availability, and ranks lower', () => {
+    const p = { ...base, status: 'announced' as const, availability: null }
+    const r = explain(p, room('BYOD', 1))
+    expect(r.notes.find((n) => n.aspect === 'availability')?.text).toBe(
+      'Announced, not yet shipping. Availability: unconfirmed. Check with a distributor before planning around it.',
+    )
+    expect(r.score).toBeLessThan(explain(base, room('BYOD', 1)).score)
+    expect(PRODUCTS.every((x) => x.status === 'active')).toBe(true)
+  })
+
+  it('B6: field notices show as information with a link', () => {
+    const fn = { id: 'FN00000', title: 'Test notice', date: '2025-10-10', url: 'https://example.com/fn' }
+    const n = explain({ ...base, field_notices: [fn] }, room('BYOD', 1)).notes.find((x) => x.aspect === 'notices')!
+    expect(n).toMatchObject({ tone: 'info', text: 'Field notice FN00000 (2025-10-10): Test notice', href: fn.url })
+  })
+})

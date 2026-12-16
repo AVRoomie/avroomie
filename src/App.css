@@ -1213,3 +1213,16 @@ dd {
 .bom .nowrap {
   white-space: nowrap;
 }
+
+.announced-toggle {
+  display: block;
+  max-width: 1400px;
+  margin: 16px auto 0;
+  padding: 0 28px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.notes a {
+  color: inherit;
+  text-decoration: underline dotted;
+}

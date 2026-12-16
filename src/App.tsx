@@ -3,7 +3,7 @@ import { planRoom, type Mode } from './engine/layout'
 import { RoomPlanView } from './RoomPlanView'
 import { Recommendations } from './Recommendations'
 import { explain, hardFailures, recommend } from './engine/recommend'
-import { PRODUCTS } from './catalog'
+import { ANNOUNCED, PRODUCTS } from './catalog'
 import { MicPicker } from './MicPicker'
 import { SetupDetail } from './SetupDetail'
 import { SchematicView } from './Schematic'
@@ -48,6 +48,7 @@ function App() {
   })
   const [showCoverage, setShowCoverage] = useState(true)
   const [showCablePath, setShowCablePath] = useState(false)
+  const [showAnnounced, setShowAnnounced] = useState(initial.get('announced') === '1')
   useReveal()
 
   const params = new URLSearchParams()
@@ -59,6 +60,7 @@ function App() {
   if (barId) params.set('bar', barId)
   if (pods !== undefined) params.set('pods', String(pods))
   if (stageView !== defaultStage) params.set('stage', stageView)
+  if (showAnnounced) params.set('announced', '1')
   const query = params.toString()
   if (view) params.set('view', view)
   const fullQuery = params.toString()
@@ -74,11 +76,13 @@ function App() {
     mode,
   })
   const input = plan ? { plan, mode, displays } : null
-  const recs = input ? recommend(PRODUCTS, input) : null
+  // Announced (not yet shipping) products join only when the user asks for them
+  const catalog = showAnnounced ? [...PRODUCTS, ...ANNOUNCED] : PRODUCTS
+  const recs = input ? recommend(catalog, input) : null
   const best = recs?.recommended[0]
 
   // The selected setup: the user's pick (even a ruled-out bar), otherwise the best fit.
-  const chosenProduct = PRODUCTS.find((p) => p.id === barId) ?? best?.product
+  const chosenProduct = catalog.find((p) => p.id === barId) ?? best?.product
   const selected = input && chosenProduct ? explain(chosenProduct, input, { micPods: pods }) : undefined
   const ruledOut = input && chosenProduct ? hardFailures(chosenProduct, input) : []
   const display = plan ? sizeDisplay(farthestSeatFt(plan), displays, plan.widthFt.value) : null
@@ -300,7 +304,15 @@ function App() {
       </main>
 
       {plan && recs && (
-        <Recommendations result={recs} tierLabel={plan.tier.label} selectedId={selected?.product.id} onSelect={selectBar} />
+        <>
+          {ANNOUNCED.length > 0 && (
+            <label className="announced-toggle">
+              <input type="checkbox" checked={showAnnounced} onChange={(e) => setShowAnnounced(e.target.checked)} /> Show announced products ({ANNOUNCED.length}, not yet
+              shipping)
+            </label>
+          )}
+          <Recommendations result={recs} tierLabel={plan.tier.label} selectedId={selected?.product.id} onSelect={selectBar} />
+        </>
       )}
       {plan && selected && (
         <SetupDetail

@@ -36,7 +36,12 @@ export interface Product {
   id: string
   brand: string
   model: string
-  status: 'active' | 'discontinued'
+  /** announced = not yet shipping: hidden unless the user asks to see announced products. */
+  status: 'active' | 'announced' | 'discontinued'
+  /** For announced products: expected availability (YYYY-MM-DD or text), null = unconfirmed. */
+  availability?: string | null
+  /** Manufacturer field notices (e.g. Cisco FNs), shown as information on the card. */
+  field_notices?: { id: string; title: string; date: string; url: string }[]
   coverage: {
     room_types: string[]
     max_seats: number | null
@@ -58,6 +63,8 @@ export interface Product {
     /** Highest output, e.g. 1080p, 4K30, 4K60; plain "4K" = frame rate not published. */
     max_resolution?: string | null
     max_in_byod: number | null
+    /** Screens in a laptop-only room (no touch controller), when lower than max_in_byod (e.g. Neat Bar 2 without Neat Pad). */
+    max_in_byod_only?: number | null
     max_in_mtr: number | null
   }
   companions: {

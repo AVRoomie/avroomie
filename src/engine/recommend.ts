@@ -6,7 +6,7 @@ import { tableConnFt, type Mode, type RoomPlan } from './layout'
 export type Tone = 'ok' | 'warn' | 'info'
 
 /** What a note is about, so two setups can be compared aspect by aspect. */
-export type Aspect = 'mics' | 'room' | 'pods' | 'platform' | 'controller' | 'displays' | 'charging' | 'laptop'
+export type Aspect = 'mics' | 'room' | 'pods' | 'platform' | 'controller' | 'displays' | 'charging' | 'laptop' | 'availability' | 'notices'
 
 export const ASPECT_LABEL: Record<Aspect, string> = {
   mics: 'Microphone reach',
@@ -17,6 +17,8 @@ export const ASPECT_LABEL: Record<Aspect, string> = {
   displays: 'Displays',
   charging: 'Laptop at the table',
   laptop: 'Laptop requirement',
+  availability: 'Availability',
+  notices: 'Field notices',
 }
 
 /**
@@ -31,6 +33,8 @@ export interface Note {
   text: string
   /** Points this note takes off the score (0 or negative). The ranking is 100 + the sum of impacts. */
   impact?: number
+  /** Link for more detail (e.g. a field notice). */
+  href?: string
 }
 
 export interface AddOn {
@@ -113,7 +117,8 @@ export function hardFailures(p: Product, { plan, mode, displays }: RecommendInpu
     fails.push(modeOk === false ? `Doesn't support ${mode}` : `${mode} support not confirmed by the manufacturer`)
   }
 
-  const maxDisplays = mode === 'MTR' ? p.displays.max_in_mtr : p.displays.max_in_byod
+  // A laptop-only room may drive fewer screens than with a touch controller (task B4)
+  const maxDisplays = mode === 'MTR' ? p.displays.max_in_mtr : (p.displays.max_in_byod_only ?? p.displays.max_in_byod)
   if (displays === 2 && (maxDisplays === null || maxDisplays < 2)) {
     fails.push(
       maxDisplays === null ? `Two displays in ${mode} not confirmed by the manufacturer` : `Supports ${maxDisplays} display in ${mode}`,
@@ -384,6 +389,19 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
       text: 'No first-party table USB-C kit. Laptop connects to the bar\'s USB-C port (DisplayPort Alt Mode). A validated third-party table extender can add charging.',
       impact: -25,
     })
+  }
+
+  // Not yet shipping (task B5) and manufacturer field notices (task B6)
+  if (p.status === 'announced') {
+    notes.push({
+      aspect: 'availability',
+      tone: 'warn',
+      text: `Announced, not yet shipping. Availability: ${p.availability ?? 'unconfirmed'}. Check with a distributor before planning around it.`,
+      impact: -20,
+    })
+  }
+  for (const fn of p.field_notices ?? []) {
+    notes.push({ aspect: 'notices', tone: 'info', text: `Field notice ${fn.id} (${fn.date}): ${fn.title}`, href: fn.url })
   }
 
   const score = 100 + notes.reduce((sum, n) => sum + (n.impact ?? 0), 0)
