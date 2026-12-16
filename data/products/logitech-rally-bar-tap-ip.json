@@ -195,14 +195,39 @@
             ],
             "wiring_diagram": "https://www.logitech.com/support/extend-wiring-diagram",
             "source": "https://www.logitech.com/Extend (Logitech Extend Datasheet, Oct 2024)",
-            "verified": "2026-12-11"
+            "verified": "2026-12-11",
+            "hdmi_out_rate": "4K60",
+            "power_source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/logitech-extend-datasheet.pdf"
           },
           "table_side_ports": [
             "Secured USB-C (to laptop)",
             "USB-C (optional power supply)",
             "RJ45 to Display Side (RX)"
           ],
-          "part_number_note": "Another edition of the Extend datasheet lists part number 952-000199."
+          "part_number_note": "Another edition of the Extend datasheet lists part number 952-000199.",
+          "table_cable": {
+            "type": "USB-C to USB-C",
+            "length_m": 1.5,
+            "included": true,
+            "notes": "'USB-C to USB-C Cable: 1.5 m (4.9 ft)' (Extend datasheet, October 2024). USB generation not stated.",
+            "source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/logitech-extend-datasheet.pdf",
+            "verified": "2026-12-16"
+          },
+          "max_run_by_cable": {
+            "value": [
+              {
+                "cable": "Cat6a (U/FTP)",
+                "max_m": 100
+              },
+              {
+                "cable": "Cat5e/Cat6 (UTP)",
+                "max_m": 60
+              }
+            ],
+            "notes": "'CAT6a (U/FTP) … 4K/60Hz/4:4:4 … 100m (straight cable)'; 'CAT5e/CAT6 (UTP) … 60m (straight cable)'. Patch panels/couplers: not addressed by Logitech.",
+            "source": "https://hub.sync.logitech.com/extend/post/6-connection-overview-and-cable-standards---get-started-with-logitech-WM6ValHiLqIx5kT",
+            "verified": "2026-12-16"
+          }
         },
         {
           "model": "Logitech Swytch",

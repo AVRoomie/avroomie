@@ -13,7 +13,10 @@ export interface TableOption {
   laptop_requires?: string
   max_run_m?: number
   max_run_requires?: string
-  display_side?: { to_bar: string[]; power: string; wiring_diagram?: string }
+  display_side?: { to_bar: string[]; power: string; wiring_diagram?: string; hdmi_out_rate?: string }
+  /** The laptop cable that ships with the table box. */
+  table_cable?: { type: string; length_m: number; included: boolean; source: string }
+  max_run_by_cable?: { value: { cable: string; max_m: number }[]; source: string }
 }
 
 /** Microsoft Teams Rooms on Android certification, from Microsoft's certified-devices list. */
@@ -50,6 +53,8 @@ export interface Product {
   /** Accessories the manufacturer lists for this bar. When present, the engine only adds mics that are on it. */
   compatible_accessories?: { value: { model: string; generation?: number }[]; source: string; verified: string | null }
   displays: {
+    /** Highest output, e.g. 1080p, 4K30, 4K60; plain "4K" = frame rate not published. */
+    max_resolution?: string | null
     max_in_byod: number | null
     max_in_mtr: number | null
   }

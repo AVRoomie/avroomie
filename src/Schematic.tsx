@@ -729,6 +729,7 @@ function InfrastructureAndNotes({ s }: { s: Schematic }) {
             <li>Lengths marked "estimate" follow the default cable path on AV-202 (floor box), service loops included; field verify.</li>
             <li>"Not stated": the manufacturer's datasheet does not specify this connection.</li>
             <li>Provide pull string in all conduit. Display backing per mount manufacturer and local code.</li>
+            <li>Use certified HDMI cables rated for the signal; field-test each run at the display's native resolution.</li>
             {s.notes.map((n) => (
               <li key={n}>{n}</li>
             ))}

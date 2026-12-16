@@ -42,15 +42,15 @@
   "displays": {
     "max_in_byod": 2,
     "max_in_mtr": 2,
-    "max_resolution": "4K",
+    "max_resolution": "4K30",
     "source": "datasheet",
-    "notes": "'2 HDMI-out 2.0 (video)'.",
+    "notes": "'2 HDMI-out 2.0 (video)'. Datasheet (Feb 2026): 'Video frame rate: 30 fps'; 'People video resolution: 4K, 30 fps'.",
     "byod_field_note": {
       "by": "Project owner (AV field experience)",
       "date": "2026-12-11",
       "note": "BYOD with 2 displays works as an extended desktop: the laptop screen is display 1, the two room displays are 2 and 3."
     },
-    "verified": "2026-12-11"
+    "verified": "2026-12-16"
   },
   "ports": {
     "value": [

@@ -119,6 +119,18 @@ export function podToHubRuns(positionsFt: number[]): number[] {
   return positionsFt.map((y) => Math.abs(y - middle) + POD_DROP_ALLOWANCE_FT)
 }
 
+export const PREMIUM_HDMI = 'Premium High Speed HDMI (18 Gbps, certified)'
+
+/**
+ * HDMI cable grade for a run, from the signal at each end. 4K60 needs 18 Gbps (Premium High Speed); plain
+ * High Speed HDMI is rated 10.2 Gbps. A "4K" output with no published frame rate gets Premium too, to be safe.
+ */
+export function hdmiCable(...rates: (string | null | undefined)[]): { type: string; note?: string } {
+  if (rates.some((r) => r && /^4K\s*60/i.test(r))) return { type: PREMIUM_HDMI, note: '4K60 signal' }
+  if (rates.some((r) => r && /^4K$/i.test(r.trim()))) return { type: PREMIUM_HDMI, note: '4K output, frame rate not published: Premium covers 4K60' }
+  return { type: 'High Speed HDMI' }
+}
+
 /** Hubs needed for a number of pods; when hubs chain, one input on each is used by the next hub. */
 export function hubsNeeded(pods: number, inputs: number): number {
   if (pods <= 0) return 0
@@ -167,11 +179,13 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
   add({ tag: 'NET-01', title: 'Network switch', maker: 'Owner IT', model: 'Building LAN', zone: 'by-others', byOthers: true })
 
   // Video
+  const barHdmi = hdmiCable(p.displays.max_resolution)
   for (let i = 1; i <= displays; i++) {
     link('video', ['VB-01', `HDMI OUT ${i}`, 'HDMI'], [`MON-0${i}`, 'HDMI IN', 'HDMI'], {
-      type: 'HDMI, high speed',
+      type: barHdmi.type,
       lengthFt: 6,
       basis: 'estimate',
+      note: [p.displays.max_resolution ? `Bar output up to ${p.displays.max_resolution}` : null, barHdmi.note].filter(Boolean).join('; ') || undefined,
     })
   }
 
@@ -214,11 +228,13 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
     add({ tag: 'TX-01', title: 'Extend table side', maker: 'Logitech', model: 'Extend (TX)', zone: 'below-table' })
     add({ tag: 'RX-01', title: 'Extend display side', maker: 'Logitech', model: 'Extend (RX)', zone: 'display-wall' })
     add({ tag: 'PSU-01', title: 'USB-C power adapter', maker: 'Any brand', model: 'Not included', zone: 'below-table' })
+    const tc = pd.table_cable
     link('usb', ['LAP-01', 'USB-C', 'USB-C'], ['TX-01', 'LAPTOP', 'USB-C'], {
-      type: 'USB-C (table cable)',
-      lengthFt: null,
-      basis: 'not stated',
-      note: pd.laptop_requires ? `Laptop needs ${pd.laptop_requires}` : undefined,
+      type: tc ? `${tc.type}${tc.included ? ` (included with ${pd.model})` : ''}` : 'USB-C (table cable)',
+      lengthFt: tc ? Math.round(tc.length_m * 3.28084) : null,
+      basis: tc ? 'catalog' : 'not stated',
+      note: [tc ? `${tc.length_m} m per datasheet` : null, pd.laptop_requires ? `Laptop needs ${pd.laptop_requires}` : null].filter(Boolean).join('. ') || undefined,
+      supply: tc?.included ? 'included' : undefined,
     })
     link('network', ['TX-01', 'LINK', 'RJ45'], ['RX-01', 'LINK', 'RJ45'], {
       type: pd.max_run_requires ?? 'Cat6a',
@@ -237,8 +253,9 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
     link('power', ['PSU-01', 'AC', 'AC'], tableOutlet(), { type: 'AC cord of the adapter', lengthFt: null, basis: 'estimate', supply: 'included' })
     const rx = pd.display_side
     if (rx) {
+      const rxHdmi = hdmiCable(rx.hdmi_out_rate)
       link('video', ['RX-01', 'HDMI OUT', 'HDMI'], ['VB-01', 'HDMI IN', 'HDMI'], {
-        type: 'HDMI, high speed',
+        type: rxHdmi.type,
         lengthFt: 6,
         basis: 'estimate',
         note: `RX: ${rx.to_bar[0]}`,

@@ -3,7 +3,7 @@ import { PRODUCTS } from '../catalog'
 import { displayDimensions, groupWidthIn, sizeDisplay, STANDARD_SIZES_IN } from './display'
 import { planRoom } from './layout'
 import { explain, farthestSeatFt } from './recommend'
-import { buildSchematic, hubsNeeded, micExtension, podToHubRuns } from './schematic'
+import { buildSchematic, hdmiCable, hubsNeeded, micExtension, podToHubRuns, PREMIUM_HDMI } from './schematic'
 
 const byId = (id: string) => PRODUCTS.find((p) => p.id === id)!
 const setup = (id: string, seats: number, mode: 'BYOD' | 'MTR', displays: 1 | 2, micPods?: number) => {
@@ -152,5 +152,33 @@ describe('schematic', () => {
     const s = setup('poly-studio-x52', 8, 'BYOD', 1)
     expect(s.elevation.displayBottomAffIn).toBeGreaterThan(s.elevation.lensAffIn)
     expect(s.elevation.displayTopAffIn).toBeLessThan(s.elevation.ceilingAffIn)
+  })
+})
+
+describe('HDMI grade and Extend table cable (tasks D2, D3)', () => {
+  const s = setup('logitech-rally-bar-mini', 8, 'BYOD', 1)
+  const cable = (from: string, to: string) => s.cables.find((c) => c.from.tag === from && c.to.tag === to)!
+
+  it('Extend RX → bar (HDMI 2.0 4K60 4:4:4) is Premium High Speed', () => {
+    expect(cable('RX-01', 'VB-01').type).toBe(PREMIUM_HDMI)
+  })
+
+  it('Rally Bar Mini → display stays High Speed: the bar outputs up to 1080p', () => {
+    expect(cable('VB-01', 'MON-01').type).toBe('High Speed HDMI')
+  })
+
+  it('grades by signal: 4K60 and 4K with no published frame rate → Premium; 4K30 and 1080p → High Speed', () => {
+    expect(hdmiCable('4K60').type).toBe(PREMIUM_HDMI)
+    expect(hdmiCable('4K').type).toBe(PREMIUM_HDMI)
+    expect(hdmiCable('4K30').type).toBe('High Speed HDMI')
+    expect(hdmiCable('1080p', null).type).toBe('High Speed HDMI')
+  })
+
+  it('C101 uses the cable that ships with Extend: USB-C to USB-C, 1.5 m ≈ 5 ft, catalog, included', () => {
+    const c101 = cable('LAP-01', 'TX-01')
+    expect(c101.type).toBe('USB-C to USB-C (included with Logitech Extend)')
+    expect(c101.lengthFt).toBe(5)
+    expect(c101.basis).toBe('catalog')
+    expect(c101.supply).toBe('included')
   })
 })
