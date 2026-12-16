@@ -94,7 +94,18 @@ describe('mic pod choice', () => {
   })
 
   it('allows only 1 pod when expansion exists but no max is published', () => {
-    expect(explain(byId('poly-studio-x72'), input).micPods.pickerMax).toBe(1)
+    const x72 = byId('poly-studio-x72')
+    const unknownMax = { ...x72, companions: { ...x72.companions, mic_pods: { ...x72.companions.mic_pods, max: null } } }
+    expect(explain(unknownMax, input).micPods.pickerMax).toBe(1)
+  })
+
+  it('uses the published HP Poly Studio A2 limits (task A1): X32 2, X52 4, X72 4', () => {
+    expect(explain(byId('poly-studio-x32'), input).micPods.pickerMax).toBe(2)
+    expect(explain(byId('poly-studio-x52'), input).micPods.pickerMax).toBe(4)
+    expect(explain(byId('poly-studio-x72'), input).micPods.pickerMax).toBe(4)
+    const notes = explain(byId('poly-studio-x52'), input).notes.map((n) => n.text)
+    expect(notes).toContain('Expandable to 4 extra mics (HP Poly Studio A2)')
+    expect(notes.some((t) => t.includes('maximum not published'))).toBe(false)
   })
 })
 

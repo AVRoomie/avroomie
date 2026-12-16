@@ -12,7 +12,8 @@
   "part_numbers": {
     "value": {
       "Studio X72": "A4LZ8AA",
-      "TC10 touch controller (sold separately)": "875J5AA"
+      "TC10 touch controller (sold separately)": "875J5AA",
+      "HP Poly Studio A2 Table Microphone": "B22X4AA (white) / B22X6AA (black)"
     },
     "source": "datasheet",
     "verified": "2026-12-11"
@@ -103,11 +104,22 @@
   "companions": {
     "mic_pods": {
       "supported": true,
-      "model": "Poly Studio Table Microphone / Studio A2 Table Microphone (via A2 Audio Bridge)",
-      "max": null,
-      "notes": "Datasheet and brief name the table mics; the maximum count is not stated.",
-      "source": "datasheet + product_brief",
-      "verified": "2026-12-11"
+      "model": "HP Poly Studio A2 Table Microphone",
+      "max": 4,
+      "part_number": "B22X4AA",
+      "part_number_note": "White B22X4AA; black B22X6AA (A2 datasheets).",
+      "pickup_range_ft": null,
+      "notes": "E360 page footnote 1: 'Poly Studio V72/X72 up to 4; Poly Studio V52/X52 up to 4; Poly Studio X32 up to 2'. A2 datasheet footnote [1] says the same. Part numbers: B22X4AA (white), B22X6AA (black). X72 product brief (JUL 2026): 'HP Poly Studio A2 Audio Bridge and Table Microphone sold separately.'",
+      "source": "https://www.hp.com/us-en/poly/video-conferencing/cameras-and-accessories/studio-e360.html",
+      "datasheet": "https://pcb.inc.hp.com/dc/api/spec-sheet/us-en/2102760539/pdf/B22X4AA.pdf",
+      "verified": "2026-12-16",
+      "previous": {
+        "model": "Poly Studio Table Microphone / Studio A2 Table Microphone (via A2 Audio Bridge)",
+        "notes": "Datasheet and brief name the table mics; the maximum count is not stated.",
+        "source": "datasheet + product_brief",
+        "verified": "2026-12-11"
+      },
+      "requires": "HP Poly Studio A2 Audio Bridge"
     },
     "controller": {
       "model": "Poly TC10",

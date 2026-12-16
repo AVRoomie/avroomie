@@ -65,6 +65,9 @@ export interface Product {
       extension?: { model: string; part_number: string; length_ft: number; max_count: number }
       cat_coupler?: { model: string; part_number: string; max_run_ft: number; cable: string }
       topology?: string
+      part_number?: string
+      /** Another part the mics need, named by the manufacturer (e.g. an audio bridge); no part number unless published. */
+      requires?: string
     }
     controller: { model: string | null; included: boolean; included_in_kit?: string; connection?: string | null }
     table_connectivity: { options: TableOption[] }

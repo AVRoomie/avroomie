@@ -78,6 +78,7 @@ export function buildBom(r: Recommendation, plan: RoomPlan, mode: Mode, displays
     equip({
       category: 'Microphones',
       item: r.micPods.model ?? 'Expansion microphone',
+      partNumber: p.companions.mic_pods.part_number,
       qty: r.micPods.chosen,
       refs: tags('MIC-'),
       purpose: 'Pick up voices at the far end of the table',
@@ -85,6 +86,15 @@ export function buildBom(r: Recommendation, plan: RoomPlan, mode: Mode, displays
     })
   }
   const spec = p.companions.mic_pods
+  if (spec.requires && r.micPods.chosen > 0) {
+    equip({
+      category: 'Microphones',
+      item: spec.requires,
+      qty: 1,
+      purpose: `Needed for the ${spec.model ?? 'table mics'}, per the manufacturer; check the quantity for ${r.micPods.chosen} mics`,
+      basis: 'not stated',
+    })
+  }
   const hub = spec.hub
   if (hub && r.micPods.chosen > 0) {
     equip({

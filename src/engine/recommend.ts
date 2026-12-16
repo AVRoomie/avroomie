@@ -293,7 +293,7 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
   if (supported) {
     notes.push(
       pod.max !== null
-        ? { aspect: 'pods', tone: 'ok', text: `Expandable to ${pod.max} extra mics` }
+        ? { aspect: 'pods', tone: 'ok', text: `Expandable to ${pod.max} extra mics${pod.model ? ` (${pod.model.replace(/ Table Microphone$/, '')})` : ''}` }
         : { aspect: 'pods', tone: 'ok', text: 'Supports extra mics (maximum not published)', impact: -3 },
     )
   } else if (needed === 0) {

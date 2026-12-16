@@ -9,7 +9,9 @@
     "series_page": "https://www.hp.com/us-en/poly/video-conferencing/all-in-one.html"
   },
   "part_numbers": {
-    "value": {},
+    "value": {
+      "HP Poly Studio A2 Table Microphone": "B22X4AA (white) / B22X6AA (black)"
+    },
     "source": "product_brief",
     "verified": "2026-12-11"
   },
@@ -83,12 +85,22 @@
   },
   "companions": {
     "mic_pods": {
-      "supported": null,
-      "model": null,
-      "max": null,
-      "notes": "No expansion microphones listed in the brief.",
-      "source": "product_brief",
-      "verified": "2026-12-11"
+      "supported": true,
+      "model": "HP Poly Studio A2 Table Microphone",
+      "max": 2,
+      "part_number": "B22X4AA",
+      "part_number_note": "White B22X4AA; black B22X6AA (A2 datasheets).",
+      "pickup_range_ft": null,
+      "notes": "E360 page footnote 1: 'Poly Studio V72/X72 up to 4; Poly Studio V52/X52 up to 4; Poly Studio X32 up to 2'. A2 datasheet footnote [1] says the same. Part numbers: B22X4AA (white), B22X6AA (black).",
+      "source": "https://www.hp.com/us-en/poly/video-conferencing/cameras-and-accessories/studio-e360.html",
+      "datasheet": "https://pcb.inc.hp.com/dc/api/spec-sheet/us-en/2102760539/pdf/B22X4AA.pdf",
+      "verified": "2026-12-16",
+      "previous": {
+        "model": null,
+        "notes": "No expansion microphones listed in the brief.",
+        "source": "product_brief",
+        "verified": "2026-12-11"
+      }
     },
     "controller": {
       "model": "Poly TC10",
