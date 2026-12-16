@@ -575,7 +575,7 @@ function ElevationAndRiser({ s, plan, bar }: { s: Schematic; plan: RoomPlan; bar
             <rect key={x} x={x - (widthIn * IN) / 2} y={y(e.displayTopAffIn)} width={widthIn * IN} height={heightIn * IN} className="display-face" />
           ))}
           <rect x={cx - 14} y={y(e.boxAffIn) - 10} width={28} height={20} className="box hidden-line" />
-          <rect x={cx - 20 * IN} y={y(e.lensAffIn) - 2 * IN} width={40 * IN} height={4 * IN} rx={4} className="bar-face" />
+          <rect x={cx - 20 * IN} y={y(e.lensAffIn) - ((e.barHeightIn ?? 4) / 2) * IN} width={40 * IN} height={(e.barHeightIn ?? 4) * IN} rx={4} className="bar-face" />
           <circle cx={cx} cy={y(e.lensAffIn)} r={3} className="lens" />
           {dim(48, 0, e.ceilingAffIn, `${ftIn(e.ceilingAffIn)} CEILING (VERIFY)`)}
           {dim(xs[0] - (widthIn * IN) / 2 - 22, 0, e.displayBottomAffIn, `${e.displayBottomAffIn}" BOTTOM OF DISPLAY`)}
@@ -594,6 +594,14 @@ function ElevationAndRiser({ s, plan, bar }: { s: Schematic; plan: RoomPlan; bar
           <text x={60 + W + 10} y={y(e.lensAffIn)} className="note left">
             ◂ VIDEO BAR: {bar.toUpperCase()}
           </text>
+          <text x={60 + W + 10} y={y(e.lensAffIn) + 14} className="note left">
+            {e.barHeightIn !== null ? `BAR ${e.barHeightIn}" TALL + 1" CLEAR TO DISPLAY` : 'BAR HEIGHT NOT PUBLISHED'}
+          </text>
+          {e.clearanceNote && (
+            <text x={60 + W + 10} y={y(e.lensAffIn) + 28} className="note left">
+              {e.clearanceNote.toUpperCase()}
+            </text>
+          )}
         </svg>
         <figcaption>
           <span className="callout">1</span> DISPLAY WALL ELEVATION <small>{e.source}</small>

@@ -57,6 +57,7 @@ export interface Product {
   }
   power?: { bar: string | null; controller: string | null }
   mtr_certification?: MtrCertification
+  dimensions?: { height_in: number | null; width_in: number | null; depth_in: number | null; mount_offset_in: number | null; source: string }
   /** Accessories the manufacturer lists for this bar. When present, the engine only adds mics that are on it. */
   compatible_accessories?: { value: { model: string; generation?: number }[]; source: string; verified: string | null }
   displays: {

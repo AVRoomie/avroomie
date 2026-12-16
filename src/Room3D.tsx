@@ -16,6 +16,8 @@ export interface Room3DProps {
   displays: 1 | 2
   displayWidthFt: number
   displayHeightFt: number
+  /** Bottom of the display above the floor; raised to clear the bar (task D4). */
+  displayBottomFt?: number
   info: Record<DeviceKey, DeviceInfo>
   hasController: boolean
   /** Show a laptop with its USB-C cable at the table. */
@@ -234,9 +236,9 @@ export default function Room3D(props: Room3DProps) {
     const xs = p.displays === 1 ? [cx] : [cx - dispW / 2 - 0.18, cx + dispW / 2 + 0.18]
     xs.forEach((x, i) => {
       const d = new THREE.Group()
-      d.add(boxMesh(dispW, p.displayHeightFt, 0.12, m.dark, x, DISPLAY_BOTTOM + p.displayHeightFt / 2, 0.2))
+      d.add(boxMesh(dispW, p.displayHeightFt, 0.12, m.dark, x, (p.displayBottomFt ?? DISPLAY_BOTTOM) + p.displayHeightFt / 2, 0.2))
       const screen = new THREE.Mesh(new THREE.PlaneGeometry(dispW - 0.08, p.displayHeightFt - 0.08), screenMat)
-      screen.position.set(x, DISPLAY_BOTTOM + p.displayHeightFt / 2, 0.265)
+      screen.position.set(x, (p.displayBottomFt ?? DISPLAY_BOTTOM) + p.displayHeightFt / 2, 0.265)
       d.add(screen)
       add(d, 360 + i * 80, 'drop', 'display')
     })

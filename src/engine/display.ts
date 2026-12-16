@@ -36,8 +36,33 @@ export const ELEVATION = {
   source: 'Reference defaults from a typical corporate integrator elevation; confirm on site.',
 }
 
+/** Space between the top of the bar (and its mount) and the bottom of the display. */
+export const BAR_CLEARANCE_IN = 1
+
+export interface BarSize {
+  height_in: number | null
+  mount_offset_in?: number | null
+}
+
+/**
+ * Bottom of the display, in inches above the floor (task D4). The lens stays at its height (near seated eye
+ * level, so the far end sees people straight on) and the display goes up to clear the bar:
+ * lens + half the bar + mount offset + clearance, rounded up to the inch, never below the reference default.
+ * Without a published bar height, the default stands and the drawing says to verify on site.
+ */
+export function displayBottomFor(bar?: BarSize): { affIn: number; note?: string } {
+  if (bar?.height_in == null) {
+    return { affIn: ELEVATION.displayBottomAffIn, note: 'Verify bar height and mount clearance on site.' }
+  }
+  const fromBar = Math.ceil(ELEVATION.lensAffIn + bar.height_in / 2 + (bar.mount_offset_in ?? 0) + BAR_CLEARANCE_IN)
+  return {
+    affIn: Math.max(fromBar, ELEVATION.displayBottomAffIn),
+    note: bar.mount_offset_in == null ? 'Bar height per datasheet; mount offset not published, verify clearance on site.' : undefined,
+  }
+}
+
 /** Height of the 2-gang box behind the display (its centre), in inches above the floor. */
-export const wallBoxAffIn = (displayHeightIn: number) => ELEVATION.displayBottomAffIn + displayHeightIn / 2
+export const wallBoxAffIn = (displayHeightIn: number, displayBottomAffIn = ELEVATION.displayBottomAffIn) => displayBottomAffIn + displayHeightIn / 2
 
 /** Gap between two side-by-side displays, and the free wall to keep on each side of them. */
 const DISPLAY_GAP_IN = 4

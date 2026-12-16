@@ -1,3 +1,4 @@
+import { displayBottomFor, ELEVATION } from './display'
 import { describe, expect, it } from 'vitest'
 import { PRODUCTS } from '../catalog'
 import { displayDimensions, groupWidthIn, sizeDisplay, STANDARD_SIZES_IN } from './display'
@@ -180,5 +181,27 @@ describe('HDMI grade and Extend table cable (tasks D2, D3)', () => {
     expect(c101.lengthFt).toBe(5)
     expect(c101.basis).toBe('catalog')
     expect(c101.supply).toBe('included')
+  })
+})
+
+describe('display clears the bar (task D4)', () => {
+  it('bottom of display = lens + half the bar + offset + 1", rounded up', () => {
+    // A50: 102 mm = 4.02 in tall → 48 + 2.01 + 0 + 1 = 51.01 → 52
+    expect(displayBottomFor({ height_in: 4.02, mount_offset_in: null }).affIn).toBe(52)
+    // Rally Bar: 164 mm = 6.46 in → 48 + 3.23 + 1 = 52.23 → 53; with a 2" mount offset → 55
+    expect(displayBottomFor({ height_in: 6.46, mount_offset_in: null }).affIn).toBe(53)
+    expect(displayBottomFor({ height_in: 6.46, mount_offset_in: 2 }).affIn).toBe(55)
+  })
+
+  it('never below the reference default, and a note when the bar height is unknown', () => {
+    expect(displayBottomFor({ height_in: 3.1, mount_offset_in: 0 }).affIn).toBe(ELEVATION.displayBottomAffIn)
+    expect(displayBottomFor({ height_in: null })).toEqual({ affIn: ELEVATION.displayBottomAffIn, note: 'Verify bar height and mount clearance on site.' })
+  })
+
+  it('the drawing uses the raised display: Rally Bar sits the display at 53" AFF', () => {
+    const e = setup('logitech-rally-bar-tap-ip', 12, 'MTR', 1).elevation
+    expect(e.displayBottomAffIn).toBe(53)
+    expect(e.barHeightIn).toBeCloseTo(6.46)
+    expect(setup('poly-studio-x52', 8, 'MTR', 1).elevation.clearanceNote).toBe('Verify bar height and mount clearance on site.')
   })
 })

@@ -157,5 +157,15 @@
     "notes": "E360 page footnote 1 lists Studio A2 support per bar.",
     "source": "https://www.hp.com/us-en/poly/video-conferencing/cameras-and-accessories/studio-e360.html",
     "verified": "2026-12-16"
+  },
+  "dimensions": {
+    "height_in": null,
+    "width_in": 22.7,
+    "depth_in": null,
+    "notes": "'Product Dimensions 22.7 x 2.6 x 2.95 in (576.8 x 66.1 x 74.8 mm)'. Axis order not given, so height is not set.",
+    "source": "https://h20195.www2.hp.com/v2/GetDocument.aspx?docname=c09121522",
+    "mount_offset_in": null,
+    "mount_offset_note": "Mount offset not published.",
+    "verified": "2026-12-16"
   }
 }

@@ -165,5 +165,15 @@
     "source": "https://learn.microsoft.com/en-us/microsoftteams/devices/certified-hardware-android",
     "end_dates_source": "https://learn.microsoft.com/en-us/microsoftteams/devices/android-version-support",
     "verified": "2026-12-16"
+  },
+  "dimensions": {
+    "height_in": 3.15,
+    "width_in": 25.59,
+    "depth_in": 2.44,
+    "notes": "'Dimensions and weight (W × D × H) • MeetingBar A40: 650 × 62 × 80 mm' (datasheet PDF; the support page lists 650 × 80 × 62).",
+    "source": "https://www.yealink.com/website-service/download/MeetingBar-A40-Datasheet.pdf",
+    "mount_offset_in": null,
+    "mount_offset_note": "Mount offset not published.",
+    "verified": "2026-12-16"
   }
 }

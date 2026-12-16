@@ -2,7 +2,7 @@
 // Built from the schematic, so the parts list, the cable schedule and the infrastructure schedule always agree.
 // Catalog items come from manufacturer data; cable lengths and display sizes are labelled estimates.
 import { cableRoutes } from './cablePath'
-import { sizeDisplay, wallBoxAffIn } from './display'
+import { displayBottomFor, sizeDisplay, wallBoxAffIn, type BarSize } from './display'
 import { type Mode, type RoomPlan } from './layout'
 import { farthestSeatFt, type Recommendation } from './recommend'
 import { buildSchematic, hubsNeeded, micExtension, type Cable } from './schematic'
@@ -28,9 +28,9 @@ export interface BomLine {
  * Cable run from the table connection to the box behind the display, along the default route (floor box).
  * See cablePath.ts for the segments and allowances.
  */
-export function tableRunFt(plan: RoomPlan, displays: 1 | 2): number {
+export function tableRunFt(plan: RoomPlan, displays: 1 | 2, bar?: BarSize): number {
   const display = sizeDisplay(farthestSeatFt(plan), displays, plan.widthFt.value)
-  return cableRoutes(plan, wallBoxAffIn(display.heightIn))[0].lengthFt
+  return cableRoutes(plan, wallBoxAffIn(display.heightIn, displayBottomFor(bar).affIn))[0].lengthFt
 }
 
 const AV = 'AV contractor'

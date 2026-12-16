@@ -3,7 +3,7 @@
 // zones (above table, below table, display wall). Anything a datasheet doesn't state is marked "not stated".
 import type { Product } from '../catalog/types'
 import { cableRoutes, type CableRoute } from './cablePath'
-import { ELEVATION, sizeDisplay, wallBoxAffIn, type DisplayPlan } from './display'
+import { displayBottomFor, ELEVATION, sizeDisplay, wallBoxAffIn, type DisplayPlan } from './display'
 export { ELEVATION }
 import type { Mode, RoomPlan } from './layout'
 import { farthestSeatFt, type Recommendation } from './recommend'
@@ -78,6 +78,9 @@ export interface Elevation {
   displayTopAffIn: number
   boxAffIn: number
   ceilingAffIn: number
+  /** Published bar height, when known. */
+  barHeightIn: number | null
+  clearanceNote?: string
   source: string
 }
 
@@ -166,7 +169,9 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
 
   // Display sizing from the farthest seat
   const display = sizeDisplay(farthestSeatFt(plan), displays, plan.widthFt.value)
-  const routes = cableRoutes(plan, wallBoxAffIn(display.heightIn))
+  // Display height clears the bar (task D4)
+  const bottom = displayBottomFor(p.dimensions)
+  const routes = cableRoutes(plan, wallBoxAffIn(display.heightIn, bottom.affIn))
   const run = routes[0].lengthFt
 
   // Devices on the display wall
@@ -420,7 +425,7 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
 
   // Infrastructure by others, derived from the cables: what each trade installs, and where.
   const wallPlugs = cables.filter((c) => c.to.tag === 'REC-01')
-  const boxAff = Math.round(ELEVATION.displayBottomAffIn + display.heightIn / 2)
+  const boxAff = Math.round(wallBoxAffIn(display.heightIn, bottom.affIn))
   const requirements: Requirement[] = [
     {
       location: 'Display wall',
@@ -502,7 +507,7 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
     })
   }
 
-  const displayCenterAffIn = ELEVATION.displayBottomAffIn + display.heightIn / 2
+  const displayCenterAffIn = bottom.affIn + display.heightIn / 2
   return {
     title: `${plan.tier.label} room, ${plan.seats.value} seats, ${mode}, ${displays} display${displays > 1 ? 's' : ''}`,
     devices,
@@ -511,8 +516,11 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
     display,
     elevation: {
       ...ELEVATION,
+      displayBottomAffIn: bottom.affIn,
+      barHeightIn: p.dimensions?.height_in ?? null,
+      clearanceNote: bottom.note,
       displayCenterAffIn,
-      displayTopAffIn: ELEVATION.displayBottomAffIn + display.heightIn,
+      displayTopAffIn: bottom.affIn + display.heightIn,
       boxAffIn: displayCenterAffIn,
     },
     tableRunFt: run,

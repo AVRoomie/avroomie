@@ -186,5 +186,15 @@
     "source": "https://learn.microsoft.com/en-us/microsoftteams/devices/certified-hardware-android",
     "end_dates_source": "https://learn.microsoft.com/en-us/microsoftteams/devices/android-version-support",
     "verified": "2026-12-16"
+  },
+  "dimensions": {
+    "height_in": 3.11,
+    "width_in": 21.64,
+    "depth_in": 2.99,
+    "notes": "'Width: 549.6 mm (21.6 in) Height: 78.9 mm (3.1 in) Depth: 76.0 mm (3.0 in)'.",
+    "source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rallybar-huddle-datasheet.pdf",
+    "mount_offset_in": null,
+    "mount_offset_note": "Mount offset not published.",
+    "verified": "2026-12-16"
   }
 }

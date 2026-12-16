@@ -274,5 +274,15 @@
     "notes": "First-generation Rally mic accessories (datasheets above). Rally Mic Pod 2 manual: 'It is not compatible with Rally Plus, Rally Bar, or Rally Bar Mini.'",
     "source": "https://hub.sync.logitech.com/rally-mic-pod2/post/logitech-rally-mic-pod-2-manual-kOEgmTW9lGBIftJ",
     "verified": "2026-12-16"
+  },
+  "dimensions": {
+    "height_in": 3.6,
+    "width_in": 28.31,
+    "depth_in": 3.98,
+    "notes": "'Height 3.6 in / 91.4 mm; Width 2.36 ft / 719 mm; Depth 3.98 in / 101 mm'.",
+    "source": "https://hub.sync.logitech.com/rallybarmini/post/specifications---rally-bar-mini-K3ptSACa3kgpz8h",
+    "mount_offset_in": null,
+    "mount_offset_note": "Mount offset not published.",
+    "verified": "2026-12-16"
   }
 }

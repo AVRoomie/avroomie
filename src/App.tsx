@@ -8,7 +8,7 @@ import { MicPicker } from './MicPicker'
 import { SetupDetail } from './SetupDetail'
 import { SchematicView } from './Schematic'
 import { buildSchematic } from './engine/schematic'
-import { sizeDisplay, wallBoxAffIn } from './engine/display'
+import { displayBottomFor, sizeDisplay, wallBoxAffIn } from './engine/display'
 import { farthestSeatFt } from './engine/recommend'
 import { RoomScene } from './RoomScene'
 import { TierPicker } from './TierPicker'
@@ -229,6 +229,7 @@ function App() {
                 displays={displays}
                 displayWidthFt={display.widthIn / 12}
                 displayHeightFt={display.heightIn / 12}
+                displayBottomFt={displayBottomFor(selected.product.dimensions).affIn / 12}
                 info={deviceInfo(selected, plan, display, mode)}
                 hasController={selected.product.companions.controller.model !== null}
                 laptop={mode === 'BYOD' || selected.product.companions.table_connectivity.options.some((o) => o.usb_pd === true)}
@@ -236,7 +237,10 @@ function App() {
                 barRangeFt={selected.coverage.barRangeFt}
                 podRangeFt={selected.coverage.podRangeFt}
                 showCoverage={showCoverage}
-                cablePath={{ lengthFt: tableRunFt(plan, displays), wallBoxFt: wallBoxAffIn(display.heightIn) / 12 }}
+                cablePath={{
+                  lengthFt: tableRunFt(plan, displays, selected.product.dimensions),
+                  wallBoxFt: wallBoxAffIn(display.heightIn, displayBottomFor(selected.product.dimensions).affIn) / 12,
+                }}
                 showCablePath={showCablePath}
               />
             </Suspense>

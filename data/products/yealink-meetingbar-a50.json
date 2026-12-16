@@ -167,5 +167,15 @@
     "source": "https://learn.microsoft.com/en-us/microsoftteams/devices/certified-hardware-android",
     "end_dates_source": "https://learn.microsoft.com/en-us/microsoftteams/devices/android-version-support",
     "verified": "2026-12-16"
+  },
+  "dimensions": {
+    "height_in": 4.02,
+    "width_in": 35.83,
+    "depth_in": 3.46,
+    "notes": "'(W × D × H) • MeetingBar A50: 910 × 88 × 102 mm' (datasheet PDF; the support page lists 910 × 102 × 88).",
+    "source": "https://www.yealink.com/website-service/download/MeetingBar-A50-Datasheet.pdf",
+    "mount_offset_in": null,
+    "mount_offset_note": "Mount offset not published.",
+    "verified": "2026-12-16"
   }
 }
