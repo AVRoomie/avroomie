@@ -1,7 +1,6 @@
-import { displayBottomFor, ELEVATION } from './display'
 import { describe, expect, it } from 'vitest'
 import { PRODUCTS } from '../catalog'
-import { displayDimensions, groupWidthIn, sizeDisplay, STANDARD_SIZES_IN } from './display'
+import { displayBottomFor, displayDimensions, ELEVATION, groupWidthIn, sizeDisplay, STANDARD_SIZES_IN } from './display'
 import { planRoom } from './layout'
 import { explain, farthestSeatFt } from './recommend'
 import { buildSchematic, hdmiCable, hubsNeeded, micExtension, podToHubRuns, PREMIUM_HDMI } from './schematic'
@@ -203,5 +202,22 @@ describe('display clears the bar (task D4)', () => {
     expect(e.displayBottomAffIn).toBe(53)
     expect(e.barHeightIn).toBeCloseTo(6.46)
     expect(setup('poly-studio-x52', 8, 'MTR', 1).elevation.clearanceNote).toBe('Verify bar height and mount clearance on site.')
+  })
+})
+
+describe('network notes (tasks D5, D6)', () => {
+  const s = setup('logitech-rally-bar-mini', 8, 'BYOD', 1)
+  const id = (from: string, to: string) => s.cables.find((c) => c.from.tag === from && c.to.tag === to)!
+
+  it('D5: N101 says which VLAN, and the notes give DHCP/outbound and the brand network page', () => {
+    expect(id('VB-01', 'NET-01').note).toMatch(/Assign to the AV\/collaboration VLAN per IT policy/)
+    expect(s.notes.some((n) => n.startsWith('Network: DHCP') && n.includes('https://hub.sync.logitech.com/collabosguides/'))).toBe(true)
+    for (const p of PRODUCTS) expect(p.network_requirements?.url, p.id).toMatch(/^https:\/\//)
+  })
+
+  it('D6: N102 (Extend TX → RX) gives the run limits per cable and the homerun advice', () => {
+    const n = id('TX-01', 'RX-01').note!
+    expect(n).toContain('Cat6a (U/FTP) up to 100 m; Cat5e/Cat6 (UTP) up to 60 m (Logitech)')
+    expect(n).toContain('Direct homerun recommended; verify patching per Logitech Extend installation guide')
   })
 })

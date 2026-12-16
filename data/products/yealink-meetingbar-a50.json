@@ -177,5 +177,10 @@
     "mount_offset_in": null,
     "mount_offset_note": "Mount offset not published.",
     "verified": "2026-12-16"
+  },
+  "network_requirements": {
+    "url": "https://support.yealink.com/docs/yealink-management-cloud-service-ymcs/network-requirements/3a94e8bc2689402bb801d0cc613e9230",
+    "title": "Yealink YMCS network requirements",
+    "verified": "2026-12-16"
   }
 }

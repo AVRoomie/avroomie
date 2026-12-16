@@ -176,5 +176,10 @@
     "mount_offset_in": null,
     "mount_offset_note": "Mount offset not published.",
     "verified": "2026-12-16"
+  },
+  "network_requirements": {
+    "url": "https://info.lens.poly.com/docs/begin/ports-and-protocols",
+    "title": "HP Poly Lens ports and protocols",
+    "verified": "2026-12-16"
   }
 }

@@ -196,5 +196,10 @@
     "mount_offset_in": null,
     "mount_offset_note": "Mount offset not published.",
     "verified": "2026-12-16"
+  },
+  "network_requirements": {
+    "url": "https://hub.sync.logitech.com/collabosguides/post/2-4-firewall-settings-YnFcJ7VJHmUXHZO",
+    "title": "Logitech CollabOS firewall settings",
+    "verified": "2026-12-16"
   }
 }

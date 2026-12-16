@@ -199,7 +199,10 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
     type: 'Cat6 patch cord to the wall data port',
     lengthFt: null,
     basis: 'not stated',
-    note: poe ? `Bar is powered over the network: ${p.power?.bar}` : 'Horizontal cable to the network closet by IT',
+    note: [
+      poe ? `Bar is powered over the network: ${p.power?.bar}` : 'Horizontal cable to the network closet by IT',
+      'Assign to the AV/collaboration VLAN per IT policy',
+    ].join('. '),
   })
   if (!poe) {
     link('power', ['VB-01', 'POWER', 'DC'], ['REC-01', 'OUTLET', 'AC'], {
@@ -245,7 +248,11 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
       type: pd.max_run_requires ?? 'Cat6a',
       lengthFt: run,
       basis: 'estimate',
-      note: pd.max_run_m ? `Up to ${pd.max_run_m} m per datasheet` : undefined,
+      note: pd.max_run_by_cable
+        ? `${pd.max_run_by_cable.value.map((r) => `${r.cable} up to ${r.max_m} m`).join('; ')} (${p.brand}). Direct homerun recommended; verify patching per ${pd.model} installation guide`
+        : pd.max_run_m
+          ? `Up to ${pd.max_run_m} m per datasheet`
+          : undefined,
       maxFt: pd.max_run_m ? Math.floor(pd.max_run_m * 3.28084) : undefined,
     })
     link('power', ['PSU-01', 'USB-C', 'USB-C'], ['TX-01', 'POWER IN', 'USB-C'], {
@@ -422,6 +429,13 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
   if (tableReceptacle) {
     notes.push('Power to the table receptacle (REC-02) by the electrical contractor, in a separate raceway per local code.')
   }
+
+  // Network (task D5): what IT needs beyond the port itself
+  notes.push(
+    `Network: DHCP (or a reserved address) and outbound internet access for the bar's cloud services. Ports and domains: ${
+      p.network_requirements ? `${p.network_requirements.title}, ${p.network_requirements.url}` : `see ${p.brand}'s network requirements`
+    }.`,
+  )
 
   // Infrastructure by others, derived from the cables: what each trade installs, and where.
   const wallPlugs = cables.filter((c) => c.to.tag === 'REC-01')

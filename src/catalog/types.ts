@@ -57,6 +57,8 @@ export interface Product {
   }
   power?: { bar: string | null; controller: string | null }
   mtr_certification?: MtrCertification
+  /** Manufacturer page listing the ports, domains and services the device needs (task D5). */
+  network_requirements?: { url: string; title: string; verified: string | null }
   dimensions?: { height_in: number | null; width_in: number | null; depth_in: number | null; mount_offset_in: number | null; source: string }
   /** Accessories the manufacturer lists for this bar. When present, the engine only adds mics that are on it. */
   compatible_accessories?: { value: { model: string; generation?: number }[]; source: string; verified: string | null }
