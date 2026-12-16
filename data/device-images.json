@@ -1,4 +1,15 @@
 {
+  "cisco-room-bar": {
+    "src": "https://www.cisco.com/c/dam/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.docx/_jcr_content/renditions/webex-room-bar-ds_0.png",
+    "page": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+    "credit": "Cisco"
+  },
+  "cisco-room-bar-byod": {
+    "src": "https://www.cisco.com/c/dam/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.docx/_jcr_content/renditions/webex-room-bar-ds_7.png",
+    "page": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+    "credit": "Cisco",
+    "look": "fill"
+  },
   "logitech-rally-bar-huddle": {
     "src": "https://resource.logitech.com/w_900,c_limit,q_auto,f_png/d_transparent.gif/content/dam/logitech/en/products/video-conferencing/rally-bar-huddle/2026/gallery/rally-bar-huddle-front-angle-gallery-1.png",
     "page": "https://www.logitech.com/en-us/business/shop/p/rallybarhuddle",

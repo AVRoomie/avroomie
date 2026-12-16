@@ -113,7 +113,10 @@ export function hardFailures(p: Product, { plan, mode, displays }: RecommendInpu
   }
 
   const modeOk = mode === 'MTR' ? p.modes.mtr : p.modes.byod
-  if (modeOk !== true) {
+  const instead = p.modes.use_instead?.[mode]
+  if (instead) {
+    fails.push(mode === 'BYOD' ? `For laptop-only rooms, use ${instead.model}` : `For Teams Rooms, use ${instead.model}`)
+  } else if (modeOk !== true) {
     fails.push(modeOk === false ? `Doesn't support ${mode}` : `${mode} support not confirmed by the manufacturer`)
   }
 
@@ -151,6 +154,10 @@ const MAX_PODS_TO_TRY = 8
 export function micPodsNeeded(p: Product, plan: RoomPlan): number {
   const range = p.coverage.mic_pickup_range_ft
   const distance = farthestSeatFt(plan)
+  // Bars rated by headcount (Cisco Room Bar: 5 people): over the limit, one external mic. The maximum
+  // is not published, so one is the honest estimate.
+  const seatLimit = p.coverage.builtin_mic_max_seats
+  if (seatLimit != null) return plan.seats.value > seatLimit ? 1 : 0
   if (range === null) return plan.micPods // unknown range: fall back to the tier default
   if (distance <= range) return 0
   const podRange = p.companions.mic_pods.pickup_range_ft ?? range
@@ -266,7 +273,15 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
   // Coverage by the bar alone
   const range = p.coverage.mic_pickup_range_ft
   const distance = Math.round(farthestSeatFt(plan))
-  if (range !== null) {
+  const seatLimit = p.coverage.builtin_mic_max_seats
+  if (seatLimit != null) {
+    const fits = plan.seats.value <= seatLimit
+    notes.push({
+      aspect: 'mics',
+      tone: fits ? 'ok' : 'warn',
+      text: `Bar mics rated for up to ${seatLimit} people${range ? ` within ${range} ft` : ''}${fits ? '' : `: add a ${p.brand} external mic (added to this setup)`}`,
+    })
+  } else if (range !== null) {
     notes.push({
       aspect: 'mics',
       tone: distance <= range ? 'ok' : 'warn',

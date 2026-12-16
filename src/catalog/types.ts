@@ -48,12 +48,16 @@ export interface Product {
     max_room_length_ft: number | null
     max_room_width_ft?: number | null
     mic_pickup_range_ft: number | null
+    /** People the built-in mics are rated for; more seats need at least one external mic (e.g. Cisco Room Bar: 5). */
+    builtin_mic_max_seats?: number | null
   }
   modes: {
     byod: boolean | null
     byod_connection?: string
     mtr: boolean | null
     mtr_compute: string | null
+    /** In this mode the manufacturer sells a different model (e.g. Room Bar BYOD for laptop-only rooms): product id. */
+    use_instead?: { BYOD?: { id: string; model: string }; MTR?: { id: string; model: string } }
   }
   power?: { bar: string | null; controller: string | null }
   mtr_certification?: MtrCertification
@@ -93,15 +97,16 @@ export interface Product {
       connection?: {
         bar_port: string
         cable: string
-        host_max_m: number
+        host_max_m?: number | null
         host_max_cat5e_m?: number
-        between_pods_max_m: number
+        between_pods_max_m?: number | null
+        notes?: string
         chain_max?: number
       }
       /** Another part the mics need, named by the manufacturer (e.g. an audio bridge); no part number unless published. */
       requires?: string
     }
-    controller: { model: string | null; included: boolean; included_in_kit?: string; connection?: string | null }
+    controller: { model: string | null; included: boolean; included_in_kit?: string; connection?: string | null; cable_note?: string }
     table_connectivity: {
       options: TableOption[]
       /** Last sentence of the 'no first-party kit' card line, when the bar has a better answer than a table outlet. */

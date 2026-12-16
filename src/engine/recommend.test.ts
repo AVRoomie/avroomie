@@ -161,3 +161,37 @@ describe('new catalog fields (tasks B4, B5, B6)', () => {
     expect(n).toMatchObject({ tone: 'info', text: 'Field notice FN00000 (2025-10-10): Test notice', href: fn.url })
   })
 })
+
+describe('Cisco Room Bar rules (task C1)', () => {
+  const bar = PRODUCTS.find((p) => p.id === 'cisco-room-bar')!
+  const byod = PRODUCTS.find((p) => p.id === 'cisco-room-bar-byod')!
+  const room = (seats: number, mode: 'BYOD' | 'MTR') => ({ plan: planRoom({ seats, displays: 1, mode })!, mode, displays: 1 as const })
+
+  it('up to 5 seats on its own mics; 6 seats adds one Table Microphone Pro', () => {
+    expect(explain(bar, room(4, 'MTR')).micPods.chosen).toBe(0)
+    const six = explain(bar, room(6, 'MTR'))
+    expect(six.micPods.chosen).toBe(1)
+    expect(six.micPods.model).toBe('Cisco Table Microphone Pro')
+  })
+
+  it('medium rooms only with an external mic; large rooms ruled out', () => {
+    expect(hardFailures(bar, room(10, 'MTR'))).toEqual([])
+    expect(explain(bar, room(10, 'MTR')).micPods.chosen).toBeGreaterThan(0)
+    expect(hardFailures(bar, room(16, 'MTR'))[0]).toMatch(/^Made for huddle\/small\/medium rooms/)
+  })
+
+  it('BYOD rooms get Room Bar BYOD; Teams Rooms get Room Bar with the Navigator included', () => {
+    expect(hardFailures(bar, room(4, 'BYOD'))).toContain('For laptop-only rooms, use Cisco Room Bar BYOD')
+    expect(hardFailures(byod, room(4, 'MTR'))).toContain('For Teams Rooms, use Cisco Room Bar')
+    expect(hardFailures(byod, room(4, 'BYOD'))).toEqual([])
+    expect(explain(bar, room(4, 'MTR')).notes.map((n) => n.text)).toContain('Cisco Room Navigator (table stand) touch controller included')
+  })
+
+  it('BYOD card: DP Alt Mode, charging not published (with what to do), and the field notice', () => {
+    const texts = explain(byod, room(4, 'BYOD')).notes.map((n) => n.text)
+    expect(texts).toContain(
+      "No first-party table USB-C kit. Laptop connects to the bar's USB-C port (DisplayPort Alt Mode). Laptop charging over the bar's USB-C isn't published: plan a table power outlet or confirm with Cisco.",
+    )
+    expect(texts.some((t) => t.startsWith('Field notice FN74300 (2025-10-10)'))).toBe(true)
+  })
+})

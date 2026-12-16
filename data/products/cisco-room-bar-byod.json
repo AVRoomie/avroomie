@@ -1,0 +1,199 @@
+{
+  "id": "cisco-room-bar-byod",
+  "brand": "Cisco",
+  "model": "Room Bar BYOD",
+  "category": "video-bar",
+  "status": "active",
+  "sources": {
+    "datasheet": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+    "byod_admin_guide": "https://help.webex.com/article/xb5vyl",
+    "design_guide": "https://www.webex.com/content/dam/www/us/en/documents/workspaces/pdf/cisco-design-guide-small-collaboration-room.pdf",
+    "install_guides": "https://www.cisco.com/go/panorama-installation",
+    "navigator_install": "https://www.cisco.com/c/en/us/support/collaboration-endpoints/webex-room-navigator/products-installation-guides-list.html"
+  },
+  "coverage": {
+    "room_types": [
+      "huddle",
+      "small",
+      "medium"
+    ],
+    "max_seats": null,
+    "max_room_length_ft": null,
+    "mic_pickup_range_ft": 9.8,
+    "builtin_mic_max_seats": 5,
+    "source": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+    "notes": "Data sheet: built-in mics for 'up to 5 people seated within 3 meters' (9.8 ft); for mid-sized rooms with more than 5 people 'we recommend adding an external microphone'. Medium rooms only with an external mic (task C1). Large rooms ruled out.",
+    "verified": "2026-12-16"
+  },
+  "displays": {
+    "max_in_byod": 2,
+    "max_in_mtr": 2,
+    "max_resolution": "4K60",
+    "source": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+    "notes": "'Can be paired with up to two screens'; '2x HDMI outputs ... 3840 x 2160 at 60 fps'. Laptop content over USB-C up to 4K30.",
+    "verified": "2026-12-16"
+  },
+  "ports": {
+    "value": [
+      {
+        "type": "HDMI out (4K60)",
+        "qty": 2
+      },
+      {
+        "type": "HDMI in",
+        "qty": 1
+      },
+      {
+        "type": "USB-C in (DP Alt Mode, 4K30)",
+        "qty": 1
+      },
+      {
+        "type": "Ethernet LAN 100/1000",
+        "qty": 1
+      },
+      {
+        "type": "Ethernet PoE (Room Navigator / Cisco IP mic)",
+        "qty": 1
+      },
+      {
+        "type": "Analog mic input",
+        "qty": 1
+      }
+    ],
+    "source": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+    "verified": "2026-12-16"
+  },
+  "power": {
+    "bar": "Cisco power supply PSU-12VDC-86W (in the box): 100-240 VAC in, 12 V DC, peak 86 W; 14.3 W in a meeting",
+    "controller": null,
+    "source": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+    "verified": "2026-12-16"
+  },
+  "companions": {
+    "controller": {
+      "model": null,
+      "included": false,
+      "notes": "Ships without a Room Navigator; adding one turns it into a regular Room Bar.",
+      "source": "https://help.webex.com/article/xb5vyl",
+      "verified": "2026-12-16"
+    },
+    "table_connectivity": {
+      "options": [],
+      "card_note": "Laptop charging over the bar's USB-C isn't published: plan a table power outlet or confirm with Cisco.",
+      "source": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+      "verified": "2026-12-16",
+      "notes": "'One cable' USB-C: camera, mics, speakers and content; display extension 3840 x 2160 at 30 fps '(computer must support Alt- mode Display Port)'. Charging: not published."
+    },
+    "mic_pods": {
+      "supported": true,
+      "model": "Cisco Table Microphone Pro",
+      "part_number": "CS-MIC-ARRAY-T=",
+      "max": null,
+      "pickup_range_ft": null,
+      "generation": 1,
+      "connection": {
+        "bar_port": "PoE (audio)",
+        "cable": "Cat6 (PoE from the bar)",
+        "host_max_m": null,
+        "between_pods_max_m": null,
+        "chain_max": 1,
+        "notes": "Cisco: '1x PoE supporting audio over IP for one Cisco IP microphone'. Length limit not published. The data sheet also lists a PoE port for Room Navigator direct pairing: if the room needs both, confirm the port plan with Cisco."
+      },
+      "topology": "One Cisco IP mic on the bar's PoE port",
+      "notes": "External mics listed: Table Microphone Pro (CS-MIC-ARRAY-T=), Ceiling Microphone Pro (CS-MIC-CLGPRO=, carbon CS-MIC-CLGPRO-C=), Table Microphone with jack (CS-MIC-TABLE-J=). Maximum count not published.",
+      "source": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+      "verified": "2026-12-16"
+    }
+  },
+  "compatible_accessories": {
+    "value": [
+      {
+        "model": "Cisco Table Microphone Pro",
+        "generation": 1
+      },
+      {
+        "model": "Cisco Ceiling Microphone Pro"
+      },
+      {
+        "model": "Cisco Table Microphone (jack)"
+      }
+    ],
+    "source": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+    "verified": "2026-12-16"
+  },
+  "mounting": {
+    "options": [
+      "Wall/screen mount, above or below the display (can be inverted below)"
+    ],
+    "source": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+    "verified": "2026-12-16"
+  },
+  "bar_mount": {
+    "wall_mount_included": true,
+    "in_box": "Mounting kit",
+    "notes": "Room Bar BYOD box: bar, power supply, mounting kit.",
+    "source": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+    "verified": "2026-12-16"
+  },
+  "dimensions": {
+    "height_in": 3.2,
+    "width_in": 21,
+    "depth_in": 2.5,
+    "notes": "'21 in (53.4 cm) W x 3.2 in (8.2 cm) H x 2.5 in (6.4 cm) D', 3.3 lb (1.5 kg).",
+    "source": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+    "mount_offset_in": null,
+    "mount_offset_note": "Mount offset not published.",
+    "verified": "2026-12-16"
+  },
+  "field_notices": [
+    {
+      "id": "FN74300",
+      "title": "Cisco Room Bar is Shutting Down Due to Overheating - Replace on Failure",
+      "date": "2025-10-10",
+      "url": "https://www.cisco.com/c/en/us/support/docs/field-notices/743/fn74300.html"
+    }
+  ],
+  "network_requirements": {
+    "url": "https://help.webex.com/en-us/article/WBX000028782/Network-Requirements-for-Webex-Services",
+    "title": "Network Requirements for Webex Services",
+    "verified": "2026-12-16"
+  },
+  "where_to_buy": {
+    "partner_locator": "https://locatr.cloudapps.cisco.com/WWChannels/LOCATR/openBasicSearch.do"
+  },
+  "part_numbers": {
+    "value": {
+      "Room Bar BYOD": "CS-BAR-L-UK9",
+      "Room Bar BYOD (carbon)": "CS-BAR-C-UK9",
+      "Room Bar BYOD, no radio": "CS-BAR-NR-L-UK9",
+      "Table Microphone Pro": "CS-MIC-ARRAY-T="
+    },
+    "source": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+    "verified": "2026-12-16"
+  },
+  "modes": {
+    "byod": true,
+    "mtr": true,
+    "mtr_compute": "appliance",
+    "use_instead": {
+      "MTR": {
+        "id": "cisco-room-bar",
+        "model": "Cisco Room Bar"
+      }
+    },
+    "byod_connection": "USB-C on the bar (DP Alt Mode)",
+    "source": "https://help.webex.com/article/xb5vyl",
+    "notes": "BYOD admin guide: 'Connecting a Navigator at any time transforms it into a regular Room Bar'; going back to BYOD needs a factory reset.",
+    "verified": "2026-12-16"
+  },
+  "byod_setup": {
+    "steps": [
+      "Connect the display by HDMI and the laptop to the USB-C port.",
+      "Connect the network cable, then set an admin password.",
+      "Optional: register to Webex from the device web interface with a 16-digit activation code from Control Hub.",
+      "Optional: set up Wi-Fi from the web interface (the network cable must be connected to reach all Wi-Fi settings)."
+    ],
+    "source": "https://help.webex.com/article/xb5vyl",
+    "verified": "2026-12-16"
+  }
+}

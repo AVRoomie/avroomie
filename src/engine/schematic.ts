@@ -317,6 +317,8 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
   // Touch controller (MTR), when it is a separate device
   if (mode === 'MTR' && ctl.model && !devices.some((d) => d.model === ctl.model)) {
     const poeCtl = /PoE/i.test(p.power?.controller ?? '') || /PoE/i.test(ctl.connection ?? '')
+    // Some controllers pair straight to a PoE port on the bar (e.g. Cisco Room Navigator), not to the building network
+    const toBar = /direct to the bar/i.test(ctl.connection ?? '')
     add({
       tag: 'TP-01',
       title: 'Touch controller',
@@ -325,7 +327,14 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
       zone: 'above-table',
       note: poeCtl ? undefined : 'Connection method not stated in the datasheet',
     })
-    if (poeCtl) {
+    if (toBar) {
+      link('network', ['TP-01', 'LAN (PoE)', 'RJ45'], ['VB-01', 'POE (CONTROLLER)', 'RJ45'], {
+        type: 'Cat6, powered from the bar',
+        lengthFt: run,
+        basis: 'estimate',
+        note: [ctl.connection, ctl.cable_note].filter(Boolean).join('. '),
+      })
+    } else if (poeCtl) {
       link('network', ['TP-01', 'LAN (PoE)', 'RJ45'], ['NET-01', 'PORT (PoE)', 'RJ45'], {
         type: /Cat5e/i.test(ctl.connection ?? '') ? 'Cat5e (min.)' : 'Cat6',
         lengthFt: run,
@@ -403,6 +412,7 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
       const first = i === 1
       const prevPos = r.coverage.podPositionsFt[i - 2] ?? 0
       const beyondChain = cn.chain_max != null && i > cn.chain_max
+      const limitM = first ? cn.host_max_m : cn.between_pods_max_m
       link(
         'audio',
         first ? ['VB-01', cn.bar_port.toUpperCase(), 'RJ45'] : [`MIC-0${i - 1}`, 'OUT', 'RJ45'],
@@ -411,11 +421,13 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
           type: cn.cable,
           lengthFt: first ? Math.ceil(run + pos) : Math.ceil(Math.abs(pos - prevPos) + POD_DROP_ALLOWANCE_FT * 2),
           basis: 'estimate',
-          maxFt: Math.floor((first ? cn.host_max_m : cn.between_pods_max_m) * M_TO_FT),
+          maxFt: limitM != null ? Math.floor(limitM * M_TO_FT) : undefined,
           note: [
-            first
-              ? `Bar to first pod: Cat6 shielded up to ${cn.host_max_m} m${cn.host_max_cat5e_m ? `, Cat5e shielded up to ${cn.host_max_cat5e_m} m` : ''}`
-              : `Pod to pod: up to ${cn.between_pods_max_m} m`,
+            limitM == null
+              ? (cn.notes ?? 'Maximum length not published')
+              : first
+                ? `Bar to first pod: Cat6 shielded up to ${cn.host_max_m} m${cn.host_max_cat5e_m ? `, Cat5e shielded up to ${cn.host_max_cat5e_m} m` : ''}`
+                : `Pod to pod: up to ${cn.between_pods_max_m} m`,
             beyondChain ? `${p.brand} lists daisy chains of up to ${cn.chain_max} pods; how pod ${i} connects is not stated: confirm with ${p.brand}` : null,
           ]
             .filter(Boolean)

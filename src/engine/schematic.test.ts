@@ -244,3 +244,16 @@ describe('Rally Bar 2 with Rally Mic Pod 2 (task C2)', () => {
     expect(p.companions.mic_pods).toMatchObject({ model: 'Rally Mic Pod 2', generation: 2, max: 4, part_number: '989-001214' })
   })
 })
+
+describe('Cisco Room Bar wiring (task C1)', () => {
+  it('Room Navigator pairs straight to the bar PoE port; the IP mic gets the PoE port note', () => {
+    const s = setup('cisco-room-bar', 6, 'MTR', 1)
+    const nav = s.cables.find((c) => c.from.tag === 'TP-01')!
+    expect(nav.to).toMatchObject({ tag: 'VB-01', port: 'POE (CONTROLLER)' })
+    expect(nav.note).toMatch(/8 m flat Ethernet/)
+    const mic = s.cables.find((c) => c.to.tag === 'MIC-01')!
+    expect(mic.from.tag).toBe('VB-01')
+    expect(mic.maxFt).toBeUndefined()
+    expect(mic.note).toMatch(/confirm the port plan with Cisco/)
+  })
+})
