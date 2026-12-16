@@ -41,6 +41,25 @@ export function DeviceSpotlight({ info, model, onClose }: Spotlight & { onClose:
               <li key={l}>{l}</li>
             ))}
           </ul>
+          {info.steps && (
+            <>
+              <h5>Setup (laptop-only room)</h5>
+              <ol className="spotlight-steps">
+                {info.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </>
+          )}
+          {info.links && info.links.length > 0 && (
+            <p className="spotlight-links">
+              {info.links.map((l) => (
+                <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">
+                  {l.label}
+                </a>
+              ))}
+            </p>
+          )}
           {photo && (
             <p className="spotlight-credit">
               Photo:{' '}

@@ -61,6 +61,10 @@ export interface Product {
   }
   power?: { bar: string | null; controller: string | null }
   mtr_certification?: MtrCertification
+  /** Datasheets and guides, by kind (URL or a short citation). */
+  sources?: Record<string, string>
+  /** Laptop-only setup steps from the manufacturer's admin guide, shown on the bar's card. */
+  byod_setup?: { steps: string[]; source: string; verified: string | null }
   /** What mounting ships with the bar. Differs per product: some include a wall mount, some only a clamp. */
   bar_mount?: { wall_mount_included: boolean | null; in_box: string | null; notes?: string; source: string; verified: string | null }
   /** Manufacturer page listing the ports, domains and services the device needs (task D5). */

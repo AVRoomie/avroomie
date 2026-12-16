@@ -1,6 +1,6 @@
 // Short descriptions for the devices in the 3D room, built from catalog data and the engine's results.
 import { imageFor, type DeviceImage } from './catalog/images'
-import type { DisplayPlan } from './engine/display'
+import { displayBottomFor, type DisplayPlan } from './engine/display'
 import type { Mode, RoomPlan } from './engine/layout'
 import type { Recommendation } from './engine/recommend'
 
@@ -10,6 +10,18 @@ export interface DeviceInfo {
   lines: string[]
   /** Manufacturer photo; without one the card shows the 3D model. */
   image?: DeviceImage
+  /** Setup steps from the manufacturer's guide, in order. */
+  steps?: string[]
+  /** Manufacturer manuals and guides. */
+  links?: { label: string; url: string }[]
+}
+
+const GUIDE_LABELS: Record<string, string> = {
+  datasheet: 'Data sheet',
+  byod_admin_guide: 'BYOD admin guide',
+  design_guide: 'Room design guide',
+  install_guides: 'Installation guides',
+  navigator_install: 'Room Navigator installation',
 }
 export type DeviceKey = 'bar' | 'display' | 'pod' | 'controller' | 'tableConn' | 'laptop' | 'table'
 
@@ -38,13 +50,17 @@ export function deviceInfo(r: Recommendation, plan: RoomPlan, display: DisplayPl
           : 'Your laptop runs the meeting',
         'Lens at 48" AFF, under the display',
       ],
+      steps: mode === 'BYOD' ? p.byod_setup?.steps : undefined,
+      links: Object.entries(p.sources ?? {})
+        .filter(([key, url]) => GUIDE_LABELS[key] && url.startsWith('https://'))
+        .map(([key, url]) => ({ label: GUIDE_LABELS[key], url })),
     },
     display: {
       title: `${display.count} × ${display.sizeIn}" display`,
       lines: [
         'Commercial 4K, any brand',
         `Sized for the farthest seat (≈ ${farthest} ft)`,
-        'Bottom edge at 51" AFF',
+        `Bottom edge at ${displayBottomFor(p.dimensions).affIn}" AFF, clear of the bar`,
         ...(display.count === 2 && mode === 'BYOD' ? ['Extended desktop: laptop is 1, displays are 2 and 3'] : []),
       ],
     },
