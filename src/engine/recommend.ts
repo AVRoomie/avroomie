@@ -386,7 +386,10 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
     notes.push({
       aspect: 'charging',
       tone: 'warn',
-      text: 'No first-party table USB-C kit. Laptop connects to the bar\'s USB-C port (DisplayPort Alt Mode). A validated third-party table extender can add charging.',
+      text: [
+        "No first-party table USB-C kit. Laptop connects to the bar's USB-C port (DisplayPort Alt Mode).",
+        p.companions.table_connectivity.card_note ?? 'Plan a table power outlet for laptop charging.',
+      ].join(' '),
       impact: -25,
     })
   }

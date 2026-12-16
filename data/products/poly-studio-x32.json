@@ -121,7 +121,8 @@
       "options": [],
       "notes": "Laptop connects via USB-C Device Mode on the bar; no table accessory or charging stated.",
       "source": "product_brief",
-      "verified": "2026-12-11"
+      "verified": "2026-12-11",
+      "card_note": "A validated third-party table extender can add charging."
     },
     "extend_kit": {
       "model": null,

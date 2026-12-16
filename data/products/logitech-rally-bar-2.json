@@ -1,0 +1,190 @@
+{
+  "id": "logitech-rally-bar-2",
+  "brand": "Logitech",
+  "model": "Rally Bar 2",
+  "category": "video-bar",
+  "status": "active",
+  "availability": "Shipping (launched October 8, 2026)",
+  "sources": {
+    "datasheet": "https://www.logitech.com/content/dam/logitech/en/business/pdf/rally-bar-2-datasheet.pdf (published July 2026)",
+    "product_page": "https://www.logitech.com/en-us/products/video-conferencing/room-solutions/rally-bar-2.html",
+    "mic_pod_2_datasheet": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rally-mic-pod-2-datasheet.pdf (published August 2026)"
+  },
+  "part_numbers": {
+    "value": {
+      "US/Canada/Mexico (graphite)": "960-001790",
+      "US/Canada/Mexico (off-white)": "960-001804",
+      "HK/UK/SEA (graphite)": "960-001795",
+      "HK/UK/SEA (off-white)": "960-001815",
+      "Rally Mic Pod 2 (graphite, WW)": "989-001214",
+      "Rally Mic Pod 2 (off-white, WW)": "989-001215"
+    },
+    "source": "https://www.logitech.com/content/dam/logitech/en/business/pdf/rally-bar-2-datasheet.pdf + https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rally-mic-pod-2-datasheet.pdf",
+    "verified": "2026-12-16"
+  },
+  "coverage": {
+    "room_types": [
+      "medium",
+      "large"
+    ],
+    "max_seats": null,
+    "max_room_length_ft": null,
+    "mic_pickup_range_ft": 23,
+    "source": "https://www.logitech.com/content/dam/logitech/en/business/pdf/rally-bar-2-datasheet.pdf",
+    "notes": "Datasheet: 'Next-generation video bar for medium to large rooms'; 'Pickup range: Up to 7 m (23 ft)'. No seat count published.",
+    "verified": "2026-12-16"
+  },
+  "modes": {
+    "byod": true,
+    "mtr": true,
+    "mtr_compute": "appliance",
+    "mtr_platform": "Microsoft Teams Rooms on Android",
+    "byod_connection": "USB-C on the bar ('USB-C: 1 x USB 3.2 with DP Alt Mode')",
+    "source": "https://www.logitech.com/content/dam/logitech/en/business/pdf/rally-bar-2-datasheet.pdf",
+    "notes": "Datasheet: 'supporting PC, Android, and BYOD modes'. Teams Rooms on Android certified (Microsoft VR0050).",
+    "verified": "2026-12-16"
+  },
+  "displays": {
+    "max_in_byod": 2,
+    "max_in_mtr": 2,
+    "max_resolution": "4K60",
+    "source": "https://www.logitech.com/content/dam/logitech/en/business/pdf/rally-bar-2-datasheet.pdf",
+    "notes": "Datasheet: '2 x HDMI Out up to 4K@60'. Not broken down by mode.",
+    "verified": "2026-12-16"
+  },
+  "ports": {
+    "value": [
+      {
+        "type": "HDMI out (4K60)",
+        "qty": 2
+      },
+      {
+        "type": "HDMI in (4K60)",
+        "qty": 1
+      },
+      {
+        "type": "USB 3.2 Type-A",
+        "qty": 2
+      },
+      {
+        "type": "USB 3.2 Type-C (DP Alt Mode)",
+        "qty": 1
+      },
+      {
+        "type": "3.5 mm line out",
+        "qty": 1
+      },
+      {
+        "type": "Ethernet 10/100/1G",
+        "qty": 1
+      },
+      {
+        "type": "Logitech Link (RJ45)",
+        "qty": 1
+      }
+    ],
+    "source": "https://www.logitech.com/content/dam/logitech/en/business/pdf/rally-bar-2-datasheet.pdf",
+    "verified": "2026-12-16"
+  },
+  "power": {
+    "bar": "External power adapter, 100-240V in (output rating not stated)",
+    "controller": null,
+    "source": "https://www.logitech.com/content/dam/logitech/en/business/pdf/rally-bar-2-datasheet.pdf",
+    "notes": "In the box: 'Power cable', 'External power adapter'; 'AC Cable: 3 m (9.8 ft)'.",
+    "verified": "2026-12-16"
+  },
+  "companions": {
+    "controller": {
+      "model": "Logitech Tap IP 2",
+      "included": false,
+      "source": "https://hub.sync.logitech.com/tapip/post/logitech-tap-family-compatibility-information-lDlBFLSxeFMJU0u",
+      "verified": "2026-12-16",
+      "notes": "Logitech Tap family compatibility: Tap IP 2 'Certified for use with Rally Bar 2'. The original Tap IP 'is not certified as a Microsoft Teams Rooms on Android touch console for use with Rally Bar 2'. Tap IP 2 part number not verified."
+    },
+    "table_connectivity": {
+      "options": [],
+      "notes": "Logitech Extend with Rally Bar 2: 'Coming soon' (CollabOS 1.2 compatibility table). Laptop connects to the bar's USB-C (DP Alt Mode).",
+      "source": "https://hub.sync.logitech.com/collabosguides/post/1-2-devices-compatibility-features-zUkwo4CHonEJSqP",
+      "verified": "2026-12-16",
+      "card_note": "Logitech Extend support for Rally Bar 2 is listed as coming soon."
+    },
+    "mic_pods": {
+      "supported": true,
+      "model": "Rally Mic Pod 2",
+      "generation": 2,
+      "max": 4,
+      "part_number": "989-001214",
+      "part_number_note": "Graphite 989-001214; off-white 989-001215 (WW).",
+      "pickup_range_ft": 11.8,
+      "pickup_note": "Radius. Datasheet: 'Pickup range 7.2 m (24 ft) diameter', so 3.6 m (11.8 ft) each way.",
+      "connection": {
+        "bar_port": "Logitech Link",
+        "cable": "Cat6 SF/UTP shielded",
+        "host_max_m": 70,
+        "host_max_cat5e_m": 40,
+        "between_pods_max_m": 10,
+        "chain_max": 2,
+        "notes": "Mic Pod 2 datasheet: 'Cat6 SF/UTP shielded cable up to 70 m'; 'Cat5e SF/UTP shielded cable up to 40 m'; 'Connect up to two mic pods with up to 10 m (32.8 ft) of cable between them'. Interfaces: RJ45 in and out. How pods 3 and 4 connect is not stated."
+      },
+      "topology": "Daisy chain over shielded Cat cable from the bar's Logitech Link port",
+      "notes": "Audio features page: Rally Mic Pod 2 support '✓ (up to 4)' for Rally Bar 2; CollabOS 1.2: 'Up to (4**) Mic Pod 2 ( Mic Pod 1 not supported)', '** Running CollabOS 2.2 or higher.' Mic Zone is not available with Mic Pod 2.",
+      "source": "https://hub.sync.logitech.com/collabosguides/post/3-2-audio-features-VjEjJFpxFiK4WSP",
+      "datasheet": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rally-mic-pod-2-datasheet.pdf",
+      "verified": "2026-12-16"
+    }
+  },
+  "compatible_accessories": {
+    "value": [
+      {
+        "model": "Rally Mic Pod 2",
+        "generation": 2
+      }
+    ],
+    "notes": "Rally Mic Pod (first generation) not supported.",
+    "source": "https://hub.sync.logitech.com/collabosguides/post/3-2-audio-features-VjEjJFpxFiK4WSP",
+    "verified": "2026-12-16"
+  },
+  "mounting": {
+    "options": [
+      "Wall mount (in the box)",
+      "Rally Bar 2 Table Stand",
+      "Rally TV Mount 2"
+    ],
+    "source": "https://www.logitech.com/content/dam/logitech/en/business/pdf/rally-bar-2-datasheet.pdf",
+    "verified": "2026-12-16"
+  },
+  "bar_mount": {
+    "wall_mount_included": true,
+    "in_box": "Wall mount",
+    "notes": "In the box: 'Wall mount', '4 x screws', '4 x wall anchors', '2 x mount angle adapters'; the mount pivots 90° for port access.",
+    "source": "https://www.logitech.com/content/dam/logitech/en/business/pdf/rally-bar-2-datasheet.pdf",
+    "verified": "2026-12-16"
+  },
+  "dimensions": {
+    "height_in": 3.82,
+    "width_in": 33.86,
+    "depth_in": 3.66,
+    "notes": "'Height 97 mm (3.8 in), Width 860 mm (33.8 in), Depth 93 mm (3.7 in), Wall-mounted depth 99 mm (3.9 in), Weight 4.8 kg (10.6 lb)'.",
+    "source": "https://www.logitech.com/content/dam/logitech/en/business/pdf/rally-bar-2-datasheet.pdf",
+    "mount_offset_in": null,
+    "mount_offset_note": "Mount offset not published.",
+    "verified": "2026-12-16"
+  },
+  "mtr_certification": {
+    "android_certified": true,
+    "android_version": 13,
+    "cert_end_date": "2028-08-15",
+    "source": "https://learn.microsoft.com/en-us/microsoftteams/devices/certified-hardware-android",
+    "end_dates_source": "https://learn.microsoft.com/en-us/microsoftteams/devices/android-version-support",
+    "notes": "Listed as VR0050.",
+    "verified": "2026-12-16"
+  },
+  "network_requirements": {
+    "url": "https://hub.sync.logitech.com/collabosguides/post/2-4-firewall-settings-YnFcJ7VJHmUXHZO",
+    "title": "Logitech CollabOS firewall settings",
+    "verified": "2026-12-16"
+  },
+  "where_to_buy": {
+    "partner_locator": "https://www.logitech.com/en-nz/resellers/find-a-reseller.html?businessType=vc"
+  }
+}

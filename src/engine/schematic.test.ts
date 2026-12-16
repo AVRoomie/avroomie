@@ -221,3 +221,26 @@ describe('network notes (tasks D5, D6)', () => {
     expect(n).toContain('Direct homerun recommended; verify patching per Logitech Extend installation guide')
   })
 })
+
+describe('Rally Bar 2 with Rally Mic Pod 2 (task C2)', () => {
+  const s = setup('logitech-rally-bar-2', 20, 'MTR', 1, 3)
+  const audio = s.cables.filter((c) => c.signal === 'audio')
+
+  it('daisy-chains the pods over shielded Cat6 from the Logitech Link port, through the cable path', () => {
+    expect(audio[0].from).toMatchObject({ tag: 'VB-01', port: 'LOGITECH LINK' })
+    expect(audio[0].to).toMatchObject({ tag: 'MIC-01', port: 'IN' })
+    expect(audio[0].type).toBe('Cat6 SF/UTP shielded')
+    expect(audio[0].maxFt).toBe(229)
+    expect(s.pathCables).toContain(audio[0].id)
+    expect(audio[1].from).toMatchObject({ tag: 'MIC-01', port: 'OUT' })
+    expect(audio[1].maxFt).toBe(32)
+    // A third pod is past the 2-pod chain Logitech documents: the drawing says to confirm
+    expect(audio[2].note).toMatch(/up to 2 pods; how pod 3 connects is not stated: confirm with Logitech/)
+    expect(s.devices.some((d) => d.tag.startsWith('HUB-'))).toBe(false)
+  })
+
+  it('names Rally Mic Pod 2 with its part number in the parts list', () => {
+    const p = PRODUCTS.find((x) => x.id === 'logitech-rally-bar-2')!
+    expect(p.companions.mic_pods).toMatchObject({ model: 'Rally Mic Pod 2', generation: 2, max: 4, part_number: '989-001214' })
+  })
+})

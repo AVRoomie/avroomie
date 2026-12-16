@@ -395,6 +395,33 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
           : podSpec.topology,
         supply: 'included',
       })
+    } else if (podSpec.connection) {
+      // Daisy chain over shielded Cat cable (e.g. Rally Mic Pod 2 from the bar's Logitech Link port):
+      // the bar feeds the first pod through the cable path; each pod's OUT feeds the next pod's IN.
+      const cn = podSpec.connection
+      const M_TO_FT = 3.28084
+      const first = i === 1
+      const prevPos = r.coverage.podPositionsFt[i - 2] ?? 0
+      const beyondChain = cn.chain_max != null && i > cn.chain_max
+      link(
+        'audio',
+        first ? ['VB-01', cn.bar_port.toUpperCase(), 'RJ45'] : [`MIC-0${i - 1}`, 'OUT', 'RJ45'],
+        [`MIC-0${i}`, 'IN', 'RJ45'],
+        {
+          type: cn.cable,
+          lengthFt: first ? Math.ceil(run + pos) : Math.ceil(Math.abs(pos - prevPos) + POD_DROP_ALLOWANCE_FT * 2),
+          basis: 'estimate',
+          maxFt: Math.floor((first ? cn.host_max_m : cn.between_pods_max_m) * M_TO_FT),
+          note: [
+            first
+              ? `Bar to first pod: Cat6 shielded up to ${cn.host_max_m} m${cn.host_max_cat5e_m ? `, Cat5e shielded up to ${cn.host_max_cat5e_m} m` : ''}`
+              : `Pod to pod: up to ${cn.between_pods_max_m} m`,
+            beyondChain ? `${p.brand} lists daisy chains of up to ${cn.chain_max} pods; how pod ${i} connects is not stated: confirm with ${p.brand}` : null,
+          ]
+            .filter(Boolean)
+            .join('. '),
+        },
+      )
     } else {
       link('audio', [`MIC-0${i}`, 'MIC', '—'], ['VB-01', 'MIC IN', '—'], {
         type: 'Manufacturer mic cable',
@@ -418,7 +445,8 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
     if (c.to.tag === 'REC-02') return false
     const za = devices.find((d) => d.tag === c.from.tag)!.zone
     const zb = devices.find((d) => d.tag === c.to.tag)!.zone
-    return za !== zb && (za === 'above-table' || za === 'below-table') && zb !== 'above-table' && zb !== 'below-table'
+    const atTable = (z: string) => z === 'above-table' || z === 'below-table'
+    return atTable(za) !== atTable(zb) // one end at the table, the other away from it (either direction)
   })
   const ids = (list: Cable[]) => list.map((c) => c.id).join(', ')
   // Line voltage never shares the low-voltage conduit. Nothing generates that today; if a change ever does, say so.

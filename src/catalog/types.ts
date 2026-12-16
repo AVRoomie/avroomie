@@ -89,10 +89,23 @@ export interface Product {
       part_number?: string
       /** Accessory generation (Rally Mic Pod = 1, Rally Mic Pod 2 = 2): generations don't mix. */
       generation?: number
+      /** Pods that daisy-chain over Cat cable from a bar port, instead of through a hub. */
+      connection?: {
+        bar_port: string
+        cable: string
+        host_max_m: number
+        host_max_cat5e_m?: number
+        between_pods_max_m: number
+        chain_max?: number
+      }
       /** Another part the mics need, named by the manufacturer (e.g. an audio bridge); no part number unless published. */
       requires?: string
     }
     controller: { model: string | null; included: boolean; included_in_kit?: string; connection?: string | null }
-    table_connectivity: { options: TableOption[] }
+    table_connectivity: {
+      options: TableOption[]
+      /** Last sentence of the 'no first-party kit' card line, when the bar has a better answer than a table outlet. */
+      card_note?: string
+    }
   }
 }

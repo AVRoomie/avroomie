@@ -74,9 +74,10 @@ describe('mic pods', () => {
 })
 
 describe('recommend with the real catalog', () => {
-  it('a 16-seat MTR room gets all three large-room bars', () => {
+  it('a 16-seat MTR room gets all four large-room bars', () => {
     const { recommended } = recommend(PRODUCTS, largeMtr)
     expect(recommended.map((r) => r.product.id).sort()).toEqual([
+      'logitech-rally-bar-2',
       'logitech-rally-bar-tap-ip',
       'poly-studio-x72',
       'yealink-meetingbar-a50',

@@ -9,6 +9,11 @@
     "page": "https://www.logitech.com/en-us/business/shop/p/rallybarmini",
     "credit": "Logitech"
   },
+  "logitech-rally-bar-2": {
+    "src": "https://resource.logitech.com/w_900,c_limit,q_auto,f_png/d_transparent.gif/content/dam/logitech/en/products/video-conferencing/rally-bar-2/gallery/rally-bar2-video-bar-graphite-gallery1.png",
+    "page": "https://www.logitech.com/en-us/products/video-conferencing/room-solutions/rally-bar-2.html",
+    "credit": "Logitech"
+  },
   "logitech-rally-bar-tap-ip": {
     "src": "https://resource.logitech.com/w_900,c_limit,q_auto,f_png/d_transparent.gif/content/dam/logitech/en/products/video-conferencing/rally-bar/buy/2026/gallery/rally-bar-front-angle-graphite-gallery-1.png",
     "page": "https://www.logitech.com/en-us/business/shop/p/rallybar",
