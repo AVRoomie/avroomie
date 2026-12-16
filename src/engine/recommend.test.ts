@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { PRODUCTS } from '../catalog'
 import type { Product } from '../catalog/types'
 import { planRoom } from './layout'
-import { hardFailures, micPodsNeeded, recommend } from './recommend'
+import { explain, hardFailures, micPodsNeeded, recommend } from './recommend'
 
 const largeMtr = { plan: planRoom({ seats: 16, displays: 1, mode: 'MTR' })!, mode: 'MTR' as const, displays: 1 as const }
 
@@ -106,5 +106,30 @@ describe('recommend with the real catalog', () => {
   it('lists a device that is both controller and table USB-C only once', () => {
     const yealink = recommend(PRODUCTS, largeMtr).recommended.find((r) => r.product.id === 'yealink-meetingbar-a50')!
     expect(yealink.addOns.filter((a) => a.item.includes('CTP25'))).toHaveLength(1)
+  })
+})
+
+describe('Teams Rooms certification end date (task B2)', () => {
+  const plan = planRoom({ seats: 4, displays: 1, mode: 'MTR' })!
+  const base = PRODUCTS.find((p) => p.id === 'logitech-rally-bar-mini')!
+  const expired = { ...base, id: 'fixture-expired', mtr_certification: { ...base.mtr_certification!, cert_end_date: '2026-09-03' } }
+  const warn = (r: ReturnType<typeof explain>) => r.notes.find((n) => n.text.startsWith('Microsoft Teams Rooms certification'))
+
+  it('warns in MTR mode when certification has ended, and lowers the score', () => {
+    const r = explain(expired, { plan, mode: 'MTR', displays: 1 }, { today: '2026-12-16' })
+    expect(warn(r)?.tone).toBe('warn')
+    expect(warn(r)?.text).toContain('ended on September 3, 2026')
+    const current = explain(base, { plan, mode: 'MTR', displays: 1 }, { today: '2026-12-16' })
+    expect(r.score).toBeLessThan(current.score)
+  })
+
+  it('stays quiet in BYOD mode, and while certification is current', () => {
+    expect(warn(explain(expired, { plan, mode: 'BYOD', displays: 1 }, { today: '2026-12-16' }))).toBeUndefined()
+    expect(warn(explain(base, { plan, mode: 'MTR', displays: 1 }, { today: '2026-12-16' }))).toBeUndefined()
+  })
+
+  it('Rally Bar Huddle (Android 11) is flagged, with re-certification pending', () => {
+    const huddle = PRODUCTS.find((p) => p.id === 'logitech-rally-bar-huddle')!
+    expect(warn(explain(huddle, { plan, mode: 'MTR', displays: 1 }, { today: '2026-12-16' }))?.text).toMatch(/re-certification as pending/)
   })
 })

@@ -16,6 +16,17 @@ export interface TableOption {
   display_side?: { to_bar: string[]; power: string; wiring_diagram?: string }
 }
 
+/** Microsoft Teams Rooms on Android certification, from Microsoft's certified-devices list. */
+export interface MtrCertification {
+  android_certified: boolean | null
+  android_version: number | null
+  /** YYYY-MM-DD */
+  cert_end_date: string | null
+  notes?: string
+  source: string
+  verified: string | null
+}
+
 export interface Product {
   id: string
   brand: string
@@ -35,6 +46,7 @@ export interface Product {
     mtr_compute: string | null
   }
   power?: { bar: string | null; controller: string | null }
+  mtr_certification?: MtrCertification
   displays: {
     max_in_byod: number | null
     max_in_mtr: number | null

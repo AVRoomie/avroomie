@@ -232,5 +232,14 @@
   },
   "where_to_buy": {
     "partner_locator": "https://www.logitech.com/en-nz/resellers/find-a-reseller.html?businessType=vc"
+  },
+  "mtr_certification": {
+    "android_certified": true,
+    "android_version": 12,
+    "cert_end_date": "2028-08-15",
+    "notes": "Logitech Rally Bar (VR0019), CollabOS-2.0.23; Tap IP (VR0029) also certified to 2028-08-15.",
+    "source": "https://learn.microsoft.com/en-us/microsoftteams/devices/certified-hardware-android",
+    "end_dates_source": "https://learn.microsoft.com/en-us/microsoftteams/devices/android-version-support",
+    "verified": "2026-12-16"
   }
 }

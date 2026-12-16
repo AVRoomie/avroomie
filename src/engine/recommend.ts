@@ -223,6 +223,20 @@ const lowerFirst = (s: string) => (/^[A-Z]{2}/.test(s) ? s : s.charAt(0).toLower
 export interface ExplainOptions {
   /** Pod count the user picked; omitted = use the recommended count. */
   micPods?: number
+  /** Today as YYYY-MM-DD, for date checks (tests pass a fixed day). */
+  today?: string
+}
+
+/** "2026-09-03" → "September 3, 2026" */
+export const longDate = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+
+/** A Teams Rooms certification that has ended, as a warning; undefined while it is current or unknown. */
+export function mtrCertificationWarning(p: Product, today = new Date().toISOString().slice(0, 10)): string | undefined {
+  const end = p.mtr_certification?.cert_end_date
+  if (!end || end >= today) return undefined
+  const pending = /re-certification is pending/i.test(p.mtr_certification?.notes ?? '') ? ' Microsoft lists re-certification as pending.' : ''
+  return `Microsoft Teams Rooms certification for this device ended on ${longDate(end)}.${pending} Check Microsoft's certified-devices list before buying.`
 }
 
 export function explain(p: Product, input: RecommendInput, opts: ExplainOptions = {}): Recommendation {
@@ -301,6 +315,8 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
       tone: 'ok',
       text: p.modes.mtr_compute === 'appliance' ? 'Runs Teams Rooms on the bar, no PC needed' : 'Teams Rooms needs a separate PC',
     })
+    const certWarning = mtrCertificationWarning(p, opts.today)
+    if (certWarning) notes.push({ aspect: 'platform', tone: 'warn', text: certWarning, impact: -25 })
     const ctl = p.companions.controller
     if (ctl.model && !ctl.included) {
       addOns.push({
