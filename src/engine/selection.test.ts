@@ -206,3 +206,24 @@ describe('card wording (tasks A5, A6, B1, B3)', () => {
     }
   })
 })
+
+describe('bar mount per product', () => {
+  const plan = planRoom({ seats: 8, displays: 1, mode: 'BYOD' })!
+  const mountLine = (id: string) => {
+    const p = byId(id)
+    const r = explain(p, { plan, mode: 'BYOD', displays: 1 })
+    return buildBom(r, plan, 'BYOD', 1).find((l) => l.category === 'Mounting' && l.refs === 'VB-01')!
+  }
+
+  it('Yealink A50 ships with its wall mount: listed as included', () => {
+    expect(mountLine('yealink-meetingbar-a50')).toMatchObject({ section: 'Included with equipment', basis: 'catalog' })
+  })
+
+  it('Rally Bar Mini has no mount in the box: AV buys one', () => {
+    expect(mountLine('logitech-rally-bar-mini')).toMatchObject({ section: 'AV equipment', item: 'Rally Bar Mini wall mount' })
+  })
+
+  it('Poly X52 has only a monitor clamp: the wall mount is bought, and the line says so', () => {
+    expect(mountLine('poly-studio-x52').purpose).toMatch(/^Sold separately \(the box has a monitor clamp only\)/)
+  })
+})

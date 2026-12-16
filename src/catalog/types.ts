@@ -57,6 +57,8 @@ export interface Product {
   }
   power?: { bar: string | null; controller: string | null }
   mtr_certification?: MtrCertification
+  /** What mounting ships with the bar. Differs per product: some include a wall mount, some only a clamp. */
+  bar_mount?: { wall_mount_included: boolean | null; in_box: string | null; notes?: string; source: string; verified: string | null }
   /** Manufacturer page listing the ports, domains and services the device needs (task D5). */
   network_requirements?: { url: string; title: string; verified: string | null }
   dimensions?: { height_in: number | null; width_in: number | null; depth_in: number | null; mount_offset_in: number | null; source: string }

@@ -311,5 +311,12 @@
     "url": "https://hub.sync.logitech.com/collabosguides/post/2-4-firewall-settings-YnFcJ7VJHmUXHZO",
     "title": "Logitech CollabOS firewall settings",
     "verified": "2026-12-16"
+  },
+  "bar_mount": {
+    "wall_mount_included": false,
+    "in_box": null,
+    "notes": "Rally Bar datasheet (July 2025): 'use optional accessories on the wall, table, or display'. Mount sold separately.",
+    "source": "https://www.logitech.com/content/dam/logitech/en_us/video-collaboration/pdf/rallybar.pdf",
+    "verified": "2026-12-16"
   }
 }

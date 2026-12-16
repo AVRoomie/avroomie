@@ -201,5 +201,12 @@
     "url": "https://hub.sync.logitech.com/collabosguides/post/2-4-firewall-settings-YnFcJ7VJHmUXHZO",
     "title": "Logitech CollabOS firewall settings",
     "verified": "2026-12-16"
+  },
+  "bar_mount": {
+    "wall_mount_included": true,
+    "in_box": "Multi-Mount",
+    "notes": "Rally Bar Huddle datasheet (June 2023), in the box: 'Multi-Mount'.",
+    "source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rallybar-huddle-datasheet.pdf",
+    "verified": "2026-12-16"
   }
 }

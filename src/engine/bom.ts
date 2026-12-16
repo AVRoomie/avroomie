@@ -65,14 +65,30 @@ export function buildBom(r: Recommendation, plan: RoomPlan, mode: Mode, displays
     purpose: `Bottom of display ${s.elevation.displayBottomAffIn}" AFF (AV-201); rated for the display weight`,
     basis: 'note',
   })
-  equip({
-    category: 'Mounting',
-    item: `${p.model} mount`,
-    qty: 1,
-    refs: 'VB-01',
-    purpose: `Sold separately; pick from the manufacturer's mounting options. Below the display, lens ${s.elevation.lensAffIn}" AFF.`,
-    basis: 'note',
-  })
+  // Bar mount: in the box for some bars, sold separately for others (per product, from the datasheet's box contents)
+  const mount = p.bar_mount
+  const where = `Below the display, lens ${s.elevation.lensAffIn}" AFF.`
+  if (mount?.wall_mount_included) {
+    lines.push({
+      section: 'Included with equipment',
+      category: 'Mounting',
+      item: `${p.model} ${mount.in_box ?? 'wall mount'}`,
+      qty: 1,
+      refs: 'VB-01',
+      purpose: `In the box with the bar. ${where}`,
+      suppliedBy: 'Included',
+      basis: 'catalog',
+    })
+  } else {
+    equip({
+      category: 'Mounting',
+      item: `${p.model} wall mount`,
+      qty: 1,
+      refs: 'VB-01',
+      purpose: `Sold separately${mount?.in_box ? ` (the box has a ${mount.in_box.toLowerCase()} only)` : ''}; pick from ${p.brand}'s mounting options. ${where}`,
+      basis: mount ? 'catalog' : 'note',
+    })
+  }
 
   if (r.micPods.chosen > 0) {
     equip({

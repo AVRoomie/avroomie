@@ -180,5 +180,12 @@
     "url": "https://support.yealink.com/docs/yealink-management-cloud-service-ymcs/network-requirements/3a94e8bc2689402bb801d0cc613e9230",
     "title": "Yealink YMCS network requirements",
     "verified": "2026-12-16"
+  },
+  "bar_mount": {
+    "wall_mount_included": true,
+    "in_box": "Wall mount + TV clip mount",
+    "notes": "A40 datasheet, in the box: 'TV-Clip Mount x1 • Wall Mount x1'.",
+    "source": "https://www.yealink.com/website-service/download/MeetingBar-A40-Datasheet.pdf",
+    "verified": "2026-12-16"
   }
 }

@@ -172,5 +172,12 @@
     "url": "https://info.lens.poly.com/docs/begin/ports-and-protocols",
     "title": "HP Poly Lens ports and protocols",
     "verified": "2026-12-16"
+  },
+  "bar_mount": {
+    "wall_mount_included": false,
+    "in_box": "Display clamp",
+    "notes": "Product brief, in the box: 'Display Clamp'; no wall mount. Wall mount sold separately.",
+    "source": "https://h20195.www2.hp.com/v2/GetDocument.aspx?docname=c09121522",
+    "verified": "2026-12-16"
   }
 }

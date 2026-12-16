@@ -182,5 +182,12 @@
     "url": "https://support.yealink.com/docs/yealink-management-cloud-service-ymcs/network-requirements/3a94e8bc2689402bb801d0cc613e9230",
     "title": "Yealink YMCS network requirements",
     "verified": "2026-12-16"
+  },
+  "bar_mount": {
+    "wall_mount_included": true,
+    "in_box": "Wall mount (VB-WallMount-02)",
+    "notes": "A50 datasheet: 'Wall mount (VB-WallMount-02)' in the package; table mount sold separately.",
+    "source": "https://support.yealink.com/docs/a50/yealink-meetingbar-a50-datasheet/60c2923051984ed5af21e60295a7651b",
+    "verified": "2026-12-16"
   }
 }
