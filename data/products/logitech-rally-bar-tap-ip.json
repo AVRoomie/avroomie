@@ -21,10 +21,16 @@
     ],
     "max_seats": 20,
     "max_room_length_ft": null,
-    "mic_pickup_range_ft": 15,
+    "mic_pickup_range_ft": 23,
     "source": "https://www.logitech.com/en-nz/products/video-conferencing/room-solutions/rallybar-tapip.991-000425.html",
-    "notes": "max_seats from product page ('up to 20 people'); pickup range 4.5 m (15 ft) from datasheet. No max room dimensions published.",
-    "verified": "2026-12-11"
+    "notes": "max_seats from product page ('up to 20 people'). Pickup range from the current Rally Bar datasheet (published July 2025): 'Pickup Range: 23 ft (7 m)'. An older datasheet said 4.5 m (15 ft); replaced 2026-12-16 (task A3).",
+    "verified": "2026-12-16",
+    "previous": {
+      "mic_pickup_range_ft": 15,
+      "notes": "max_seats from product page ('up to 20 people'); pickup range 4.5 m (15 ft) from datasheet. No max room dimensions published.",
+      "verified": "2026-12-11"
+    },
+    "range_source": "https://www.logitech.com/content/dam/logitech/en_us/video-collaboration/pdf/rallybar.pdf"
   },
   "modes": {
     "byod": true,
@@ -150,7 +156,8 @@
         "by": "Project owner (AV field experience)",
         "date": "2026-12-11",
         "note": "Rally Bar: max 2 Mic Pod Hubs. Pod limit stays at 3 per earlier field confirmation."
-      }
+      },
+      "generation": 1
     },
     "controller": {
       "model": "Logitech Tap IP",
@@ -240,6 +247,29 @@
     "notes": "Logitech Rally Bar (VR0019), CollabOS-2.0.23; Tap IP (VR0029) also certified to 2028-08-15.",
     "source": "https://learn.microsoft.com/en-us/microsoftteams/devices/certified-hardware-android",
     "end_dates_source": "https://learn.microsoft.com/en-us/microsoftteams/devices/android-version-support",
+    "verified": "2026-12-16"
+  },
+  "compatible_accessories": {
+    "value": [
+      {
+        "model": "Rally Mic Pod",
+        "generation": 1
+      },
+      {
+        "model": "Rally Mic Pod Hub",
+        "generation": 1
+      },
+      {
+        "model": "Rally Mic Pod Extension Cable",
+        "generation": 1
+      },
+      {
+        "model": "Rally Mic Pod CAT Coupler",
+        "generation": 1
+      }
+    ],
+    "notes": "First-generation Rally mic accessories (datasheets above). Rally Mic Pod 2 manual: 'It is not compatible with Rally Plus, Rally Bar, or Rally Bar Mini.'",
+    "source": "https://hub.sync.logitech.com/rally-mic-pod2/post/logitech-rally-mic-pod-2-manual-kOEgmTW9lGBIftJ",
     "verified": "2026-12-16"
   }
 }

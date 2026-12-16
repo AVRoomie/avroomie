@@ -231,6 +231,14 @@ export interface ExplainOptions {
 export const longDate = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 
+/** Is the bar's listed mic accessory on its own compatibility list? True when the bar has no list (nothing to check). */
+export function micPodCompatible(p: Product): boolean {
+  const pod = p.companions.mic_pods
+  const list = p.compatible_accessories?.value
+  if (!list || !pod.model) return true
+  return list.some((a) => a.model === pod.model && (a.generation === undefined || pod.generation === undefined || a.generation === pod.generation))
+}
+
 /** A Teams Rooms certification that has ended, as a warning; undefined while it is current or unknown. */
 export function mtrCertificationWarning(p: Product, today = new Date().toISOString().slice(0, 10)): string | undefined {
   const end = p.mtr_certification?.cert_end_date
@@ -273,7 +281,12 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
   // Mic pods
   const pod = p.companions.mic_pods
   const needed = micPodsNeeded(p, plan)
-  const supported = pod.supported === true
+  const compatible = micPodCompatible(p)
+  if (!compatible) {
+    const gen = pod.generation ? ` (generation ${pod.generation})` : ''
+    notes.push({ aspect: 'pods', tone: 'warn', text: `${pod.model}${gen} is not compatible with ${p.model}; use a mic from its accessory list`, impact: -40 })
+  }
+  const supported = pod.supported === true && compatible
   const pickerMax = supported ? (pod.max ?? 1) : 0
   if (needed > 0) {
     if (supported && pod.max !== null && needed > pod.max) {

@@ -25,7 +25,8 @@
     "mic_pickup_range_ft": 23,
     "source": "datasheet",
     "notes": "'All-in-one video bar for huddle and small rooms'; 'Pickup Range: Up to 23 ft (7m)'.",
-    "verified": "2026-12-11"
+    "verified": "2026-12-16",
+    "range_source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rallybar-huddle-datasheet.pdf"
   },
   "modes": {
     "byod": true,

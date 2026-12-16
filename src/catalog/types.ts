@@ -47,6 +47,8 @@ export interface Product {
   }
   power?: { bar: string | null; controller: string | null }
   mtr_certification?: MtrCertification
+  /** Accessories the manufacturer lists for this bar. When present, the engine only adds mics that are on it. */
+  compatible_accessories?: { value: { model: string; generation?: number }[]; source: string; verified: string | null }
   displays: {
     max_in_byod: number | null
     max_in_mtr: number | null
@@ -66,6 +68,8 @@ export interface Product {
       cat_coupler?: { model: string; part_number: string; max_run_ft: number; cable: string }
       topology?: string
       part_number?: string
+      /** Accessory generation (Rally Mic Pod = 1, Rally Mic Pod 2 = 2): generations don't mix. */
+      generation?: number
       /** Another part the mics need, named by the manufacturer (e.g. an audio bridge); no part number unless published. */
       requires?: string
     }

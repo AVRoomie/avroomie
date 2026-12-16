@@ -26,12 +26,13 @@
     "mic_pickup_range_ft": 26,
     "source": "datasheet",
     "notes": "Datasheet title: 'for Medium to Large Rooms'; but its kit table labels both kits 'Small to Medium Meeting Room'. Pickup: '8-meter premium pickup range, 10-meter effective' (26 ft = 8 m premium, used here). No seat count published.",
-    "verified": "2026-12-11",
+    "verified": "2026-12-16",
     "field_note": {
       "by": "Project owner (AV field experience)",
       "date": "2026-12-11",
       "note": "Treat as medium-to-large; the datasheet's 'Small to Medium' kit label is not used."
-    }
+    },
+    "range_source": "https://support.yealink.com/docs/a50/yealink-meetingbar-a50-datasheet/60c2923051984ed5af21e60295a7651b"
   },
   "modes": {
     "byod": true,

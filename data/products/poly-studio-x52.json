@@ -105,7 +105,8 @@
         "notes": "'Input for optional expansion microphone' (one input listed); maximum count not stated.",
         "source": "datasheet_2023",
         "verified": "2026-12-11"
-      }
+      },
+      "generation": 1
     },
     "controller": {
       "model": "Poly TC10",
@@ -153,6 +154,17 @@
     "notes": "Poly Studio X52, 5.0.0.418601.",
     "source": "https://learn.microsoft.com/en-us/microsoftteams/devices/certified-hardware-android",
     "end_dates_source": "https://learn.microsoft.com/en-us/microsoftteams/devices/android-version-support",
+    "verified": "2026-12-16"
+  },
+  "compatible_accessories": {
+    "value": [
+      {
+        "model": "HP Poly Studio A2 Table Microphone",
+        "generation": 1
+      }
+    ],
+    "notes": "E360 page footnote 1 lists Studio A2 support per bar.",
+    "source": "https://www.hp.com/us-en/poly/video-conferencing/cameras-and-accessories/studio-e360.html",
     "verified": "2026-12-16"
   }
 }

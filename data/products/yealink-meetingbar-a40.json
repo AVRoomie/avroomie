@@ -24,8 +24,9 @@
     "max_room_length_ft": null,
     "mic_pickup_range_ft": 13,
     "source": "datasheet",
-    "notes": "'for Small to Medium Rooms'. Pickup: '6-meter pickup distance, 4-meter high-quality pickup distance' (13 ft = 4 m high-quality, used here, matching how A50 uses its premium range).",
-    "verified": "2026-12-11"
+    "notes": "'for Small to Medium Rooms'. Pickup: '6-meter pickup distance, 4-meter high-quality pickup distance' (13 ft = 4 m high-quality, used here, matching how A50 uses its premium range). Re-checked 2026-12-16 (task A4): the datasheet and product page both say 6 m pickup, 4 m high-quality; the 4.5 m on Yealink's Android solutions page belongs to the MeetingBar A10, not the A40.",
+    "verified": "2026-12-16",
+    "range_source": "https://www.yealink.com/website-service/download/MeetingBar-A40-Datasheet.pdf"
   },
   "modes": {
     "byod": true,
