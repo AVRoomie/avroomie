@@ -1,6 +1,6 @@
 // Recommendation engine (spec §7): filter → score → explain. Pure logic, no UI imports.
 // Rule: a null catalog value is "not confirmed" and never counts as supported.
-import { cameraFrame } from './camera'
+import { cameraFrame, seatPoints } from './camera'
 import { len, type Units } from './units'
 import type { Product, TableOption } from '../catalog/types'
 import { tableConnFt, type Mode, type RoomPlan } from './layout'
@@ -177,11 +177,32 @@ export function roomSizeIssues(p: Product, plan: RoomPlan, units: Units = 'ft'):
 const MAX_PODS_TO_TRY = 8
 
 /**
+ * AVRoomie design rule, not a manufacturer figure (site review 2): manufacturer mic ranges are best-case, so a seat
+ * counts as covered only within this share of the rated range. Reflective rooms (glass, hard floor, high ceiling)
+ * use the tighter value.
+ */
+export const MIC_DESIGN_MARGIN = 0.85
+export const MIC_DESIGN_MARGIN_REFLECTIVE = 0.75
+export const micMargin = (surfaces: Surface[] = []) => (surfaces.length ? MIC_DESIGN_MARGIN_REFLECTIVE : MIC_DESIGN_MARGIN)
+
+/**
+ * Every seat is covered by the bar (distance from the display wall within margin × bar range) or by the nearest pod
+ * (straight-line distance from the pod to the seat within margin × pod range). Seats from camera.ts seatPoints.
+ */
+export function seatsCovered(plan: RoomPlan, barRangeFt: number, podRangeFt: number | null, podYs: number[], margin: number): boolean {
+  return seatPoints(plan).every(
+    (s) =>
+      s.yFt <= barRangeFt * margin ||
+      (podRangeFt !== null && podYs.some((y) => Math.hypot(s.xFt, s.yFt - y) <= podRangeFt * margin)),
+  )
+}
+
+/**
  * How many extra mic pods reach the farthest seat (0 if the bar's own mics reach).
  * Uses the pod's own published range when known; otherwise assumes each pod covers about as far
  * as the bar does (an estimate, flagged in the notes).
  */
-export function micPodsNeeded(p: Product, plan: RoomPlan): number {
+export function micPodsNeeded(p: Product, plan: RoomPlan, margin = MIC_DESIGN_MARGIN): number {
   const range = p.coverage.mic_pickup_range_ft
   const distance = farthestSeatFt(plan)
   // Bars rated by headcount (Cisco Room Bar: 5 people): over the limit, one external mic. The maximum
@@ -189,13 +210,12 @@ export function micPodsNeeded(p: Product, plan: RoomPlan): number {
   const seatLimit = p.coverage.builtin_mic_max_seats
   if (seatLimit != null) return plan.seats.value > seatLimit ? 1 : 0
   if (range === null) return plan.micPods // unknown range: fall back to the tier default
-  if (distance <= range) return 0
+  if (distance <= range * margin) return 0
   const podRange = p.companions.mic_pods.pickup_range_ft ?? range
-  // Smallest count whose real table positions reach the farthest seat. It may exceed the product's maximum;
-  // explain() turns that into a warning.
+  // Smallest count whose real table positions cover every seat, with the same margin. It may exceed the
+  // product's maximum; explain() turns that into a warning.
   for (let n = 1; n < MAX_PODS_TO_TRY; n++) {
-    const last = podPositions(n, plan, p.companions.mic_pods.placement)[n - 1]
-    if (last + podRange >= distance) return n
+    if (seatsCovered(plan, range, podRange, podPositions(n, plan, p.companions.mic_pods.placement), margin)) return n
   }
   return MAX_PODS_TO_TRY
 }
@@ -232,7 +252,7 @@ export function podPositions(count: number, plan: RoomPlan, limits?: { first_max
   return group(ideal) // table too short to keep everything apart
 }
 
-export function coverageFor(p: Product, plan: RoomPlan, pods: number): Coverage {
+export function coverageFor(p: Product, plan: RoomPlan, pods: number, margin = MIC_DESIGN_MARGIN): Coverage {
   const barRangeFt = p.coverage.mic_pickup_range_ft
   const podRangeFt = p.companions.mic_pods.pickup_range_ft ?? null
   const farthest = farthestSeatFt(plan)
@@ -250,7 +270,9 @@ export function coverageFor(p: Product, plan: RoomPlan, pods: number): Coverage 
     farthestSeatFt: farthest,
     podPositionsFt: positions,
     reachFt,
-    coversTable: bySeats ?? (reachFt === null ? null : reachFt >= farthest),
+    coversTable:
+      bySeats ??
+      (barRangeFt === null || (pods > 0 && podRangeFt === null) ? null : seatsCovered(plan, barRangeFt, podRangeFt, positions, margin)),
     seatLimit,
     cameraHfovDeg: p.camera?.hfov_deg ?? null,
   }
@@ -344,10 +366,21 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
       text: `Bar mics rated for up to ${seatLimit} people${range ? ` within ${len(range, input.units)}` : ''}${fits ? '' : `: add a ${p.brand} external mic (added to this setup)`}`,
     })
   } else if (range !== null) {
+    // Margin shown like the camera check; the pass mark is AVRoomie's design rule (see MIC_DESIGN_MARGIN)
+    const margin = micMargin(input.surfaces)
+    const passes = distance <= range * margin
+    const spare = range - distance
+    const marginText = spare >= 0 ? `${len(Math.round(spare), input.units)} margin` : `${len(Math.round(-spare), input.units)} short`
     notes.push({
       aspect: 'mics',
-      tone: distance <= range ? 'ok' : 'warn',
-      text: `Bar mics reach ${len(range, input.units)}; farthest seat ≈ ${len(distance, input.units)}${distance <= range ? '' : ': add extra mics to cover the far end'}`,
+      tone: passes ? 'ok' : 'warn',
+      text: `Bar mics reach ${len(range, input.units)}; farthest seat ≈ ${len(distance, input.units)} (${marginText})${
+        passes
+          ? ''
+          : distance <= range
+            ? `: AVRoomie's design rule keeps seats within ${Math.round(margin * 100)}% of the rated range (manufacturer ranges are best-case), so add extra mics`
+            : ': add extra mics to cover the far end'
+      }`,
     })
   } else {
     notes.push({ aspect: 'mics', tone: 'warn', text: `Mic pickup range not published: confirm with ${p.brand} or your integrator` })
@@ -368,7 +401,7 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
 
   // Mic pods
   const pod = p.companions.mic_pods
-  const needed = micPodsNeeded(p, plan)
+  const needed = micPodsNeeded(p, plan, micMargin(input.surfaces))
   const compatible = micPodCompatible(p)
   if (!compatible) {
     const gen = pod.generation ? ` (generation ${pod.generation})` : ''
@@ -553,7 +586,7 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
       pickerMax,
       maxUnknown: supported && pod.max === null,
     },
-    coverage: coverageFor(p, plan, chosen),
+    coverage: coverageFor(p, plan, chosen, micMargin(input.surfaces)),
   }
 }
 

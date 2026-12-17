@@ -4,7 +4,7 @@ import { CHANGELOG } from './changelog'
 import { HEAD_FROM_TABLE_FT } from './engine/camera'
 import { STANDARD_SIZES_IN, VIEWING_RATIO } from './engine/display'
 import { ASSUMPTIONS, TIERS } from './engine/layout'
-import { STALE_AFTER_DAYS } from './engine/recommend'
+import { MIC_DESIGN_MARGIN, MIC_DESIGN_MARGIN_REFLECTIVE, STALE_AFTER_DAYS } from './engine/recommend'
 
 const REPO = 'https://github.com/AVRoomie/avroomie'
 
@@ -66,9 +66,11 @@ export function About() {
 
         <h2>Mic coverage</h2>
         <p>
-          The bar's published pickup range is compared with the farthest seat (the far end of the table). When it falls short,
-          the planner adds the fewest extra mics, placed along the table within the manufacturer's spacing rules, that reach
-          the last seat. Some bars are rated by headcount instead of distance (Cisco Room Bar: 5 people); for those the
+          Manufacturer mic ranges are best-case, so AVRoomie applies its own design rule: a seat counts as covered only within{' '}
+          {Math.round(MIC_DESIGN_MARGIN * 100)}% of the rated range ({Math.round(MIC_DESIGN_MARGIN_REFLECTIVE * 100)}% when you tick
+          glass walls, a hard floor or a high ceiling). When the far end of the table is beyond that, the planner adds the fewest
+          extra mics, placed along the table within the manufacturer's spacing rules, that bring every seat within the same share
+          of the bar's or the nearest mic's range. Each card shows the margin. Some bars are rated by headcount instead of distance (Cisco Room Bar: 5 people); for those the
           headcount is the limit. Glass, hard floors and high ceilings reduce effective pickup, but no manufacturer publishes
           by how much, so the planner only notes it.
         </p>

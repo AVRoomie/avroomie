@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { PRODUCTS } from '../catalog'
 import type { Product } from '../catalog/types'
 import { planRoom } from './layout'
-import { explain, hardFailures, micPodsNeeded, recommend, specsVerified, warningCount, type Surface } from './recommend'
+import { explain, farthestSeatFt, hardFailures, MIC_DESIGN_MARGIN, micPodsNeeded, podPositions, recommend, seatsCovered, specsVerified, warningCount, type Surface } from './recommend'
 
 const largeMtr = { plan: planRoom({ seats: 16, displays: 1, mode: 'MTR' })!, mode: 'MTR' as const, displays: 1 as const }
 
@@ -288,5 +288,49 @@ describe('room surfaces note (site review)', () => {
     expect(n.text).toMatch(/^Glass walls and hard floor reflect sound/)
     expect(n.text).not.toMatch(/\d+ ?%/)
     expect(n.impact).toBeUndefined()
+  })
+})
+
+describe('mic design margin (site review 2)', () => {
+  const room = (seats: number, mode: 'MTR' | 'BYOD' = 'MTR') => {
+    const plan = planRoom({ seats, displays: 1, mode })!
+    return { plan, mode, displays: 1 as const }
+  }
+  // A bar whose rated range is exactly the farthest seat: passes on paper, fails the design rule
+  const exactly = (seats: number) => {
+    const input = room(seats)
+    const rally = PRODUCTS.find((p) => p.id === 'logitech-rally-bar-tap-ip')!
+    const p = { ...rally, coverage: { ...rally.coverage, mic_pickup_range_ft: farthestSeatFt(input.plan) } }
+    return explain(p, input)
+  }
+
+  it("a farthest seat equal to the rated range gets a '!' and one pod, labelled as AVRoomie's rule", () => {
+    const r = exactly(8)
+    const mics = r.notes.find((n) => n.aspect === 'mics')!
+    expect(mics.tone).toBe('warn')
+    expect(mics.text).toContain('(0 ft margin)')
+    expect(mics.text).toContain("AVRoomie's design rule keeps seats within 85% of the rated range")
+    expect(r.micPods.recommended).toBe(1)
+  })
+
+  it('shows the margin when the bar passes', () => {
+    const r = explain(PRODUCTS.find((p) => p.id === 'yealink-meetingbar-a50')!, room(8))
+    expect(r.notes.find((n) => n.aspect === 'mics')).toMatchObject({ tone: 'ok', text: 'Bar mics reach 26 ft; farthest seat ≈ 15 ft (11 ft margin)' })
+  })
+
+  it('14-seat Rally Bar (23 ft vs 23 ft) is no longer "nothing to check"', () => {
+    const r = explain(PRODUCTS.find((p) => p.id === 'logitech-rally-bar-tap-ip')!, room(14))
+    expect(warningCount(r)).toBeGreaterThan(0)
+    expect(r.micPods.recommended).toBeGreaterThan(0)
+    expect(r.coverage.coversTable).toBe(true)
+  })
+
+  it('pods: every seat is within the margin of the bar or the nearest pod', () => {
+    const { plan } = room(14)
+    const rally = PRODUCTS.find((p) => p.id === 'logitech-rally-bar-tap-ip')!
+    const n = micPodsNeeded(rally, plan)
+    const pods = podPositions(n, plan, rally.companions.mic_pods.placement)
+    expect(seatsCovered(plan, 23, 7.5, pods, MIC_DESIGN_MARGIN)).toBe(true)
+    expect(seatsCovered(plan, 23, 7.5, podPositions(n - 1, plan, rally.companions.mic_pods.placement), MIC_DESIGN_MARGIN)).toBe(false)
   })
 })
