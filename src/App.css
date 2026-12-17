@@ -41,6 +41,9 @@
   letter-spacing: -0.02em;
   color: var(--ink);
 }
+a.brand {
+  text-decoration: none;
+}
 .brand span {
   color: var(--accent);
 }

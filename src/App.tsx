@@ -138,9 +138,9 @@ function App() {
   return (
     <div className="app">
       <header className="top">
-        <div className="brand">
+        <a className="brand" href={import.meta.env.BASE_URL} title="Start over" aria-label="AVRoomie home: start a new plan">
           AV<span>Roomie</span>
-        </div>
+        </a>
         <p className="tagline">Brand-neutral conference room planner</p>
         <a className="about-link" href="?view=about">
           How it works
@@ -216,6 +216,11 @@ function App() {
               camera)
             </label>
           </div>
+          <p className="hint">
+            {surfaces.length || windows
+              ? 'Added to every recommended video bar card below: look for the "i" and "!" notes on mic range and camera.'
+              : 'Tick what applies: each one adds a note to every recommended video bar card below (mic range, camera).'}
+          </p>
 
           {selected && <MicPicker selected={selected} onPods={setPods} units={units} />}
         </section>
