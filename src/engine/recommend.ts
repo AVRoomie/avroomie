@@ -117,7 +117,7 @@ export function surfacesNote(surfaces: Surface[] = []): Note | null {
   return {
     aspect: 'mics',
     tone: 'info',
-    text: `${named.charAt(0).toUpperCase()}${named.slice(1)} reflect sound, so voices pick up less clearly than the published mic range suggests. Leave margin on the far seats or add acoustic treatment (manufacturers publish no reduction factor)`,
+    text: `${named.charAt(0).toUpperCase()}${named.slice(1)} reflect sound, so voices pick up less clearly than the published mic range suggests. AVRoomie tightens its design rule to ${Math.round(MIC_DESIGN_MARGIN_REFLECTIVE * 100)}% of the rated range (from ${Math.round(MIC_DESIGN_MARGIN * 100)}%); acoustic treatment helps too. Manufacturers publish no reduction factor`,
   }
 }
 

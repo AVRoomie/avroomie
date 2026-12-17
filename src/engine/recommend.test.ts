@@ -286,7 +286,8 @@ describe('room surfaces note (site review)', () => {
     const n = notes(['glass', 'hard-floor'])!.find((x) => /reflect sound/.test(x.text))!
     expect(n).toMatchObject({ tone: 'info', aspect: 'mics' })
     expect(n.text).toMatch(/^Glass walls and hard floor reflect sound/)
-    expect(n.text).not.toMatch(/\d+ ?%/)
+    expect(n.text).toContain('AVRoomie tightens its design rule to 75% of the rated range (from 85%)')
+    expect(n.text).not.toMatch(/reduc\w*( by)? \d|\d+ ?% (less|lower|shorter)/) // the margin is AVRoomie's rule, never a claimed loss
     expect(n.impact).toBeUndefined()
   })
 })
@@ -332,5 +333,18 @@ describe('mic design margin (site review 2)', () => {
     const pods = podPositions(n, plan, rally.companions.mic_pods.placement)
     expect(seatsCovered(plan, 23, 7.5, pods, MIC_DESIGN_MARGIN)).toBe(true)
     expect(seatsCovered(plan, 23, 7.5, podPositions(n - 1, plan, rally.companions.mic_pods.placement), MIC_DESIGN_MARGIN)).toBe(false)
+  })
+})
+
+describe('reflective surfaces tighten the mic margin (site review 2)', () => {
+  it('A50 (26 ft) with the far seat at 20 ft: passes at 85%, needs a mic at 75%', () => {
+    const plan = planRoom({ seats: 12, displays: 1, mode: 'MTR' })!
+    const a50 = PRODUCTS.find((p) => p.id === 'yealink-meetingbar-a50')!
+    const run = (surfaces: Surface[]) => explain(a50, { plan, mode: 'MTR', displays: 1, surfaces })
+    expect(run([]).notes.find((n) => n.aspect === 'mics')!.tone).toBe('ok')
+    expect(run([]).micPods.recommended).toBe(0)
+    const glass = run(['glass'])
+    expect(glass.notes.find((n) => n.aspect === 'mics')!.text).toContain('within 75% of the rated range')
+    expect(glass.micPods.recommended).toBe(1)
   })
 })
