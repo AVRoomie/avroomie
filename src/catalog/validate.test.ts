@@ -45,3 +45,15 @@ describe('mic accessory generations (task A2)', () => {
     expect(r.micPods.chosen).toBeGreaterThan(0)
   })
 })
+
+describe('camera field of view is sourced (site review 2)', () => {
+  it('every bar has its widest published horizontal FOV (one frame), a manufacturer source URL and a verified date', () => {
+    for (const p of [...PRODUCTS]) {
+      expect(p.camera?.hfov_deg, p.id).toBeGreaterThan(0)
+      expect(p.camera?.source, p.id).toMatch(/^https:\/\/(hub\.sync\.logitech\.com|www\.logitech\.com|support\.yealink\.com|h20195\.www2\.hp\.com|www\.hp\.com|www\.cisco\.com)\//)
+      expect(p.camera?.verified, p.id).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      // Pan/tilt coverage, where published, is wider than one frame and kept apart from it
+      if (p.camera?.pan_coverage_deg) expect(p.camera.pan_coverage_deg).toBeGreaterThan(p.camera.hfov_deg!)
+    }
+  })
+})
