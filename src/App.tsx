@@ -63,6 +63,7 @@ function App() {
   const [surfaces, setSurfaces] = useState<Surface[]>(() =>
     (initial.get('surfaces') ?? '').split(',').filter((x): x is Surface => x in SURFACE_LABEL),
   )
+  const [windows, setWindows] = useState(initial.get('windows') === '1')
   const toggleSurface = (x: Surface) => setSurfaces((cur) => (cur.includes(x) ? cur.filter((y) => y !== x) : [...cur, x]))
   useReveal()
 
@@ -78,6 +79,7 @@ function App() {
   if (showAnnounced) params.set('announced', '1')
   if (units === 'm') params.set('units', 'm')
   if (surfaces.length) params.set('surfaces', surfaces.join(','))
+  if (windows) params.set('windows', '1')
   const query = params.toString()
   if (view) params.set('view', view)
   const fullQuery = params.toString()
@@ -97,7 +99,7 @@ function App() {
     mode,
     units,
   })
-  const input = plan ? { plan, mode, displays, surfaces, units } : null
+  const input = plan ? { plan, mode, displays, surfaces, windowsFacingCamera: windows, units } : null
   // Announced (not yet shipping) products join only when the user asks for them
   const catalog = showAnnounced ? [...PRODUCTS, ...ANNOUNCED] : PRODUCTS
   const recs = input ? recommend(catalog, input) : null
@@ -207,6 +209,10 @@ function App() {
                 <input type="checkbox" checked={surfaces.includes(x)} onChange={() => toggleSurface(x)} /> {SURFACE_LABEL[x]}
               </label>
             ))}
+            <label>
+              <input type="checkbox" checked={windows} onChange={(e) => setWindows(e.target.checked)} /> Windows behind the seating (facing the
+              camera)
+            </label>
           </div>
 
           {selected && <MicPicker selected={selected} onPods={setPods} units={units} />}

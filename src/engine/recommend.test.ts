@@ -367,3 +367,16 @@ describe('camera to table setback (site review 2)', () => {
     expect(planRoom({ seats: 8, displays: 1, mode: 'MTR', lengthFt: 25, widthFt: 12 })!.table.frontGapFt).toBe(5.25)
   })
 })
+
+describe('backlight (site review 2)', () => {
+  it('windows behind the seating give a "!" on every card, with the fix and Microsoft link', () => {
+    const plan = planRoom({ seats: 8, displays: 1, mode: 'MTR' })!
+    for (const r of recommend(PRODUCTS, { plan, mode: 'MTR', displays: 1, windowsFacingCamera: true }).recommended) {
+      const n = r.notes.find((x) => x.text.startsWith('Windows behind the seating'))!
+      expect(n.tone).toBe('warn')
+      expect(n.text).toContain('add shades or move the display wall')
+      expect(n.href).toContain('learn.microsoft.com')
+    }
+    expect(explain(PRODUCTS[0], { plan, mode: 'MTR', displays: 1 }).notes.some((x) => x.text.startsWith('Windows'))).toBe(false)
+  })
+})

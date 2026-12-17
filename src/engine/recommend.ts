@@ -105,6 +105,8 @@ export interface RecommendInput {
   mode: Mode
   displays: 1 | 2
   surfaces?: Surface[]
+  /** Windows behind the seating, facing the camera (backlight). */
+  windowsFacingCamera?: boolean
   /** Units for lengths in the card text (the engine still works in feet). */
   units?: Units
 }
@@ -444,6 +446,17 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
 
   const surfaces = surfacesNote(input.surfaces)
   if (surfaces) notes.push(surfaces)
+
+  // Backlight (site review 2): Microsoft says the camera and display should not point into the light
+  if (input.windowsFacingCamera) {
+    notes.push({
+      aspect: 'camera',
+      tone: 'warn',
+      text: 'Windows behind the seating face the camera, so people look dark and washed out (Microsoft): add shades or move the display wall',
+      impact: -10,
+      href: 'https://learn.microsoft.com/en-us/microsoftteams/hybrid-meetings-room-design',
+    })
+  }
 
   // Camera setback (site review 2): Microsoft puts the camera about 1.5 m from the front of the table
   const setback = cameraToTableFt(plan)
