@@ -176,6 +176,20 @@ export function buildBom(r: Recommendation, plan: RoomPlan, mode: Mode, displays
     })
   }
 
+  // Conditional: a PoE injector, only when the table data port can't power the controller (site review)
+  const ctlDrop = s.cables.find((c) => c.from.tag === 'TP-01' && c.to.tag === 'NET-01')
+  if (ctlDrop && ctl.poe_injector) {
+    equip({
+      category: 'Control',
+      item: `${ctl.poe_injector.model} (only if needed), or any 802.3af/at PoE injector`,
+      partNumber: ctl.poe_injector.part_number ?? undefined,
+      qty: 1,
+      refs: `TP-01, ${ctlDrop.id}`,
+      purpose: `Only if the table data port has no PoE: powers the ${ctl.model}. Also needs an AC outlet at the table.`,
+      basis: 'note',
+    })
+  }
+
   // Cables, from the cable schedule. Identical cables (same type and length) share one line.
   const groups = new Map<string, Cable[]>()
   for (const c of s.cables) {

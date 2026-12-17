@@ -286,3 +286,24 @@ describe('network summary for IT (AV-303)', () => {
     expect(s.network.firewall?.url).toMatch(/^https:\/\//)
   })
 })
+
+describe('Tap IP on the network (site review)', () => {
+  const tapRoom = () => setup('logitech-rally-bar-tap-ip', 8, 'MTR', 1)
+  it('the Tap IP drop is Cat6 (Logitech minimum Cat5e UTP AWG24), PoE 802.3af Class 3, with the same-subnet rule', () => {
+    const n = tapRoom().cables.find((c) => c.from.tag === 'TP-01' && c.to.tag === 'NET-01')!
+    expect(n.type).toBe('Cat6, AWG 23-24 (Logitech Tap IP minimum: Cat5e UTP AWG24 or better)')
+    expect(n.note).toContain('PoE IEEE 802.3af Type 1, Class 3; plan 15.4 W per port')
+    expect(n.note).toContain('same IP subnet')
+  })
+  it('AV-303 lists both drops and the same-subnet rule', () => {
+    const net = tapRoom().network
+    expect(net.endpoints.map((e) => e.tag).sort()).toEqual(['TP-01', 'VB-01'])
+    expect(net.endpoints.find((e) => e.tag === 'TP-01')?.poe).toContain('Class 3')
+    expect(net.pairing?.text).toMatch(/^Logitech Tap IP pairs with the bar over the LAN/)
+  })
+  it('Tap IP 2 with Rally Bar 2 gets a PoE drop (802.3af Class 3)', () => {
+    const n = setup('logitech-rally-bar-2', 8, 'MTR', 1).cables.find((c) => c.from.tag === 'TP-01')!
+    expect(n.to.tag).toBe('NET-01')
+    expect(n.note).toContain('802.3af Type 1, Class 3')
+  })
+})

@@ -164,7 +164,32 @@
       "included": true,
       "connection": "PoE network",
       "source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rally-bar-tap-ip-bundle-datasheet.pdf",
-      "verified": "2026-12-11"
+      "verified": "2026-12-11",
+      "poe": {
+        "value": "IEEE 802.3af Type 1, Class 3; plan 15.4 W per port",
+        "source": "https://hub.sync.logitech.com/tapip/post/common-questions-about-tap-ip-and-tap-scheduler-poe-setup-6HOljSBmhbrlPyf",
+        "notes": "Tap IP PoE FAQ: 'PoE Type 1, Class 3 devices and adhere to the 802.3af standard', 'less than 15.4 watts in normal operation'.",
+        "verified": "2026-12-17"
+      },
+      "cable_spec": {
+        "value": "Cat5e UTP AWG24 or better",
+        "source": "https://hub.sync.logitech.com/tapip/post/common-questions-about-tap-ip-and-tap-scheduler-poe-setup-6HOljSBmhbrlPyf",
+        "notes": "Tap IP PoE FAQ: 'category cable meeting or exceeding Cat5e UTP AWG24'. No maximum length given.",
+        "verified": "2026-12-17"
+      },
+      "pairing": {
+        "value": "Pairs with the bar over the LAN: both need IP addresses in the same IP subnet",
+        "source": "https://hub.sync.logitech.com/collabosguides/post/3-1-relay-pairing-tap-ip-MktXeWF27YLy3IP",
+        "notes": "CollabOS guide 3.1 Relay pairing: 'For Microsoft Teams and Zoom Room users, both devices must have an IP address in the same IP subnet.'",
+        "verified": "2026-12-17"
+      },
+      "poe_injector": {
+        "model": "Logitech PoE Injector with Plug Set",
+        "part_number": "952-000074",
+        "source": "https://www.logitech.com/en-us/shop/spare-parts-store",
+        "notes": "Logitech spare parts store: 'PoE Injector with Plug Set', 952-000074, listed for Tap IP among others. Tap IP PoE FAQ: 'compatible with third party PoE injectors or network equipment that support the 802.3af standard'.",
+        "verified": "2026-12-17"
+      }
     },
     "table_connectivity": {
       "options": [

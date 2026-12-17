@@ -774,7 +774,7 @@ function CableSchedule({ s }: { s: Schematic }) {
 
 /** AV-303: everything IT needs for the room on one sheet, so it can go to the network team on its own. */
 function NetworkSheet({ s }: { s: Schematic }) {
-  const { endpoints, firewall, brand } = s.network
+  const { endpoints, firewall, brand, pairing } = s.network
   const itItems = s.requirements.filter((r) => r.trade === 'IT / network')
   return (
     <div className="schedules">
@@ -835,6 +835,11 @@ function NetworkSheet({ s }: { s: Schematic }) {
             <li>
               Switch ports: {endpoints.length}, on the AV/collaboration VLAN per IT policy. Ports supplying power must support the PoE class listed.
             </li>
+            {pairing && (
+              <li>
+                Same subnet: {pairing.text} ({pairing.source}). Put both drops on the same VLAN.
+              </li>
+            )}
             <li>Addressing: DHCP, or a DHCP reservation per device. Record MAC addresses at install.</li>
             <li>
               Firewall: outbound internet access for {brand}'s cloud services and Microsoft Teams.{' '}

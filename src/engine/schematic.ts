@@ -103,6 +103,8 @@ export interface NetworkSummary {
   /** The manufacturer's published ports/domains page, when the catalog has one. */
   firewall: { title: string; url: string } | null
   brand: string
+  /** The controller pairs with the bar over the network: the rule IT must keep (e.g. same IP subnet). */
+  pairing: { text: string; source: string } | null
 }
 
 export interface Schematic {
@@ -363,7 +365,7 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
 
   // Touch controller (MTR), when it is a separate device
   if (mode === 'MTR' && ctl.model && !devices.some((d) => d.model === ctl.model)) {
-    const poeCtl = /PoE/i.test(p.power?.controller ?? '') || /PoE/i.test(ctl.connection ?? '')
+    const poeCtl = Boolean(ctl.poe) || /PoE/i.test(p.power?.controller ?? '') || /PoE/i.test(ctl.connection ?? '')
     // Some controllers pair straight to a PoE port on the bar (e.g. Cisco Room Navigator), not to the building network
     const toBar = /direct to the bar/i.test(ctl.connection ?? '')
     add({
@@ -372,7 +374,7 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
       maker: p.brand,
       model: ctl.model,
       zone: 'above-table',
-      note: poeCtl ? undefined : 'Connection method not stated in the datasheet',
+      note: ctl.pairing ? 'Pairs with VB-01 over the LAN: same IP subnet' : poeCtl ? undefined : 'Connection method not stated in the datasheet',
     })
     if (toBar) {
       link('network', ['TP-01', 'LAN (PoE)', 'RJ45'], ['VB-01', 'POE (CONTROLLER)', 'RJ45'], {
@@ -383,10 +385,17 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
       })
     } else if (poeCtl) {
       link('network', ['TP-01', 'LAN (PoE)', 'RJ45'], ['NET-01', 'PORT (PoE)', 'RJ45'], {
-        type: /Cat5e/i.test(ctl.connection ?? '') ? 'Cat5e (min.)' : 'Cat6',
+        type: ctl.cable_spec ? `Cat6, AWG 23-24 (${ctl.model} minimum: ${ctl.cable_spec.value})` : /Cat5e/i.test(ctl.connection ?? '') ? 'Cat5e (min.)' : 'Cat6',
         lengthFt: run,
         basis: 'estimate',
-        note: ctl.connection ?? p.power?.controller ?? undefined,
+        note:
+          [
+            ctl.poe ? `PoE ${ctl.poe.value}` : (p.power?.controller ?? ctl.connection),
+            ctl.pairing ? `${ctl.pairing.value} as VB-01` : null,
+            ctl.poe_injector ? `No PoE at the table port: add a PoE injector (${ctl.poe_injector.part_number ?? ctl.poe_injector.model}, or any 802.3af/at injector) and a table AC outlet` : null,
+          ]
+            .filter(Boolean)
+            .join('. ') || undefined,
         supply: 'IT',
       })
       tableDataDrop = true
@@ -676,8 +685,18 @@ export function networkSummary(devices: Device[], cables: Cable[], p: Product): 
         port: c.from.port,
         cableId: c.id,
         cable: c.type,
-        poe: /PoE/i.test(c.from.port) ? 'Yes, from the switch port (class: see the data drops below)' : null,
+        poe: /PoE/i.test(c.from.port)
+          ? d.tag === 'TP-01' && p.companions.controller.poe
+            ? p.companions.controller.poe.value
+            : 'Yes, from the switch port (class: see the data drops below)'
+          : null,
       }
     })
-  return { endpoints, firewall: p.network_requirements ? { title: p.network_requirements.title, url: p.network_requirements.url } : null, brand: p.brand }
+  const pairing = endpoints.some((e) => e.tag === 'TP-01') ? (p.companions.controller.pairing ?? null) : null
+  return {
+    endpoints,
+    firewall: p.network_requirements ? { title: p.network_requirements.title, url: p.network_requirements.url } : null,
+    brand: p.brand,
+    pairing: pairing ? { text: `${p.companions.controller.model} ${pairing.value.charAt(0).toLowerCase()}${pairing.value.slice(1)}`, source: pairing.source } : null,
+  }
 }

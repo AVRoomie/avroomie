@@ -120,6 +120,12 @@ export interface Product {
       poe?: { value: string; source: string; notes?: string; verified: string | null }
       /** Cables in the controller's box: the link to the bar and the laptop cable, in metres. */
       included_cables?: { link_m?: number; laptop_m?: number; source: string; notes?: string; verified: string | null }
+      /** Minimum cable for the controller's network run, as published. */
+      cable_spec?: { value: string; source: string; notes?: string; verified: string | null }
+      /** How the controller finds the bar, when it pairs over the network (IT must allow it). */
+      pairing?: { value: string; source: string; notes?: string; verified: string | null }
+      /** A PoE injector the manufacturer sells for this controller, for a table port without PoE. */
+      poe_injector?: { model: string; part_number: string | null; source: string; notes?: string; verified: string | null }
     }
     table_connectivity: {
       options: TableOption[]

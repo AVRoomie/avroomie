@@ -99,7 +99,14 @@
       "included": false,
       "source": "https://hub.sync.logitech.com/tapip/post/logitech-tap-family-compatibility-information-lDlBFLSxeFMJU0u",
       "verified": "2026-12-16",
-      "notes": "Logitech Tap family compatibility: Tap IP 2 'Certified for use with Rally Bar 2'. The original Tap IP 'is not certified as a Microsoft Teams Rooms on Android touch console for use with Rally Bar 2'. Tap IP 2 part number not verified."
+      "notes": "Logitech Tap family compatibility: Tap IP 2 'Certified for use with Rally Bar 2'. The original Tap IP 'is not certified as a Microsoft Teams Rooms on Android touch console for use with Rally Bar 2'. Tap IP 2 part number not verified.",
+      "connection": "PoE network",
+      "poe": {
+        "value": "IEEE 802.3af Type 1, Class 3; normal operation 5.1-5.5 W",
+        "source": "https://hub.sync.logitech.com/tap-ip-2/post/specifications---tap-ip-2-lbIwI6BWhz3QyJ4",
+        "notes": "Tap IP 2 specifications: 'IEEE 802.3af Type 1, Class 3 device', 'Normal operation: 5.1-5.5 watts'. Part numbers on the hub page look mistyped (952-0000289/292), so none is stored.",
+        "verified": "2026-12-17"
+      }
     },
     "table_connectivity": {
       "options": [],

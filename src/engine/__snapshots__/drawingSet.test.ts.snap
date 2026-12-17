@@ -47,6 +47,6 @@ exports[`cable schedule snapshots > 8-seat Teams Rooms, 2 displays (Rally Bar + 
   "V103 | RX-01 HDMI OUT | VB-01 HDMI IN | Premium High Speed HDMI (18 Gbps, certified) | 6 ft | estimate",
   "C102 | RX-01 USB | VB-01 USB (EXTEND) | USB 2.0 | 6 ft | estimate",
   "P106 | RX-01 POWER | REC-01 OUTLET | Included power supply | — | catalog",
-  "N103 | TP-01 LAN (PoE) | NET-01 PORT (PoE) | Cat6 | 19 ft | estimate",
+  "N103 | TP-01 LAN (PoE) | NET-01 PORT (PoE) | Cat6, AWG 23-24 (Logitech Tap IP minimum: Cat5e UTP AWG24 or better) | 19 ft | estimate",
 ]
 `;
