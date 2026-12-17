@@ -200,17 +200,16 @@ export function buildBom(r: Recommendation, plan: RoomPlan, mode: Mode, displays
     })
   }
 
-  // Conditional: a PoE injector, only when the table data port can't power the controller (site review)
-  const ctlDrop = s.cables.find((c) => c.from.tag === 'TP-01' && c.to.tag === 'NET-01')
-  if (ctlDrop && ctl.poe_injector) {
+  // The controller's PoE injector, drawn as INJ-01 (Jonathan: show where the power comes from)
+  if (s.devices.some((d) => d.tag === 'INJ-01') && ctl.poe_injector) {
     equip({
       category: 'Control',
-      item: `${ctl.poe_injector.model} (only if needed), or any 802.3af/at PoE injector`,
+      item: `${ctl.poe_injector.model}, or any 802.3af/at PoE injector`,
       partNumber: ctl.poe_injector.part_number ?? undefined,
       qty: 1,
-      refs: `TP-01, ${ctlDrop.id}`,
-      purpose: `Only if the table data port has no PoE: powers the ${ctl.model}. Also needs an AC outlet at the table.`,
-      basis: 'note',
+      refs: 'INJ-01',
+      purpose: `Powers the ${ctl.model} over its network cable and passes its data to the company network. Plugs into the table outlet. Not needed if IT provides a PoE switch port at the table.`,
+      basis: 'catalog',
     })
   }
 

@@ -75,7 +75,7 @@ describe('schematic', () => {
     expect(link.type).toBe('Cat6a cable')
     expect(link.lengthFt).toBe(s.tableRunFt)
     expect(s.devices.some((d) => d.tag === 'REC-02')).toBe(true)
-    expect(s.requirements.some((r) => r.item.startsWith('Data port (PoE)'))).toBe(true) // Tap IP
+    expect(s.requirements.some((r) => r.item === 'Data port, in the floor box')).toBe(true) // Tap IP, through its injector
   })
 
   it('Yealink A50: one CTP25 console, linked to the bar over Ethernet', () => {
@@ -290,16 +290,22 @@ describe('network summary for IT (AV-303)', () => {
 
 describe('Tap IP on the network (site review)', () => {
   const tapRoom = () => setup('logitech-rally-bar-tap-ip', 8, 'MTR', 1)
-  it('the Tap IP drop is Cat6 (Logitech minimum Cat5e UTP AWG24), PoE 802.3af Class 3, with the same-subnet rule', () => {
-    const n = tapRoom().cables.find((c) => c.from.tag === 'TP-01' && c.to.tag === 'NET-01')!
-    expect(n.type).toBe('Cat6, AWG 23-24 (Logitech Tap IP minimum: Cat5e UTP AWG24 or better)')
-    expect(n.note).toContain('PoE IEEE 802.3af Type 1, Class 3; plan 15.4 W per port')
-    expect(n.note).toContain('same IP subnet')
+  it('Tap IP -> injector carries PoE (Cat6, Logitech minimum Cat5e UTP AWG24); injector -> switch is data, with the same-subnet rule', () => {
+    const s = tapRoom()
+    const poe = s.cables.find((c) => c.from.tag === 'TP-01' && c.to.tag === 'INJ-01')!
+    expect(poe.type).toBe('Cat6, AWG 23-24 (Logitech Tap IP minimum: Cat5e UTP AWG24 or better)')
+    expect(poe.note).toContain('PoE IEEE 802.3af Type 1, Class 3; plan 15.4 W per port')
+    const data = s.cables.find((c) => c.from.tag === 'INJ-01' && c.to.tag === 'NET-01')!
+    expect(data.note).toMatch(/^Data only: puts the Logitech Tap IP on the company network/)
+    expect(data.note).toContain('same IP subnet')
+    expect(data.note).toContain('skip the injector')
+    const power = s.cables.find((c) => c.from.tag === 'INJ-01' && c.signal === 'power')!
+    expect(power.to.tag).toBe('REC-02')
   })
   it('AV-303 lists both drops and the same-subnet rule', () => {
     const net = tapRoom().network
     expect(net.endpoints.map((e) => e.tag).sort()).toEqual(['TP-01', 'VB-01'])
-    expect(net.endpoints.find((e) => e.tag === 'TP-01')?.poe).toContain('Class 3')
+    expect(net.endpoints.find((e) => e.tag === 'TP-01')?.poe).toBe('From the PoE injector at the table; the switch port needs no PoE')
     expect(net.pairing?.text).toMatch(/^Logitech Tap IP pairs with the bar over the LAN/)
   })
   it('Tap IP 2 with Rally Bar 2 gets a PoE drop (802.3af Class 3)', () => {
@@ -312,7 +318,7 @@ describe('Tap IP on the network (site review)', () => {
 describe('logical links on AV-101', () => {
   it('Tap IP pairs with the bar over the LAN: one dotted link, no cable, nothing in the schedule', () => {
     const s = setup('logitech-rally-bar-tap-ip', 8, 'MTR', 1)
-    expect(s.logical).toEqual([expect.objectContaining({ from: 'TP-01', to: 'VB-01', label: 'PAIRS OVER LAN · SAME IP SUBNET REQUIRED' })])
+    expect(s.logical).toEqual([expect.objectContaining({ from: 'TP-01', to: 'VB-01', label: 'PAIRING ONLY, NO CABLE · OVER THE COMPANY LAN · SAME IP SUBNET' })])
     expect(s.cables.some((c) => c.from.tag === 'TP-01' && c.to.tag === 'VB-01')).toBe(false)
   })
   it('none in BYOD, or for a controller cabled straight to the bar', () => {
@@ -367,16 +373,18 @@ describe('device names on drawings (site review 2)', () => {
 
 describe('network switch box names the PoE it supplies (Jonathan, review 2)', () => {
   const net = (id: string) => setup(id, 8, 'MTR', 1).devices.find((d) => d.tag === 'NET-01')!
-  it('Logitech Tap IP setups: PoE 802.3af on the switch, Logitech injector as the alternative', () => {
+  it('Logitech Tap IP setups: a drawn Logitech PoE injector (INJ-01), so the switch stays a plain data port', () => {
     for (const id of ['logitech-rally-bar-tap-ip', 'logitech-rally-bar-mini', 'logitech-rally-bar-huddle']) {
-      const d = net(id)
-      expect(d.model, id).toBe('Building LAN · PoE 802.3af')
-      expect(d.detail, id).toEqual(['Or Logitech PoE injector', '952-000074'])
+      expect(net(id).model, id).toBe('Building LAN')
+      const inj = setup(id, 8, 'MTR', 1).devices.find((d) => d.tag === 'INJ-01')!
+      expect([inj.maker, inj.model, inj.zone], id).toEqual(['Logitech', '952-000074', 'below-table'])
     }
+  })
+  it('a PoE controller with no injector on record (Tap IP 2) keeps the PoE switch port', () => {
+    expect(net('logitech-rally-bar-2').model).toBe('Building LAN · PoE 802.3af')
   })
   it('setups with no PoE device on the building network keep the plain box', () => {
     const d = net('yealink-meetingbar-a50')
     expect(d.model).toBe('Building LAN')
-    expect(d.detail).toBeUndefined()
   })
 })

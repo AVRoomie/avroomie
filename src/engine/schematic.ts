@@ -43,8 +43,6 @@ export interface Device {
   ports: Port[]
   byOthers?: boolean
   note?: string
-  /** Plain (not warning) lines under the tag, e.g. the manufacturer's alternative part. */
-  detail?: string[]
 }
 export interface End {
   tag: string
@@ -396,15 +394,44 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
         basis: 'estimate',
         note: [ctl.connection, ctl.cable_note].filter(Boolean).join('. '),
       })
+    } else if (poeCtl && ctl.poe_injector) {
+      // Jonathan: draw the manufacturer's PoE injector, so the drawing shows where the controller's power comes from
+      // (the table outlet) and how it reaches the company network (data cable to the switch), not just "PoE".
+      const std = ctl.poe ? /802\.3a[ft]/i.exec(ctl.poe.value)?.[0] : null
+      const inj = ctl.poe_injector
+      add({ tag: 'INJ-01', title: 'PoE injector', maker: p.brand, model: inj.part_number ?? inj.model, zone: 'below-table' })
+      link('network', ['TP-01', 'LAN (PoE)', 'RJ45'], ['INJ-01', 'POE OUT', 'RJ45'], {
+        type: ctl.cable_spec ? `Cat6, AWG 23-24 (${ctl.model} minimum: ${ctl.cable_spec.value})` : 'Cat6',
+        lengthFt: 10,
+        basis: 'estimate',
+        note: [`Data and power to the ${ctl.model}${ctl.poe ? `: PoE ${ctl.poe.value}` : ''}`, ctl.poe ? null : (p.power?.controller ?? null)].filter(Boolean).join('. '),
+      })
+      link('network', ['INJ-01', 'DATA IN', 'RJ45'], ['NET-01', 'PORT 2', 'RJ45'], {
+        type: 'Cat6',
+        lengthFt: run,
+        basis: 'estimate',
+        note: [
+          `Data only: puts the ${ctl.model} on the company network (DHCP address, internet for the manufacturer's cloud management and Teams)`,
+          ctl.pairing ? `${ctl.pairing.value} as VB-01` : null,
+          `A PoE${std ? ` ${std}` : ''} switch port can power the ${ctl.model} instead: then cable it straight to the switch and skip the injector`,
+        ]
+          .filter(Boolean)
+          .join('. '),
+        supply: 'IT',
+      })
+      link('power', ['INJ-01', 'POWER', 'AC'], tableOutlet(), {
+        type: 'Injector power cord (in the plug set)',
+        lengthFt: null,
+        basis: 'catalog',
+        supply: 'included',
+        note: inj.model,
+      })
+      tableDataDrop = true
     } else if (poeCtl) {
-      // Name what the switch must supply, and the manufacturer's injector as the alternative (Jonathan, review 2);
-      // setups without a PoE device on the building network keep the plain "Building LAN" box
+      // A PoE controller with no manufacturer injector on record: name what the switch must supply
       const net = devices.find((d) => d.tag === 'NET-01')!
       const std = ctl.poe ? /802\.3a[ft]/i.exec(ctl.poe.value)?.[0] : null
       net.model = `Building LAN · PoE${std ? ` ${std}` : ''}`
-      if (ctl.poe_injector) {
-        net.detail = [`Or ${p.brand} PoE injector`, ctl.poe_injector.part_number ?? 'see parts list'].filter(Boolean)
-      }
       link('network', ['TP-01', 'LAN (PoE)', 'RJ45'], ['NET-01', 'PORT (PoE)', 'RJ45'], {
         type: ctl.cable_spec ? `Cat6, AWG 23-24 (${ctl.model} minimum: ${ctl.cable_spec.value})` : /Cat5e/i.test(ctl.connection ?? '') ? 'Cat5e (min.)' : 'Cat6',
         lengthFt: run,
@@ -413,7 +440,6 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
           [
             ctl.poe ? `PoE ${ctl.poe.value}` : (p.power?.controller ?? ctl.connection),
             ctl.pairing ? `${ctl.pairing.value} as VB-01` : null,
-            ctl.poe_injector ? `No PoE at the table port: add a PoE injector (${ctl.poe_injector.part_number ?? ctl.poe_injector.model}, or any 802.3af/at injector) and a table AC outlet` : null,
           ]
             .filter(Boolean)
             .join('. ') || undefined,
@@ -597,7 +623,7 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
   if (crossing.length || tableReceptacle || tableDataDrop) {
     const parts = [
       tableReceptacle ? 'power (1 duplex receptacle)' : null,
-      tableDataDrop ? 'data (1 PoE port)' : null,
+      tableDataDrop ? (devices.some((d) => d.tag === 'INJ-01') ? 'data (1 port)' : 'data (1 PoE port)') : null,
       crossing.length ? `AV pass-through for ${ids(crossing)}` : null,
     ].filter(Boolean)
     requirements.push({
@@ -611,11 +637,14 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
       requirements.push({ location: 'Table', item: 'Duplex receptacle, in the floor box', qty: 1, detail: 'Table power adapter (PSU-01)', trade: 'Electrical' })
     }
     if (tableDataDrop) {
+      const injected = devices.some((d) => d.tag === 'INJ-01')
       requirements.push({
         location: 'Table',
-        item: 'Data port (PoE), in the floor box',
+        item: injected ? 'Data port, in the floor box' : 'Data port (PoE), in the floor box',
         qty: 1,
-        detail: `${ctl.model}: ${p.power?.controller ?? ctl.connection ?? 'PoE'}`,
+        detail: injected
+          ? `Company network for the ${ctl.model}, through the PoE injector (INJ-01); no PoE needed at this port`
+          : `${ctl.model}: ${p.power?.controller ?? ctl.connection ?? 'PoE'}`,
         trade: 'IT / network',
       })
     }
@@ -646,8 +675,8 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
     requirements,
     network: networkSummary(devices, cables, p),
     logical:
-      ctl.pairing && devices.some((d) => d.tag === 'TP-01') && cables.some((c) => c.from.tag === 'TP-01' && c.to.tag === 'NET-01')
-        ? [{ from: 'TP-01', to: 'VB-01', label: 'PAIRS OVER LAN · SAME IP SUBNET REQUIRED', source: ctl.pairing.source }]
+      ctl.pairing && devices.some((d) => d.tag === 'TP-01') && reachesLan(cables, 'TP-01')
+        ? [{ from: 'TP-01', to: 'VB-01', label: 'PAIRING ONLY, NO CABLE · OVER THE COMPANY LAN · SAME IP SUBNET', source: ctl.pairing.source }]
         : [],
     display,
     elevation: {
@@ -697,11 +726,30 @@ export function pathConnection(s: Schematic): Pick<Schematic, 'devices' | 'cable
   return { devices, cables }
 }
 
+/** True when a device reaches the building network (NET-01), directly or through a PoE injector. */
+function reachesLan(cables: Cable[], tag: string): boolean {
+  const next = cables.filter((c) => c.signal === 'network' && c.from.tag === tag).map((c) => c.to.tag)
+  return next.includes('NET-01') || (next.includes('INJ-01') && cables.some((c) => c.from.tag === 'INJ-01' && c.to.tag === 'NET-01'))
+}
+
 /** Every device cabled to the building network (NET-01), with what IT must provide for it. */
 export function networkSummary(devices: Device[], cables: Cable[], p: Product): NetworkSummary {
   const endpoints = cables
     .filter((c) => c.signal === 'network' && c.to.tag === 'NET-01')
     .map((c): NetworkEndpoint => {
+      // Through a PoE injector, the endpoint IT sees is the device behind it, powered by the injector
+      if (c.from.tag === 'INJ-01') {
+        const d = devices.find((x) => x.tag === 'TP-01')!
+        return {
+          tag: d.tag,
+          device: `${d.maker} ${d.model} (through PoE injector INJ-01)`,
+          location: ZONE_LABEL[d.zone],
+          port: 'LAN (PoE)',
+          cableId: c.id,
+          cable: c.type,
+          poe: 'From the PoE injector at the table; the switch port needs no PoE',
+        }
+      }
       const d = devices.find((x) => x.tag === c.from.tag)!
       return {
         tag: d.tag,

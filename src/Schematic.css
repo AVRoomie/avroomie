@@ -437,6 +437,11 @@ figcaption small {
   fill: #1864ab;
   text-anchor: start;
   letter-spacing: 0.04em;
+  /* a white halo keeps the label readable where it crosses a zone border */
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 .swatch.line.dashed {
   background: repeating-linear-gradient(90deg, #111 0 8px, transparent 8px 12px);
