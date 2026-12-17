@@ -72,6 +72,21 @@
 .about-body a {
   color: var(--accent);
 }
+.author-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+.site-footer {
+  padding: 18px 20px 28px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+.site-footer a {
+  color: var(--accent);
+}
 .about-body .lead {
   font-size: 1.1rem;
 }

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { AUTHOR } from './author'
 import { planRoom, type Mode } from './engine/layout'
 import { RoomPlanView } from './RoomPlanView'
 import { Recommendations } from './Recommendations'
@@ -394,6 +395,18 @@ function App() {
           fileName={`avroomie-${selected.product.id}-${plan.seats.value}-seats.csv`}
         />
       )}
+
+      <footer className="site-footer">
+        Built by {AUTHOR.name} · {AUTHOR.title} ·{' '}
+        <a href={AUTHOR.linkedin} target="_blank" rel="noopener noreferrer">
+          LinkedIn
+        </a>{' '}
+        ·{' '}
+        <a href={AUTHOR.github} target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>{' '}
+        · <a href="?view=about#author">About</a>
+      </footer>
     </div>
   )
 }

@@ -1,15 +1,22 @@
 // About / methodology page (?view=about): how AVRoomie decides, in plain words, plus the changelog.
 // Numbers come from the engine's own constants so the page can't drift from what the planner does.
+import { useEffect } from 'react'
 import { CHANGELOG } from './changelog'
 import { HEAD_FROM_TABLE_FT } from './engine/camera'
 import { STANDARD_SIZES_IN, VIEWING_RATIO } from './engine/display'
 import { ASSUMPTIONS, TIERS } from './engine/layout'
 import { MIC_DESIGN_MARGIN, MIC_DESIGN_MARGIN_REFLECTIVE, STALE_AFTER_DAYS } from './engine/recommend'
 
+import { AUTHOR } from './author'
+
 const REPO = 'https://github.com/AVRoomie/avroomie'
 
 export function About() {
   const home = `${import.meta.env.BASE_URL}`
+  // The page renders after load, so jump to a #section link (e.g. the footer's #author) ourselves
+  useEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  }, [])
   return (
     <div className="about">
       <header className="top">
@@ -103,6 +110,21 @@ export function About() {
         <p>
           Use "Report a spec error" on the card, or <a href={`${REPO}/issues`}>open an issue</a> with the manufacturer link. The
           code is source-available under the PolyForm Noncommercial license (not open source).
+        </p>
+
+        <h2 id="author">Who's behind AVRoomie</h2>
+        <p>
+          Built by <strong>{AUTHOR.name}</strong>, {AUTHOR.title}. AVRoomie turns the checks that go into planning a meeting
+          room (mic reach, camera framing, display size, cabling and the network) into a free planning tool, with every
+          product value traced to the manufacturer.
+        </p>
+        <p className="author-links">
+          <a href={AUTHOR.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn: experience and certifications
+          </a>
+          <a href={AUTHOR.github} target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
         </p>
 
         <h2 id="changelog">What's new</h2>
