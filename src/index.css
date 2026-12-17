@@ -1,3 +1,10 @@
+/* iPhone Safari enlarges text it thinks sits in a wide column; the drawing sheets are 1500 px wide scaled down,
+   so without this their text grows past the sheet borders and title blocks */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 :root {
   --bg: #000f3a;
   --bg-deep: #000f3a;
