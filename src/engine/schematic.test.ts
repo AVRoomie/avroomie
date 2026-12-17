@@ -305,7 +305,7 @@ describe('Tap IP on the network (site review)', () => {
   it('AV-303 lists both drops and the same-subnet rule', () => {
     const net = tapRoom().network
     expect(net.endpoints.map((e) => e.tag).sort()).toEqual(['TP-01', 'VB-01'])
-    expect(net.endpoints.find((e) => e.tag === 'TP-01')?.poe).toBe('From the PoE injector at the table; the switch port needs no PoE')
+    expect(net.endpoints.find((e) => e.tag === 'TP-01')?.poe).toBe('From the PoE injector at the table; the data port needs no PoE')
     expect(net.pairing?.text).toMatch(/^Logitech Tap IP pairs with the bar over the LAN/)
   })
   it('Tap IP 2 with Rally Bar 2 gets a PoE drop (802.3af Class 3)', () => {
@@ -375,16 +375,17 @@ describe('network switch box names the PoE it supplies (Jonathan, review 2)', ()
   const net = (id: string) => setup(id, 8, 'MTR', 1).devices.find((d) => d.tag === 'NET-01')!
   it('Logitech Tap IP setups: a drawn Logitech PoE injector (INJ-01), so the switch stays a plain data port', () => {
     for (const id of ['logitech-rally-bar-tap-ip', 'logitech-rally-bar-mini', 'logitech-rally-bar-huddle']) {
-      expect(net(id).model, id).toBe('Building LAN')
+      expect(net(id).model, id).toBe('Jacks to company LAN')
       const inj = setup(id, 8, 'MTR', 1).devices.find((d) => d.tag === 'INJ-01')!
       expect([inj.maker, inj.model, inj.zone], id).toEqual(['Logitech', '952-000074', 'below-table'])
     }
   })
-  it('a PoE controller with no injector on record (Tap IP 2) keeps the PoE switch port', () => {
-    expect(net('logitech-rally-bar-2').model).toBe('Building LAN · PoE 802.3af')
+  it('a PoE controller with no injector on record (Tap IP 2) keeps a PoE data port', () => {
+    expect(net('logitech-rally-bar-2').model).toBe('Jacks to company LAN · PoE 802.3af')
   })
   it('setups with no PoE device on the building network keep the plain box', () => {
     const d = net('yealink-meetingbar-a50')
-    expect(d.model).toBe('Building LAN')
+    expect(d.title).toBe('Network data ports')
+    expect(d.model).toBe('Jacks to company LAN')
   })
 })

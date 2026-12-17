@@ -3,7 +3,7 @@
 exports[`cable schedule snapshots > 4-seat BYOD huddle (Rally Bar Huddle) 1`] = `
 [
   "V101 | VB-01 HDMI OUT 1 | MON-01 HDMI IN | High Speed HDMI | 6 ft | estimate",
-  "N101 | VB-01 LAN | NET-01 PORT | Cat6 patch cord to the wall data port | — | not stated",
+  "N101 | VB-01 LAN | NET-01 WALL JACK | Cat6 patch cord to the wall data port | — | not stated",
   "P101 | VB-01 POWER | REC-01 OUTLET | Manufacturer power supply | — | catalog",
   "P102 | MON-01 POWER | REC-01 OUTLET | AC power cord | 6 ft | estimate",
   "C101 | LAP-01 USB-C | TX-01 LAPTOP | USB-C to USB-C (included with Logitech Extend) | 5 ft | catalog",
@@ -19,7 +19,7 @@ exports[`cable schedule snapshots > 4-seat BYOD huddle (Rally Bar Huddle) 1`] = 
 exports[`cable schedule snapshots > 8-seat BYOD (Rally Bar Mini + Extend) 1`] = `
 [
   "V101 | VB-01 HDMI OUT 1 | MON-01 HDMI IN | High Speed HDMI | 6 ft | estimate",
-  "N101 | VB-01 LAN | NET-01 PORT | Cat6 patch cord to the wall data port | — | not stated",
+  "N101 | VB-01 LAN | NET-01 WALL JACK | Cat6 patch cord to the wall data port | — | not stated",
   "P101 | VB-01 POWER | REC-01 OUTLET | Manufacturer power supply | — | catalog",
   "P102 | MON-01 POWER | REC-01 OUTLET | AC power cord | 6 ft | estimate",
   "C101 | LAP-01 USB-C | TX-01 LAPTOP | USB-C to USB-C (included with Logitech Extend) | 5 ft | catalog",
@@ -36,7 +36,7 @@ exports[`cable schedule snapshots > 8-seat Teams Rooms, 2 displays (Rally Bar + 
 [
   "V101 | VB-01 HDMI OUT 1 | MON-01 HDMI IN | Premium High Speed HDMI (18 Gbps, certified) | 6 ft | estimate",
   "V102 | VB-01 HDMI OUT 2 | MON-02 HDMI IN | Premium High Speed HDMI (18 Gbps, certified) | 6 ft | estimate",
-  "N101 | VB-01 LAN | NET-01 PORT | Cat6 patch cord to the wall data port | — | not stated",
+  "N101 | VB-01 LAN | NET-01 WALL JACK | Cat6 patch cord to the wall data port | — | not stated",
   "P101 | VB-01 POWER | REC-01 OUTLET | Manufacturer power supply | — | catalog",
   "P102 | MON-01 POWER | REC-01 OUTLET | AC power cord | 6 ft | estimate",
   "P103 | MON-02 POWER | REC-01 OUTLET | AC power cord | 6 ft | estimate",
@@ -48,7 +48,7 @@ exports[`cable schedule snapshots > 8-seat Teams Rooms, 2 displays (Rally Bar + 
   "C102 | RX-01 USB | VB-01 USB (EXTEND) | USB 2.0 | 6 ft | estimate",
   "P106 | RX-01 POWER | REC-01 OUTLET | Included power supply | — | catalog",
   "N103 | TP-01 LAN (PoE) | INJ-01 POE OUT | Cat6, AWG 23-24 (Logitech Tap IP minimum: Cat5e UTP AWG24 or better) | 10 ft | estimate",
-  "N104 | INJ-01 DATA IN | NET-01 PORT 2 | Cat6 | 20 ft | estimate",
+  "N104 | INJ-01 DATA IN | NET-01 FLOOR BOX JACK | Cat6 | 20 ft | estimate",
   "P107 | INJ-01 POWER | REC-02 OUTLET | Injector power cord (in the plug set) | — | catalog",
 ]
 `;

@@ -216,7 +216,8 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
     add({ tag: `MON-0${i}`, title: `${display.sizeIn}" display`, maker: 'Any brand', model: 'Commercial 4K display', zone: 'display-wall' })
   }
   add({ tag: 'REC-01', title: 'Duplex receptacle', maker: 'Electrical', model: 'Behind display', zone: 'by-others', byOthers: true })
-  add({ tag: 'NET-01', title: 'Network switch', maker: 'Owner IT', model: 'Building LAN', zone: 'by-others', byOthers: true })
+  // Most meeting rooms get data jacks wired back to the company LAN, not a switch in the room (Jonathan)
+  add({ tag: 'NET-01', title: 'Network data ports', maker: 'Owner IT', model: 'Jacks to company LAN', zone: 'by-others', byOthers: true })
 
   // Video
   const barHdmi = hdmiCable(p.displays.max_resolution)
@@ -230,7 +231,7 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
   }
 
   // Bar network and power
-  link('network', ['VB-01', poe ? 'LAN (PoE++)' : 'LAN', 'RJ45'], ['NET-01', 'PORT', 'RJ45'], {
+  link('network', ['VB-01', poe ? 'LAN (PoE++)' : 'LAN', 'RJ45'], ['NET-01', 'WALL JACK', 'RJ45'], {
     type: 'Cat6 patch cord to the wall data port',
     lengthFt: null,
     basis: 'not stated',
@@ -406,14 +407,14 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
         basis: 'estimate',
         note: [`Data and power to the ${ctl.model}${ctl.poe ? `: PoE ${ctl.poe.value}` : ''}`, ctl.poe ? null : (p.power?.controller ?? null)].filter(Boolean).join('. '),
       })
-      link('network', ['INJ-01', 'DATA IN', 'RJ45'], ['NET-01', 'PORT 2', 'RJ45'], {
+      link('network', ['INJ-01', 'DATA IN', 'RJ45'], ['NET-01', 'FLOOR BOX JACK', 'RJ45'], {
         type: 'Cat6',
         lengthFt: run,
         basis: 'estimate',
         note: [
           `Data only: puts the ${ctl.model} on the company network (DHCP address, internet for the manufacturer's cloud management and Teams)`,
           ctl.pairing ? `${ctl.pairing.value} as VB-01` : null,
-          `A PoE${std ? ` ${std}` : ''} switch port can power the ${ctl.model} instead: then cable it straight to the switch and skip the injector`,
+          `A PoE${std ? ` ${std}` : ''} data port can power the ${ctl.model} instead: then cable it straight to the jack and skip the injector`,
         ]
           .filter(Boolean)
           .join('. '),
@@ -431,8 +432,8 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
       // A PoE controller with no manufacturer injector on record: name what the switch must supply
       const net = devices.find((d) => d.tag === 'NET-01')!
       const std = ctl.poe ? /802\.3a[ft]/i.exec(ctl.poe.value)?.[0] : null
-      net.model = `Building LAN · PoE${std ? ` ${std}` : ''}`
-      link('network', ['TP-01', 'LAN (PoE)', 'RJ45'], ['NET-01', 'PORT (PoE)', 'RJ45'], {
+      net.model = `Jacks to company LAN · PoE${std ? ` ${std}` : ''}`
+      link('network', ['TP-01', 'LAN (PoE)', 'RJ45'], ['NET-01', 'FLOOR BOX JACK (PoE)', 'RJ45'], {
         type: ctl.cable_spec ? `Cat6, AWG 23-24 (${ctl.model} minimum: ${ctl.cable_spec.value})` : /Cat5e/i.test(ctl.connection ?? '') ? 'Cat5e (min.)' : 'Cat6',
         lengthFt: run,
         basis: 'estimate',
@@ -747,7 +748,7 @@ export function networkSummary(devices: Device[], cables: Cable[], p: Product): 
           port: 'LAN (PoE)',
           cableId: c.id,
           cable: c.type,
-          poe: 'From the PoE injector at the table; the switch port needs no PoE',
+          poe: 'From the PoE injector at the table; the data port needs no PoE',
         }
       }
       const d = devices.find((x) => x.tag === c.from.tag)!
@@ -761,7 +762,7 @@ export function networkSummary(devices: Device[], cables: Cable[], p: Product): 
         poe: /PoE/i.test(c.from.port)
           ? d.tag === 'TP-01' && p.companions.controller.poe
             ? p.companions.controller.poe.value
-            : 'Yes, from the switch port (class: see the data drops below)'
+            : 'Yes, from the data port (class: see the data drops below)'
           : null,
       }
     })

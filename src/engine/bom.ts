@@ -208,7 +208,7 @@ export function buildBom(r: Recommendation, plan: RoomPlan, mode: Mode, displays
       partNumber: ctl.poe_injector.part_number ?? undefined,
       qty: 1,
       refs: 'INJ-01',
-      purpose: `Powers the ${ctl.model} over its network cable and passes its data to the company network. Plugs into the table outlet. Not needed if IT provides a PoE switch port at the table.`,
+      purpose: `Powers the ${ctl.model} over its network cable and passes its data to the company network. Plugs into the table outlet. Not needed if IT provides a PoE data port at the table.`,
       basis: 'catalog',
     })
   }

@@ -845,7 +845,7 @@ function NetworkSheet({ s }: { s: Schematic }) {
     <div className="schedules">
       <div className="sched-row">
         <div>
-          <h4>Network endpoints (one switch port each)</h4>
+          <h4>Network endpoints (one data port each)</h4>
           <table>
             <thead>
               <tr>
