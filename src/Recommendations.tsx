@@ -1,4 +1,4 @@
-import { warningCount, type RecommendResult } from './engine/recommend'
+import { specsVerified, warningCount, type RecommendResult } from './engine/recommend'
 import { Words } from './reveal'
 
 const ICON = { ok: '✓', warn: '!', info: 'i' } as const
@@ -59,6 +59,7 @@ export function Recommendations({ result, tierLabel, selectedId, onSelect }: Pro
               </div>
               <p className="rank-basis" title="Setups are ranked by the number of items to check (!), then by fit score.">
                 Fit score {r.score} · {warningCount(r) === 0 ? 'nothing to check' : `${warningCount(r)} to check`}
+                {specsVerified(r.product) && ` · specs verified ${specsVerified(r.product)}`}
               </p>
             </header>
             <ul className="notes">

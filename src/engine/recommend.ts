@@ -263,6 +263,27 @@ export function micPodCompatible(p: Product): boolean {
   return list.some((a) => a.model === pod.model && (a.generation === undefined || pod.generation === undefined || a.generation === pod.generation))
 }
 
+/** After this many days a product's specs count as stale and the card says to re-check them. */
+export const STALE_AFTER_DAYS = 183
+
+/** The oldest 'verified' date anywhere in a product's catalog entry: how fresh its specs are, conservatively. */
+export function specsVerified(p: Product): string | null {
+  const dates: string[] = []
+  const walk = (x: unknown): void => {
+    if (Array.isArray(x)) x.forEach(walk)
+    else if (x && typeof x === 'object') {
+      for (const [k, v] of Object.entries(x)) {
+        if (k === 'verified' && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) dates.push(v)
+        else walk(v)
+      }
+    }
+  }
+  walk(p)
+  return dates.length ? dates.sort()[0] : null
+}
+
+const daysBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86_400_000
+
 /** A Teams Rooms certification that has ended, as a warning; undefined while it is current or unknown. */
 export function mtrCertificationWarning(p: Product, today = new Date().toISOString().slice(0, 10)): string | undefined {
   const end = p.mtr_certification?.cert_end_date
@@ -437,6 +458,17 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
   }
   for (const fn of p.field_notices ?? []) {
     notes.push({ aspect: 'notices', tone: 'info', text: `Field notice ${fn.id} (${fn.date}): ${fn.title}`, href: fn.url })
+  }
+
+  // Stale specs (site review): manufacturer pages change, so old values need a fresh look
+  const verified = specsVerified(p)
+  const today = opts.today ?? new Date().toISOString().slice(0, 10)
+  if (verified && daysBetween(verified, today) > STALE_AFTER_DAYS) {
+    notes.push({
+      aspect: 'notices',
+      tone: 'warn',
+      text: `Specs last verified ${longDate(verified)}, over 6 months ago: re-check the manufacturer's datasheet before buying`,
+    })
   }
 
   const score = 100 + notes.reduce((sum, n) => sum + (n.impact ?? 0), 0)

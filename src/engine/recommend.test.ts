@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { PRODUCTS } from '../catalog'
 import type { Product } from '../catalog/types'
 import { planRoom } from './layout'
-import { explain, hardFailures, micPodsNeeded, recommend, warningCount } from './recommend'
+import { explain, hardFailures, micPodsNeeded, recommend, specsVerified, warningCount } from './recommend'
 
 const largeMtr = { plan: planRoom({ seats: 16, displays: 1, mode: 'MTR' })!, mode: 'MTR' as const, displays: 1 as const }
 
@@ -222,5 +222,18 @@ describe('Teams Rooms certification line (site review)', () => {
     const mini = PRODUCTS.find((p) => p.id === 'logitech-rally-bar-mini')!
     const n = explain(mini, { plan, mode: 'MTR', displays: 1 }, { today: '2026-12-17' }).notes.find((x) => x.text.startsWith('Teams Rooms certified'))!
     expect(n).toMatchObject({ tone: 'ok', text: 'Teams Rooms certified (Android 12, through August 15, 2028)' })
+  })
+})
+
+describe('spec freshness (site review)', () => {
+  const mini = PRODUCTS.find((p) => p.id === 'logitech-rally-bar-mini')!
+  const input = { plan: planRoom({ seats: 8, displays: 1, mode: 'BYOD' })!, mode: 'BYOD' as const, displays: 1 as const }
+  it('uses the oldest verified date in the entry', () => {
+    expect(specsVerified(mini)).toBe('2026-12-11')
+  })
+  it('warns once the oldest value is over 6 months old, and not before', () => {
+    const stale = (today: string) => explain(mini, input, { today }).notes.some((n) => n.text.startsWith('Specs last verified'))
+    expect(stale('2027-03-01')).toBe(false)
+    expect(stale('2027-07-01')).toBe(true)
   })
 })
