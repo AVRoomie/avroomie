@@ -112,6 +112,14 @@ export function About() {
           code is source-available under the PolyForm Noncommercial license (not open source).
         </p>
 
+        <h2 id="trademarks">Product photos and trademarks</h2>
+        <p>
+          AVRoomie is not affiliated with or endorsed by any manufacturer. Product names, trademarks and product photos belong
+          to their owners. Photos are shown from the manufacturer's own website, only to identify the product, and each one
+          links back to its source page. If you represent a manufacturer and would like a photo or name removed,{' '}
+          <a href={`${REPO}/issues`}>open an issue</a> and it will be taken down promptly.
+        </p>
+
         <h2 id="author">Who's behind AVRoomie</h2>
         <p>
           Built by <strong>{AUTHOR.name}</strong>, an {AUTHOR.title}. AVRoomie turns the checks that go into planning a meeting

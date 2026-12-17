@@ -84,6 +84,11 @@
   color: var(--muted);
   border-top: 1px solid var(--line);
 }
+.site-footer-legal {
+  margin: 8px auto 0;
+  max-width: 720px;
+  font-size: 0.78rem;
+}
 .site-footer a {
   color: var(--accent);
 }

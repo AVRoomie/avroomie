@@ -406,6 +406,10 @@ function App() {
           GitHub
         </a>{' '}
         · <a href="?view=about#author">About</a>
+        <p className="site-footer-legal">
+          Not affiliated with or endorsed by any manufacturer. Product names, trademarks and photos belong to their owners;
+          photos are removed on request (<a href="?view=about#trademarks">details</a>).
+        </p>
       </footer>
     </div>
   )
