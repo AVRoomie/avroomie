@@ -397,7 +397,7 @@ function App() {
       )}
 
       <footer className="site-footer">
-        Built by {AUTHOR.name} · {AUTHOR.title} ·{' '}
+        Built by {AUTHOR.name}, {AUTHOR.title} ·{' '}
         <a href={AUTHOR.linkedin} target="_blank" rel="noopener noreferrer">
           LinkedIn
         </a>{' '}

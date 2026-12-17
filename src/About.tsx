@@ -114,7 +114,7 @@ export function About() {
 
         <h2 id="author">Who's behind AVRoomie</h2>
         <p>
-          Built by <strong>{AUTHOR.name}</strong>, {AUTHOR.title}. AVRoomie turns the checks that go into planning a meeting
+          Built by <strong>{AUTHOR.name}</strong>, an {AUTHOR.title}. AVRoomie turns the checks that go into planning a meeting
           room (mic reach, camera framing, display size, cabling and the network) into a free planning tool, with every
           product value traced to the manufacturer.
         </p>
@@ -123,7 +123,7 @@ export function About() {
             LinkedIn: experience and certifications
           </a>
           <a href={AUTHOR.github} target="_blank" rel="noopener noreferrer">
-            GitHub
+            Source code on GitHub
           </a>
         </p>
 
