@@ -334,6 +334,24 @@ dd {
   font-size: 12px;
   color: var(--muted);
 }
+.surfaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.surfaces label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.surfaces input {
+  width: auto;
+  margin: 0;
+}
 .rank-basis {
   margin: 4px 0 0;
   font-size: 12px;

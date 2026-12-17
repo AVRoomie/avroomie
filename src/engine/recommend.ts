@@ -91,10 +91,31 @@ export interface RecommendResult {
   excluded: Excluded[]
 }
 
+/** Hard, reflective room finishes the user can tick (site review). Advice only: no manufacturer publishes a reduction. */
+export type Surface = 'glass' | 'hard-floor' | 'high-ceiling'
+export const SURFACE_LABEL: Record<Surface, string> = {
+  glass: 'Glass walls',
+  'hard-floor': 'Hard floor',
+  'high-ceiling': 'High ceiling',
+}
+
 export interface RecommendInput {
   plan: RoomPlan
   mode: Mode
   displays: 1 | 2
+  surfaces?: Surface[]
+}
+
+/** The 'i' line for reflective surfaces, or null when none are ticked. */
+export function surfacesNote(surfaces: Surface[] = []): Note | null {
+  if (!surfaces.length) return null
+  const list = surfaces.map((s) => SURFACE_LABEL[s].toLowerCase())
+  const named = list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]
+  return {
+    aspect: 'mics',
+    tone: 'info',
+    text: `${named.charAt(0).toUpperCase()}${named.slice(1)} reflect sound, so voices pick up less clearly than the published mic range suggests. Leave margin on the far seats or add acoustic treatment (manufacturers publish no reduction factor)`,
+  }
 }
 
 /** Distance from the bar (display wall) to the farthest seat. */
@@ -384,6 +405,9 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
       why: opts.micPods !== undefined && chosen !== recommendedPods ? 'Your choice' : 'Reach the far end of the table',
     })
   }
+
+  const surfaces = surfacesNote(input.surfaces)
+  if (surfaces) notes.push(surfaces)
 
   // Camera framing (site review): do the seats nearest the display fit in one frame?
   const hfov = p.camera?.hfov_deg ?? null

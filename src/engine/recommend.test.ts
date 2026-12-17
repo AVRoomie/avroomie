@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { PRODUCTS } from '../catalog'
 import type { Product } from '../catalog/types'
 import { planRoom } from './layout'
-import { explain, hardFailures, micPodsNeeded, recommend, specsVerified, warningCount } from './recommend'
+import { explain, hardFailures, micPodsNeeded, recommend, specsVerified, warningCount, type Surface } from './recommend'
 
 const largeMtr = { plan: planRoom({ seats: 16, displays: 1, mode: 'MTR' })!, mode: 'MTR' as const, displays: 1 as const }
 
@@ -272,5 +272,21 @@ describe('camera framing line (site review)', () => {
     const n = explain(narrow, input).notes.find((x) => x.aspect === 'camera')!
     expect(n.tone).toBe('warn')
     expect(n.text).toContain('move the table back from the display or choose a wider camera')
+  })
+})
+
+describe('room surfaces note (site review)', () => {
+  const plan = planRoom({ seats: 8, displays: 1, mode: 'BYOD' })!
+  const mini = PRODUCTS.find((p) => p.id === 'logitech-rally-bar-mini')!
+  const notes = (surfaces?: Surface[]) => explain(mini, { plan, mode: 'BYOD', displays: 1, surfaces }).notes
+  it('adds nothing when no surface is ticked', () => {
+    expect(notes().some((n) => /reflect sound/.test(n.text))).toBe(false)
+  })
+  it('names the ticked surfaces in one "i" line, with no invented numbers', () => {
+    const n = notes(['glass', 'hard-floor'])!.find((x) => /reflect sound/.test(x.text))!
+    expect(n).toMatchObject({ tone: 'info', aspect: 'mics' })
+    expect(n.text).toMatch(/^Glass walls and hard floor reflect sound/)
+    expect(n.text).not.toMatch(/\d+ ?%/)
+    expect(n.impact).toBeUndefined()
   })
 })

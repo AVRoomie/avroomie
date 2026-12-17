@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { planRoom, type Mode } from './engine/layout'
 import { RoomPlanView } from './RoomPlanView'
 import { Recommendations } from './Recommendations'
-import { explain, hardFailures, recommend } from './engine/recommend'
+import { explain, hardFailures, recommend, SURFACE_LABEL, type Surface } from './engine/recommend'
 import { ANNOUNCED, PRODUCTS } from './catalog'
 import { MicPicker } from './MicPicker'
 import { SetupDetail } from './SetupDetail'
@@ -49,6 +49,10 @@ function App() {
   const [showCoverage, setShowCoverage] = useState(true)
   const [showCablePath, setShowCablePath] = useState(false)
   const [showAnnounced, setShowAnnounced] = useState(initial.get('announced') === '1')
+  const [surfaces, setSurfaces] = useState<Surface[]>(() =>
+    (initial.get('surfaces') ?? '').split(',').filter((x): x is Surface => x in SURFACE_LABEL),
+  )
+  const toggleSurface = (x: Surface) => setSurfaces((cur) => (cur.includes(x) ? cur.filter((y) => y !== x) : [...cur, x]))
   useReveal()
 
   const params = new URLSearchParams()
@@ -61,6 +65,7 @@ function App() {
   if (pods !== undefined) params.set('pods', String(pods))
   if (stageView !== defaultStage) params.set('stage', stageView)
   if (showAnnounced) params.set('announced', '1')
+  if (surfaces.length) params.set('surfaces', surfaces.join(','))
   const query = params.toString()
   if (view) params.set('view', view)
   const fullQuery = params.toString()
@@ -75,7 +80,7 @@ function App() {
     displays,
     mode,
   })
-  const input = plan ? { plan, mode, displays } : null
+  const input = plan ? { plan, mode, displays, surfaces } : null
   // Announced (not yet shipping) products join only when the user asks for them
   const catalog = showAnnounced ? [...PRODUCTS, ...ANNOUNCED] : PRODUCTS
   const recs = input ? recommend(catalog, input) : null
@@ -164,6 +169,15 @@ function App() {
           <p className="hint">
             {mode === 'BYOD' ? 'Bring your own device: laptop drives the meeting.' : 'Microsoft Teams Room: built-in meeting computer.'}
           </p>
+
+          <span className="field-label">Room surfaces</span>
+          <div className="surfaces">
+            {(Object.keys(SURFACE_LABEL) as Surface[]).map((x) => (
+              <label key={x}>
+                <input type="checkbox" checked={surfaces.includes(x)} onChange={() => toggleSurface(x)} /> {SURFACE_LABEL[x]}
+              </label>
+            ))}
+          </div>
 
           {selected && <MicPicker selected={selected} onPods={setPods} />}
         </section>
