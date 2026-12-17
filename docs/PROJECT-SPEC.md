@@ -331,7 +331,7 @@ Also a portfolio piece for AV + cybersecurity:
 
 ## 18. Legal
 
-- **Code license:** PolyForm Noncommercial 1.0.0 (decided 2026-12-12, to keep a commercial future open; was MIT until commit a4eebde). Copyright: Jonathan Romero. The hosted site stays free for anyone, including for paid AV work.
+- **Code license:** PolyForm Noncommercial 1.0.0, so the project is **source-available, not open source** (decided 2026-12-12, to keep a commercial future open; was MIT until commit a4eebde). Copyright: Jonathan Romero. The hosted site stays free for anyone, including for paid AV work.
 - **Contributions:** no outside code for now; issues and sourced data corrections are welcome. Accepting code later needs a contributor license agreement first, so the project can still be licensed commercially.
 - **Catalog data license:** same as the code (CC BY 4.0 was considered; it would allow commercial reuse)
 - **Trademarks:** product and brand names used factually to identify products. No logos. README disclaimer: "Not affiliated with or endorsed by any manufacturer. All trademarks belong to their owners."
