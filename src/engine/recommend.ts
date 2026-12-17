@@ -263,6 +263,12 @@ export function micPodCompatible(p: Product): boolean {
   return list.some((a) => a.model === pod.model && (a.generation === undefined || pod.generation === undefined || a.generation === pod.generation))
 }
 
+/**
+ * Microsoft's Teams Rooms licensing page: Basic is 'at no additional cost' for up to 25 rooms; 'Dual screen support'
+ * is Pro only; a license covers 'a Teams Rooms on Android device and touch console'.
+ */
+export const MTR_LICENSING = { url: 'https://learn.microsoft.com/en-us/microsoftteams/rooms/rooms-licensing', verified: '2026-12-17' }
+
 /** After this many days a product's specs count as stale and the card says to re-check them. */
 export const STALE_AFTER_DAYS = 183
 
@@ -394,6 +400,16 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
     } else {
       notes.push({ aspect: 'platform', tone: 'info', text: "Teams Rooms certification not in our catalog: check Microsoft's certified-devices list" })
     }
+    // Licensing (site review). Tiers only, never prices; checked against Microsoft's page on MTR_LICENSING.verified.
+    notes.push({
+      aspect: 'platform',
+      tone: 'info',
+      text:
+        input.displays === 2
+          ? 'Teams Rooms license needed: two displays (dual screen) need Teams Rooms Pro. One license covers the bar and its touch console'
+          : 'Teams Rooms license needed: Basic is free for up to 25 rooms, Pro beyond that. One license covers the bar and its touch console',
+      href: MTR_LICENSING.url,
+    })
     const ctl = p.companions.controller
     if (ctl.model && !ctl.included) {
       addOns.push({

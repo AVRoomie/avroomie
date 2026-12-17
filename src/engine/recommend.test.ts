@@ -237,3 +237,22 @@ describe('spec freshness (site review)', () => {
     expect(stale('2027-07-01')).toBe(true)
   })
 })
+
+describe('Teams Rooms licence note (site review)', () => {
+  const lic = (displays: 1 | 2, mode: 'MTR' | 'BYOD' = 'MTR') => {
+    const plan = planRoom({ seats: 8, displays, mode })!
+    const mini = PRODUCTS.find((p) => p.id === 'logitech-rally-bar-mini')!
+    return explain(mini, { plan, mode, displays }).notes.find((n) => n.text.startsWith('Teams Rooms license'))
+  }
+  it('one display: Basic is free for up to 25 rooms, as an info line linked to Microsoft', () => {
+    expect(lic(1)).toMatchObject({ tone: 'info', href: 'https://learn.microsoft.com/en-us/microsoftteams/rooms/rooms-licensing' })
+    expect(lic(1)?.text).toContain('Basic is free for up to 25 rooms')
+  })
+  it('two displays: dual screen needs Pro', () => {
+    expect(lic(2)?.text).toContain('dual screen) need Teams Rooms Pro')
+  })
+  it('never in a BYOD room, and never a price', () => {
+    expect(lic(1, 'BYOD')).toBeUndefined()
+    expect(lic(2)?.text).not.toMatch(/\$|USD|per month/)
+  })
+})

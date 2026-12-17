@@ -222,7 +222,7 @@ Every connection comes from catalog port data. **No invented pinouts or cable sp
 | Table | USB-C to laptop | Touch controller (brand-matched) + USB-C for content/BYOD where supported |
 | App shows | "Plug in and your laptop uses the room camera, mics, and speakers" | Controller, compute (appliance or external), network drop, licensing note |
 
-**MTR licensing:** show a note that Teams Rooms licensing is required and link to Microsoft's official page. **Don't state license tiers or prices in-app** (they change).
+**MTR licensing:** show a note that Teams Rooms licensing is required and link to Microsoft's official page. Name the tier rules that change the design (Basic free for up to 25 rooms; dual screen needs Pro), checked against that page (`MTR_LICENSING.verified` in recommend.ts). **Never state prices in-app** (they change). (Updated 2026-12-17 per the site review; was: no tiers.)
 
 ---
 
