@@ -102,6 +102,7 @@ export function SchematicView({ s, plan, setupName }: Props) {
     { no: 'AV-202', title: 'Cable path and route options', body: <CablePathSheet s={s} plan={plan} /> },
     { no: 'AV-301', title: 'Cable schedule', body: <CableSchedule s={s} /> },
     { no: 'AV-302', title: 'Infrastructure and notes', body: <InfrastructureAndNotes s={s} /> },
+    { no: 'AV-303', title: 'Network and IT summary', body: <NetworkSheet s={s} /> },
   ]
   const cover: SheetDef = { no: 'AV-001', title: 'Cover sheet', body: null }
   const all = [cover, ...sheets]
@@ -770,6 +771,89 @@ function CableSchedule({ s }: { s: Schematic }) {
 }
 
 /* ---------- AV-302 infrastructure and notes ---------- */
+
+/** AV-303: everything IT needs for the room on one sheet, so it can go to the network team on its own. */
+function NetworkSheet({ s }: { s: Schematic }) {
+  const { endpoints, firewall, brand } = s.network
+  const itItems = s.requirements.filter((r) => r.trade === 'IT / network')
+  return (
+    <div className="schedules">
+      <div className="sched-row">
+        <div>
+          <h4>Network endpoints (one switch port each)</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Tag</th>
+                <th>Device</th>
+                <th>Location</th>
+                <th>Port</th>
+                <th>Cable</th>
+                <th>Power over Ethernet</th>
+              </tr>
+            </thead>
+            <tbody>
+              {endpoints.map((e) => (
+                <tr key={e.tag}>
+                  <td>{e.tag}</td>
+                  <td>{e.device}</td>
+                  <td>{e.location}</td>
+                  <td>{e.port}</td>
+                  <td>
+                    {e.cableId}: {e.cable}
+                  </td>
+                  <td>{e.poe ?? 'No (local power)'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <h4>Data drops by IT</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Location</th>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody>
+              {itItems.map((r) => (
+                <tr key={r.item + r.location}>
+                  <td>{r.location}</td>
+                  <td>{r.item}</td>
+                  <td>{r.qty}</td>
+                  <td>{r.detail}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h4>IT checklist</h4>
+          <ol className="gen-notes">
+            <li>
+              Switch ports: {endpoints.length}, on the AV/collaboration VLAN per IT policy. Ports supplying power must support the PoE class listed.
+            </li>
+            <li>Addressing: DHCP, or a DHCP reservation per device. Record MAC addresses at install.</li>
+            <li>
+              Firewall: outbound internet access for {brand}'s cloud services and Microsoft Teams.{' '}
+              {firewall ? (
+                <>
+                  Ports and domains: {firewall.title}, {firewall.url}
+                </>
+              ) : (
+                `See ${brand}'s published network requirements.`
+              )}
+            </li>
+            <li>Network access control (802.1X / NAC): confirm how these devices authenticate, or exempt their ports per IT policy.</li>
+            <li>Device management: register the devices in the manufacturer's management portal and Teams admin center as applicable.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function InfrastructureAndNotes({ s }: { s: Schematic }) {
   const signals = [...new Set(s.cables.map((c) => c.signal))]

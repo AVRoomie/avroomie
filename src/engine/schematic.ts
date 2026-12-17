@@ -84,8 +84,30 @@ export interface Elevation {
   source: string
 }
 
+/** One device IT has to patch into the building network (AV-303). */
+export interface NetworkEndpoint {
+  tag: string
+  device: string
+  location: string
+  /** Port at the device end, e.g. "LAN (PoE++)". */
+  port: string
+  cableId: string
+  cable: string
+  /** How the device is powered, when it is powered over the network port. */
+  poe: string | null
+}
+
+/** What IT needs for this room, gathered on one sheet (AV-303). */
+export interface NetworkSummary {
+  endpoints: NetworkEndpoint[]
+  /** The manufacturer's published ports/domains page, when the catalog has one. */
+  firewall: { title: string; url: string } | null
+  brand: string
+}
+
 export interface Schematic {
   title: string
+  network: NetworkSummary
   devices: Device[]
   cables: Cable[]
   requirements: Requirement[]
@@ -567,6 +589,7 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
     devices,
     cables,
     requirements,
+    network: networkSummary(devices, cables, p),
     display,
     elevation: {
       ...ELEVATION,
@@ -613,4 +636,23 @@ export function pathConnection(s: Schematic): Pick<Schematic, 'devices' | 'cable
       ports: d.ports.filter((p) => cables.some((c) => (c.from.tag === d.tag && c.from.port === p.label) || (c.to.tag === d.tag && c.to.port === p.label))),
     }))
   return { devices, cables }
+}
+
+/** Every device cabled to the building network (NET-01), with what IT must provide for it. */
+export function networkSummary(devices: Device[], cables: Cable[], p: Product): NetworkSummary {
+  const endpoints = cables
+    .filter((c) => c.signal === 'network' && c.to.tag === 'NET-01')
+    .map((c): NetworkEndpoint => {
+      const d = devices.find((x) => x.tag === c.from.tag)!
+      return {
+        tag: d.tag,
+        device: d.model.startsWith(d.maker) ? d.model : `${d.maker} ${d.model}`,
+        location: ZONE_LABEL[d.zone],
+        port: c.from.port,
+        cableId: c.id,
+        cable: c.type,
+        poe: /PoE/i.test(c.from.port) ? 'Yes, from the switch port (class: see the data drops below)' : null,
+      }
+    })
+  return { endpoints, firewall: p.network_requirements ? { title: p.network_requirements.title, url: p.network_requirements.url } : null, brand: p.brand }
 }

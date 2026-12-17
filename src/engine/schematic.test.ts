@@ -257,3 +257,14 @@ describe('Cisco Room Bar wiring (task C1)', () => {
     expect(mic.note).toMatch(/confirm the port plan with Cisco/)
   })
 })
+
+describe('network summary for IT (AV-303)', () => {
+  it('lists every device cabled to the building network, with PoE where the port supplies power', () => {
+    const s = setup('logitech-rally-bar-tap-ip', 8, 'MTR', 1)
+    const tags = s.network.endpoints.map((e) => e.tag)
+    expect(tags).toContain('VB-01')
+    expect(new Set(tags).size).toBe(tags.length)
+    for (const e of s.network.endpoints) expect(s.cables.find((c) => c.id === e.cableId)?.to.tag).toBe('NET-01')
+    expect(s.network.firewall?.url).toMatch(/^https:\/\//)
+  })
+})
