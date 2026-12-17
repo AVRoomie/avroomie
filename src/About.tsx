@@ -60,8 +60,9 @@ export function About() {
         </table>
         <p>
           The table allows {ASSUMPTIONS.seatWidthFt} ft of edge per person and sits {ASSUMPTIONS.frontGapFt} ft from the display
-          wall (camera about 1.5 m from the table), with {ASSUMPTIONS.sideClearanceFt} ft beside it for chairs. These are calibrated so HP Poly's published room
-          classes come out right; they are assumptions, and you can enter your own room size instead.
+          wall (camera about 1.5 m from the table), with {ASSUMPTIONS.sideClearanceFt} ft beside it for chairs. Room sizes
+          AVRoomie works out are estimates from these rules, checked against HP Poly's published room classes but not an exact
+          manufacturer calibration. They are marked "estimated"; enter your real room size for a firm plan.
         </p>
 
         <h2>Mic coverage</h2>

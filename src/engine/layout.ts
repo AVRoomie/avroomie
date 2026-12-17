@@ -42,8 +42,8 @@ export interface RoomPlan {
   reasons: string[]
 }
 
-// Layout assumptions. No manufacturer publishes these, so they are CALIBRATED so that the
-// room sizes HP Poly publishes per bar class come out right (series page, 2026-12-11):
+// Layout assumptions. No manufacturer publishes these. They were checked against the room sizes HP Poly publishes
+// per bar class (series page, 2026-12-11); estimated rooms are labelled as estimates, not exact calibration:
 //   15 x 10 ft (X32, huddle/small) -> 4 seats; 20 x 15 ft (X52, medium) -> 8; 28 x 15 ft (X72, large) -> 16.
 // Still assumptions: adjust from field experience.
 export const ASSUMPTIONS = {
@@ -146,6 +146,7 @@ export function planRoom(input: RoomInput): RoomPlan | null {
 
   const reasons = [
     `${seats.value} seats → ${tier.label} tier (${tier.minSeats}–${tier.maxSeats} seats).`,
+    ...(hasSize ? [] : ['Room size is an estimate from AVRoomie\'s layout rules, not exact manufacturer calibration: enter your real room size.']),
     `Farthest seat is about ${len(Math.round(farthestFt), input.units)} from the display wall.`,
     ...(widthFt.source === 'estimated' && displayWallFt > estimate.widthFt ? ['Room width leaves space for two displays side by side.'] : []),
     input.mode === 'MTR'

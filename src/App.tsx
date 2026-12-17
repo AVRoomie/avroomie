@@ -355,7 +355,7 @@ function App() {
               </ul>
 
               <p className="note">
-                Room sizes are calibrated to manufacturer room classes; tier ranges are starting defaults. Catalog: {PRODUCTS.length} video bars, every value sourced from manufacturer datasheets.
+                Room sizes marked "estimated" come from AVRoomie's layout rules (seat spacing, clearances, the table about 1.5 m from the camera), not exact manufacturer calibration: enter your real room size. Tier ranges are starting defaults. Catalog: {PRODUCTS.length} video bars, every value sourced from manufacturer datasheets.
               </p>
             </>
           )}

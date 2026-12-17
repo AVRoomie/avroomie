@@ -62,3 +62,13 @@ describe('planRoom', () => {
     expect(plan.warnings.some((w) => w.includes('Huddle'))).toBe(true)
   })
 })
+
+describe('estimated rooms say so (Jonathan, site review 2)', () => {
+  it('a room from seats alone is flagged as an estimate, an entered room is not', () => {
+    const est = planRoom({ seats: 8, displays: 1, mode: 'MTR' })!
+    expect(est.lengthFt.source).toBe('estimated')
+    expect(est.reasons.some((r) => r.startsWith("Room size is an estimate from AVRoomie's layout rules"))).toBe(true)
+    const entered = planRoom({ seats: 8, displays: 1, mode: 'MTR', lengthFt: 22, widthFt: 14 })!
+    expect(entered.reasons.some((r) => r.startsWith('Room size is an estimate'))).toBe(false)
+  })
+})
