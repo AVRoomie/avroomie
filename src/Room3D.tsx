@@ -36,6 +36,11 @@ const TABLE_TOP = 2.45
 /** Phones and tablets: no mouse to hover or scroll-zoom with. */
 const TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 
+/** Below this width the view is a phone's, where the toolbars sit over the top of the room. */
+const PHONE_PX = 600
+/** Share of the view height the room is moved down on phones. */
+const PHONE_DROP = 0.12
+
 /** Vertical field of view on a desktop-shaped view. */
 const BASE_FOV = 35
 /** Width-to-height of the 3D view on a computer; narrower views (phones) widen the angle to keep the room in frame. */
@@ -550,6 +555,10 @@ export default function Room3D(props: Room3DProps) {
       renderer.setSize(w, h)
       camera.aspect = w / h
       camera.fov = fovFor(camera.aspect)
+      // On phones the toolbars cover the top of the view: draw the room a little lower so they don't overlap it
+      const drop = w < PHONE_PX ? Math.round(h * PHONE_DROP) : 0
+      if (drop) camera.setViewOffset(w, h, 0, -drop, w, h)
+      else camera.clearViewOffset()
       camera.updateProjectionMatrix()
       renderer.render(scene, camera)
     }

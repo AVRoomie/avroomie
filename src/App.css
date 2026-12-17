@@ -1267,7 +1267,7 @@ dd {
 @media (max-width: 600px) {
   /* A tall, narrow 3D view leaves the room small in empty space: keep it closer to square on phones */
   .room3d {
-    height: min(70vh, 100vw + 40px);
+    height: min(78vh, 100vw + 130px);
   }
 
   /* Parts list: one stacked row per item instead of five squeezed columns */
