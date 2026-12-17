@@ -50,6 +50,13 @@ interface SheetDef {
   body: React.ReactNode
 }
 
+/** Zoom levels in the full-size sheet viewer; "Fit" (value null) uses the zoom that fits the screen width. */
+const VIEW_ZOOMS: { label: string; value: number | null }[] = [
+  { label: 'Fit', value: null },
+  { label: '50%', value: 0.5 },
+  { label: '100%', value: 1 },
+]
+
 /** Sheets keep their full drawing width; on screens narrower than that they are scaled down to fit, like a PDF. */
 const SHEET_PX = 1500
 
@@ -72,6 +79,16 @@ export function SchematicView({ s, plan, setupName }: Props) {
     window.history.replaceState(null, '', `?${q}`)
   }, [revs])
   const sheetZoom = useSheetZoom()
+  // On small screens a sheet opens full size in its own view, to pan around and read
+  const [openSheet, setOpenSheet] = useState<string | null>(null)
+  const [viewZoom, setViewZoom] = useState(0.5)
+  const scaled = sheetZoom < 1
+  useEffect(() => {
+    if (!openSheet) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpenSheet(null)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [openSheet])
   const current = revs[revs.length - 1]
   const newRevision = () => {
     const description = window.prompt(`Describe revision ${nextRev(current.rev)}:`, 'Revised for review')
@@ -89,6 +106,13 @@ export function SchematicView({ s, plan, setupName }: Props) {
   const cover: SheetDef = { no: 'AV-001', title: 'Cover sheet', body: null }
   const all = [cover, ...sheets]
   cover.body = <CoverSheet s={s} plan={plan} setupName={setupName} sheets={all} revs={revs} />
+  const pageOf = (sh: SheetDef, i: number) => (
+    <>
+      <div className="sheet-body">{sh.body}</div>
+      <TitleBlock no={sh.no} title={sh.title} project={s.title} setup={setupName} revs={revs} sheet={i + 1} of={all.length} />
+    </>
+  )
+  const opened = all.find((sh) => sh.no === openSheet)
 
   return (
     <div className="dwg" style={{ '--sheet-zoom': sheetZoom } as CSSProperties}>
@@ -101,12 +125,42 @@ export function SchematicView({ s, plan, setupName }: Props) {
         <button onClick={newRevision}>New revision</button>
         <button onClick={() => window.print()}>Print / save PDF</button>
       </div>
-      {all.map((sh, i) => (
-        <section className="sheet" key={sh.no}>
-          <div className="sheet-body">{sh.body}</div>
-          <TitleBlock no={sh.no} title={sh.title} project={s.title} setup={setupName} revs={revs} sheet={i + 1} of={all.length} />
-        </section>
-      ))}
+      {scaled && <p className="dwg-hint">Tap a sheet to open it full size · rotate your phone for a bigger view</p>}
+      {all.map((sh, i) => {
+        const page = pageOf(sh, i)
+        return (
+          <section
+            className={`sheet${scaled ? ' tappable' : ''}`}
+            key={sh.no}
+            onClick={scaled ? () => setOpenSheet(sh.no) : undefined}
+            aria-label={scaled ? `${sh.no} ${sh.title}: open full size` : undefined}
+          >
+            {page}
+          </section>
+        )
+      })}
+      {opened && (
+        <div className="sheet-viewer" role="dialog" aria-label={`${opened.no} ${opened.title}`}>
+          <div className="sheet-viewer-bar">
+            <strong>{opened.no}</strong>
+            <span className="sheet-viewer-zoom">
+              {VIEW_ZOOMS.map((z) => (
+                <button key={z.label} className={viewZoom === (z.value ?? sheetZoom) ? 'on' : ''} onClick={() => setViewZoom(z.value ?? sheetZoom)}>
+                  {z.label}
+                </button>
+              ))}
+            </span>
+            <button className="close" onClick={() => setOpenSheet(null)}>
+              Close
+            </button>
+          </div>
+          <div className="sheet-viewer-pane">
+            <section className="sheet full" style={{ zoom: viewZoom }}>
+              {pageOf(opened, all.indexOf(opened))}
+            </section>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

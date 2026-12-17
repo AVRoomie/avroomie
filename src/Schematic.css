@@ -45,6 +45,67 @@
     margin-top: 12px;
   }
 }
+/* Full-size sheet viewer (small screens): the sheet at drawing size, panned by scrolling */
+.dwg-hint {
+  margin: 10px 12px 0;
+  font-size: 13px;
+  color: #4a5568;
+  text-align: center;
+}
+.sheet.tappable {
+  cursor: zoom-in;
+}
+.sheet-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: #e9ecef;
+  cursor: auto;
+}
+.sheet-viewer-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  background: #000f3a;
+  color: #e6edf7;
+  font-size: 14px;
+}
+.sheet-viewer-bar button {
+  border: 1px solid #4fd1c5;
+  background: transparent;
+  color: #4fd1c5;
+  padding: 6px 14px;
+  border-radius: 6px;
+}
+.sheet-viewer-bar .close {
+  margin-left: auto;
+}
+.sheet-viewer-zoom {
+  display: flex;
+  gap: 4px;
+}
+.sheet-viewer-zoom button {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.sheet-viewer-zoom button.on {
+  background: #4fd1c5;
+  color: #000f3a;
+}
+.sheet-viewer-pane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px;
+}
+.sheet-viewer .sheet.full {
+  margin: 0;
+}
 @media screen and (max-width: 700px) {
   .dwg-toolbar {
     flex-wrap: wrap;
@@ -366,7 +427,9 @@ figcaption small {
     background: #fff;
     padding: 0;
   }
-  .dwg-toolbar {
+  .dwg-toolbar,
+  .dwg-hint,
+  .sheet-viewer {
     display: none;
   }
   /* Fill the printable area exactly (17x11 minus 0.25in margins) so no sheet spills onto a second page. */
