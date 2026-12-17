@@ -11,6 +11,7 @@ import { buildSchematic } from './engine/schematic'
 import { displayBottomFor, sizeDisplay, wallBoxAffIn } from './engine/display'
 import { farthestSeatFt } from './engine/recommend'
 import { RoomScene } from './RoomScene'
+import { About } from './About'
 import { TierPicker } from './TierPicker'
 import { useReveal, Words } from './reveal'
 import { deviceInfo } from './deviceInfo'
@@ -92,6 +93,7 @@ function App() {
   const ruledOut = input && chosenProduct ? hardFailures(chosenProduct, input) : []
   const display = plan ? sizeDisplay(farthestSeatFt(plan), displays, plan.widthFt.value) : null
 
+  if (view === 'about') return <About />
   if (view === 'schematic') {
     if (!plan || !selected) return <p className="empty">Nothing to draw: open the schematic from a planned room.</p>
     return (
@@ -120,6 +122,9 @@ function App() {
           AV<span>Roomie</span>
         </div>
         <p className="tagline">Brand-neutral conference room planner</p>
+        <a className="about-link" href="?view=about">
+          How it works
+        </a>
       </header>
 
       <section className="hero">
