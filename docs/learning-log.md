@@ -96,13 +96,13 @@ least-privilege permissions, first push). Then Stage 3, deploy to GitHub Pages.
 
 - **Built:** every item in the review, one commit each (324 tests). Ranking now puts setups with fewer "!" first, and cards show "Fit score · N to check · specs verified". Cards also gained Teams Rooms certification and licence lines, a camera-framing check (field of view now in the 3D, Room and Plan views), a room-surfaces note, a stale-specs warning and "Report a spec error". The site gained a "How it works" page with a changelog and a ft/m toggle. Drawing sheets open full size on phones. New AV-303 network/IT sheet. Security: CSP meta tag, CodeQL, Dependabot, Scorecard, SECURITY.md.
 - **Sourced this session:** camera HFOV for all 11 bars (lens figure, not pan/tilt: Rally Bar 82.1°, not its 132.1° total coverage). CTP25 box cables (7.5 m Ethernet, 1.8 m USB-C) and PoE (802.3af, 15.2 W peak). Tap IP PoE (802.3af Type 1 Class 3, 15.4 W budget), Cat5e UTP AWG24 minimum and the same-subnet pairing rule. Tap IP 2 is Class 3 at 5.1–5.5 W. Injector 952-000074 is listed on logitech.com. Microsoft licensing: Basic is free up to 25 rooms; dual screen needs Pro.
-- **Decisions to confirm (Jonathan):**
-  - The PROJECT-SPEC rule "no licence tiers in-app" changed to "tiers yes, prices never", following the review's request.
+- **Decisions (Jonathan, 2026-12-17):**
+  - The PROJECT-SPEC rule "no licence tiers in-app" changed to "tiers yes, prices never" (confirmed by Jonathan).
+  - AV-101 shows Tap IP pairing as a dotted "logical link, no cable" line (Jonathan: best for viewers and engineers); dashes already mean cable runs between zones.
   - The Tap IP run is drawn as Cat6 AWG 23–24 while quoting Logitech's Cat5e minimum.
-  - ft/m covers the planner only; the drawing set stays imperial.
-  - The camera check never fires on today's layouts: the nearest seats need 54–62°, and the narrowest lens is 82°.
+  - ft/m covers the planner only; the drawing set stays in feet and inches (confirmed by Jonathan).
+  - The camera check stays as is (Jonathan): today's layouts all pass, with the nearest seats needing 54–62° against an 82° narrowest lens, but it guards any future layout change and each card shows the margin.
 - **Open questions:**
-  - The dashed "pairs over LAN" line on AV-101 is a device note for now.
   - Tap IP 2 part number (Logitech's hub page looks mistyped).
   - CTP25 PoE class and maximum cable length aren't published.
   - Does A40's CTP25 take power from the bar (as A50's does) or from the network?

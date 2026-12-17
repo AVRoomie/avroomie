@@ -65,7 +65,7 @@ Tap IP needs no switch in the room: it plugs into the company network on the sam
 | Logitech PoE Injector with Plug Set, 952-000074 | PoE injector, IEEE 802.3af/at | Tap IP, Tap IP 2, Tap Scheduler |
 | Logitech Cat5e Kit, 952-000019 | USB extender over Cat5e | Tap (USB) only; does not power Tap IP |
 
-- [x] **AV-101:** add the Tap IP network cable (table jack to switch) and a dashed “pairs over LAN, same subnet required” line between bar and Tap IP. *Done as a TP-01 note on AV-101 (“Pairs with VB-01 over the LAN: same IP subnet”) and on N103; no separate dashed line yet.*
+- [x] **AV-101:** add the Tap IP network cable (table jack to switch) and a dashed “pairs over LAN, same subnet required” line between bar and Tap IP. *Drawn as a dotted logical link (dashes already mean “runs between zones”), labelled “PAIRS OVER LAN · SAME IP SUBNET REQUIRED”, with a legend entry; the rule is also on N103 and AV-303.*
 - [x] **AV-302 IT section:** two data drops on the same VLAN; Tap IP is PoE 802.3af Type 1 Class 3, budget 15.4 W at the switch port; DHCP or reservations; firewall per Logitech’s CollabOS guide (section 2.4); note 802.1X/NAC enrollment if the ports use it.
 - [x] **Parts list:** conditional line “PoE injector (Logitech 952-000074 or any IEEE 802.3af/at injector), only if the table port has no PoE”, plus an AC outlet at the table when it is used.
 - [x] **Catalog guard and test:** never offer the Cat5e Kit (952-000019) in a Tap IP or Tap IP 2 room.

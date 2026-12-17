@@ -316,7 +316,7 @@ function CoverSheet({ s, plan, setupName, sheets, revs }: { s: Schematic; plan: 
         </div>
         <div>
           <h4>Signal legend</h4>
-          <SignalLegend signals={signals} />
+          <SignalLegend signals={signals} logical={s.logical.length > 0} />
           <h4>Abbreviations</h4>
           <table>
             <tbody>
@@ -340,7 +340,7 @@ function CoverSheet({ s, plan, setupName, sheets, revs }: { s: Schematic; plan: 
   )
 }
 
-function SignalLegend({ signals }: { signals: Signal[] }) {
+function SignalLegend({ signals, logical = false }: { signals: Signal[]; logical?: boolean }) {
   return (
     <table>
       <tbody>
@@ -358,6 +358,14 @@ function SignalLegend({ signals }: { signals: Signal[] }) {
           </td>
           <td>Dashed: runs between zones</td>
         </tr>
+        {logical && (
+          <tr>
+            <td>
+              <span className="swatch line dotted" />
+            </td>
+            <td>Dotted: logical link, no cable</td>
+          </tr>
+        )}
       </tbody>
     </table>
   )
@@ -406,7 +414,9 @@ function SingleLine({ s }: { s: Schematic }) {
   const devBottom = Math.max(...colBottom)
   const long = s.cables.filter((c) => Math.abs(colOf(c.from.tag) - colOf(c.to.tag)) > 1)
   const busY = new Map(long.map((c, i) => [c.id, devBottom + 6 + i * 12]))
-  const height = devBottom + long.length * 12 + 60
+  // Logical links (no cable) run in their own lane under the cable bus, dotted
+  const logicalY = (i: number) => devBottom + long.length * 12 + 22 + i * 26
+  const height = devBottom + long.length * 12 + 60 + s.logical.length * 26
   const edge = (col: number, dir: 1 | -1) => X0 + col * (COL_W + GAP) + (dir === 1 ? COL_W : 0)
   const width = X0 * 2 + ZONES.length * COL_W + (ZONES.length - 1) * GAP
 
@@ -454,6 +464,26 @@ function SingleLine({ s }: { s: Schematic }) {
           }
         />
       ))}
+
+      {s.logical.map((l, i) => {
+        const a = placed.get(l.from)
+        const b = placed.get(l.to)
+        if (!a || !b) return null
+        // Leave each device on its left side, drop into the lane, cross, and come back up: never through a device box
+        const ax = a.x - 14
+        const bx = b.x - 14
+        const ay = a.y + a.h / 2
+        const by = b.y + b.h / 2
+        const y = logicalY(i)
+        return (
+          <g key={`${l.from}-${l.to}`} className="logical">
+            <path d={`M ${a.x} ${ay} H ${ax} V ${y} H ${bx} V ${by} H ${b.x}`} />
+            <text x={ax + 10} y={y - 5} className="logical-label">
+              {l.label}
+            </text>
+          </g>
+        )
+      })}
 
       {[...placed.values()].map((p) => (
         <g key={p.d.tag}>
@@ -892,7 +922,7 @@ function InfrastructureAndNotes({ s }: { s: Schematic }) {
         </div>
         <div>
           <h4>Signal legend</h4>
-          <SignalLegend signals={signals} />
+          <SignalLegend signals={signals} logical={s.logical.length > 0} />
           <h4>General notes</h4>
           <ol className="gen-notes">
             <li>Planning drawing generated from manufacturer datasheets. Verify with a certified AV integrator before purchase or construction.</li>

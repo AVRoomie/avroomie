@@ -107,8 +107,17 @@ export interface NetworkSummary {
   pairing: { text: string; source: string } | null
 }
 
+/** A connection with no cable of its own, e.g. a controller that pairs with the bar over the LAN (AV-101, dotted). */
+export interface LogicalLink {
+  from: string
+  to: string
+  label: string
+  source?: string
+}
+
 export interface Schematic {
   title: string
+  logical: LogicalLink[]
   network: NetworkSummary
   devices: Device[]
   cables: Cable[]
@@ -374,7 +383,7 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
       maker: p.brand,
       model: ctl.model,
       zone: 'above-table',
-      note: ctl.pairing ? 'Pairs with VB-01 over the LAN: same IP subnet' : poeCtl ? undefined : 'Connection method not stated in the datasheet',
+      note: poeCtl ? undefined : 'Connection method not stated in the datasheet', // pairing is drawn as a dotted link (s.logical)
     })
     if (toBar) {
       link('network', ['TP-01', 'LAN (PoE)', 'RJ45'], ['VB-01', 'POE (CONTROLLER)', 'RJ45'], {
@@ -624,6 +633,10 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
     cables,
     requirements,
     network: networkSummary(devices, cables, p),
+    logical:
+      ctl.pairing && devices.some((d) => d.tag === 'TP-01') && cables.some((c) => c.from.tag === 'TP-01' && c.to.tag === 'NET-01')
+        ? [{ from: 'TP-01', to: 'VB-01', label: 'PAIRS OVER LAN · SAME IP SUBNET REQUIRED', source: ctl.pairing.source }]
+        : [],
     display,
     elevation: {
       ...ELEVATION,

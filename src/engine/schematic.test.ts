@@ -307,3 +307,15 @@ describe('Tap IP on the network (site review)', () => {
     expect(n.note).toContain('802.3af Type 1, Class 3')
   })
 })
+
+describe('logical links on AV-101', () => {
+  it('Tap IP pairs with the bar over the LAN: one dotted link, no cable, nothing in the schedule', () => {
+    const s = setup('logitech-rally-bar-tap-ip', 8, 'MTR', 1)
+    expect(s.logical).toEqual([expect.objectContaining({ from: 'TP-01', to: 'VB-01', label: 'PAIRS OVER LAN · SAME IP SUBNET REQUIRED' })])
+    expect(s.cables.some((c) => c.from.tag === 'TP-01' && c.to.tag === 'VB-01')).toBe(false)
+  })
+  it('none in BYOD, or for a controller cabled straight to the bar', () => {
+    expect(setup('logitech-rally-bar-tap-ip', 8, 'BYOD', 1).logical).toEqual([])
+    expect(setup('yealink-meetingbar-a50', 8, 'MTR', 1).logical).toEqual([])
+  })
+})
