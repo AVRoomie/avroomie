@@ -52,6 +52,24 @@
   color: #4a5568;
   text-align: center;
 }
+/* Portrait phones only: ask for landscape, since the sheets are 17x11 */
+.dwg-rotate {
+  display: none;
+  margin: 12px 12px 0;
+  padding: 10px 14px;
+  border: 1px solid #0d7a6f;
+  border-radius: 8px;
+  background: #e6f6f4;
+  color: #0b3b36;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+}
+@media screen and (orientation: portrait) and (max-width: 900px) {
+  .dwg-rotate {
+    display: block;
+  }
+}
 .sheet.tappable {
   cursor: zoom-in;
 }
@@ -450,6 +468,7 @@ figcaption small {
   }
   .dwg-toolbar,
   .dwg-hint,
+  .dwg-rotate,
   .sheet-viewer {
     display: none;
   }

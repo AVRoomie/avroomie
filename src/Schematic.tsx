@@ -127,7 +127,15 @@ export function SchematicView({ s, plan, setupName }: Props) {
         <button onClick={newRevision}>New revision</button>
         <button onClick={() => window.print()}>Print / save PDF</button>
       </div>
-      {scaled && <p className="dwg-hint">Tap a sheet to open it full size · rotate your phone for a bigger view</p>}
+      {scaled && (
+        <>
+          <p className="dwg-rotate" role="note">
+            <strong>Turn your phone sideways.</strong> These are landscape drawing sheets: they read much more cleanly
+            horizontally.
+          </p>
+          <p className="dwg-hint">Tap a sheet to open it full size</p>
+        </>
+      )}
       {all.map((sh, i) => {
         const page = pageOf(sh, i)
         return (
