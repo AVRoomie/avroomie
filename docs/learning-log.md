@@ -118,7 +118,7 @@ least-privilege permissions, first push). Then Stage 3, deploy to GitHub Pages.
   - A test checks the FOV source for every bar.
   - Device names on drawings; bundle names on cards and the parts list.
   - Units note on the drawing set; far-end voice note for large rooms.
-- **Decisions (Claude, within the review's ranges; Jonathan to confirm):**
+- **Decisions (confirmed by Jonathan the same evening):** 85% margin kept; true sizes kept, with estimated rooms flagged as estimates rather than calibration; pods never exceed the datasheet maximum or its spacing rules; Cisco card title kept (the brand already heads every card).
   - The mic margin is 85% of the rated range (review said about 85–90%), and 75% with reflective surfaces.
   - Generated rooms now put the table 5.25 ft from the display wall (was 4 ft). Microsoft's 1.5 m is camera to table, and the lens sits about 0.3 ft off the wall. Estimated rooms grow 1.25 ft. Seat estimates from an entered room size still use 4 ft, so HP Poly's room classes keep their seat counts.
   - Bundles: Rally Bar + Tap IP (991-000419) and Cisco Room Bar + Room Navigator (CS-BAR-T-K9, from Cisco's ordering table). Yealink A40-031 / A50-031 stay optional kits, since the cards sell the bar with the CTP25 as an add-on.
@@ -128,7 +128,6 @@ least-privilege permissions, first push). Then Stage 3, deploy to GitHub Pages.
   - 8-seat Poly X32: 0 → 1 pod.
 - **Open questions:**
   - Whether 1.25 ft longer estimated rooms feel right in the field.
-  - Whether the Cisco card title "Room Bar + Room Navigator" reads well, or should name the table/wall Navigator.
   - Held for later, by decision: DISCAS, new devices, standards and lifecycle features.
 
 **Next:** push (waiting on Jonathan).
