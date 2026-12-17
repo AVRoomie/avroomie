@@ -1,6 +1,6 @@
 // Printable AV drawing set for one setup, in integrator style: single-line diagram, elevation and riser,
 // cable schedule with power and data requirements. Opens in its own tab (?view=schematic).
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { CablePathSheet } from './CablePathSheet'
 import { displayDimensions } from './engine/display'
 import type { RoomPlan } from './engine/layout'
@@ -50,6 +50,20 @@ interface SheetDef {
   body: React.ReactNode
 }
 
+/** Sheets keep their full drawing width; on screens narrower than that they are scaled down to fit, like a PDF. */
+const SHEET_PX = 1500
+
+function useSheetZoom(): number {
+  const fit = () => Math.min(1, (window.innerWidth - 16) / (SHEET_PX + 4))
+  const [zoom, setZoom] = useState(fit)
+  useEffect(() => {
+    const onResize = () => setZoom(fit())
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  return zoom
+}
+
 export function SchematicView({ s, plan, setupName }: Props) {
   const [revs, setRevs] = useState(() => parseRevisions(new URLSearchParams(window.location.search).get('revs')))
   useEffect(() => {
@@ -57,6 +71,7 @@ export function SchematicView({ s, plan, setupName }: Props) {
     q.set('revs', formatRevisions(revs))
     window.history.replaceState(null, '', `?${q}`)
   }, [revs])
+  const sheetZoom = useSheetZoom()
   const current = revs[revs.length - 1]
   const newRevision = () => {
     const description = window.prompt(`Describe revision ${nextRev(current.rev)}:`, 'Revised for review')
@@ -76,7 +91,7 @@ export function SchematicView({ s, plan, setupName }: Props) {
   cover.body = <CoverSheet s={s} plan={plan} setupName={setupName} sheets={all} revs={revs} />
 
   return (
-    <div className="dwg">
+    <div className="dwg" style={{ '--sheet-zoom': sheetZoom } as CSSProperties}>
       <div className="dwg-toolbar">
         <strong>AVRoomie drawing set</strong>
         <span>{setupName}</span>

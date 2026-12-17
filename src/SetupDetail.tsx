@@ -82,26 +82,28 @@ export function SetupDetail({ selected, best, ruledOut, plan, mode, displays, sc
           <h3>Compared with the best fit</h3>
           <p className="headline">{comparison.headline}</p>
           {comparison.differences.length > 0 && (
-            <table className="cmp">
-              <thead>
-                <tr>
-                  <th />
-                  <th>
-                    {best.product.brand} {best.product.model} <span className="tag good">Best fit</span>
-                  </th>
-                  <th>{name}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparison.differences.map((d) => (
-                  <tr key={d.aspect}>
-                    <th>{d.aspect}</th>
-                    <td className={d.favors === 'best' ? 'win' : ''}>{d.best}</td>
-                    <td className={d.favors === 'selected' ? 'win' : ''}>{d.selected}</td>
+            <div className="table-scroll">
+              <table className="cmp">
+                <thead>
+                  <tr>
+                    <th />
+                    <th>
+                      {best.product.brand} {best.product.model} <span className="tag good">Best fit</span>
+                    </th>
+                    <th>{name}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {comparison.differences.map((d) => (
+                    <tr key={d.aspect}>
+                      <th>{d.aspect}</th>
+                      <td className={d.favors === 'best' ? 'win' : ''}>{d.best}</td>
+                      <td className={d.favors === 'selected' ? 'win' : ''}>{d.selected}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       )}

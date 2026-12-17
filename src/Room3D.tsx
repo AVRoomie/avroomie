@@ -33,6 +33,21 @@ export interface Room3DProps {
 
 const WALL_H = 8.5
 const TABLE_TOP = 2.45
+/** Phones and tablets: no mouse to hover or scroll-zoom with. */
+const TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+
+/** Vertical field of view on a desktop-shaped view. */
+const BASE_FOV = 35
+/** Width-to-height of the 3D view on a computer; narrower views (phones) widen the angle to keep the room in frame. */
+const BASE_ASPECT = 1.05
+
+/** Vertical field of view that keeps the desktop's horizontal view on narrower screens (capped so it stays natural). */
+function fovFor(aspect: number): number {
+  if (aspect >= BASE_ASPECT) return BASE_FOV
+  const halfH = Math.atan((Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2)) * BASE_ASPECT) / aspect)
+  return Math.min(THREE.MathUtils.radToDeg(halfH * 2), 70)
+}
+
 const DISPLAY_BOTTOM = 51 / 12
 const LENS = 48 / 12
 
@@ -89,7 +104,7 @@ export default function Room3D(props: Room3DProps) {
     el.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
-    const camera = new THREE.PerspectiveCamera(35, 1, 0.5, 400)
+    const camera = new THREE.PerspectiveCamera(BASE_FOV, 1, 0.5, 400)
     const target = new THREE.Vector3(cx, 2.2, L / 2)
     const span = Math.max(L, W)
     const rest = new THREE.Vector3(W + span * 0.75, span * 0.85 + 6, L + span * 0.55)
@@ -534,6 +549,7 @@ export default function Room3D(props: Room3DProps) {
       const h = el.clientHeight
       renderer.setSize(w, h)
       camera.aspect = w / h
+      camera.fov = fovFor(camera.aspect)
       camera.updateProjectionMatrix()
       renderer.render(scene, camera)
     }
@@ -634,7 +650,9 @@ export default function Room3D(props: Room3DProps) {
           <small>click for details</small>
         </div>
       )}
-      <span className="hint3d">Drag to orbit · click, then scroll to zoom · click a device for details</span>
+      <span className="hint3d">
+        {TOUCH ? 'Swipe sideways to orbit · tap a device for details' : 'Drag to orbit · click, then scroll to zoom · click a device for details'}
+      </span>
       {picked && <DeviceSpotlight {...picked} onClose={close} />}
     </div>
   )

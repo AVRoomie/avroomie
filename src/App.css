@@ -58,7 +58,8 @@
 }
 @media (max-width: 1000px) {
   .layout {
-    grid-template-columns: 1fr;
+    /* minmax(0, …): a wide child (the 3D canvas, a toolbar) can't stretch the column past the screen */
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -604,6 +605,12 @@ dd {
   font-size: 15px;
 }
 .cmp,
+/* Wide tables scroll sideways inside their box on small screens instead of widening the page */
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 .bom {
   width: 100%;
   border-collapse: collapse;
@@ -1245,4 +1252,66 @@ dd {
 .notes a {
   color: inherit;
   text-decoration: underline dotted;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 1000px) {
+  /* Stacked layout: panels sit above and below the 3D view, so a divider goes underneath, not to the right */
+  .layout > .panel {
+    border-right: 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 600px) {
+  /* A tall, narrow 3D view leaves the room small in empty space: keep it closer to square on phones */
+  .room3d {
+    height: min(70vh, 100vw + 40px);
+  }
+
+  /* Parts list: one stacked row per item instead of five squeezed columns */
+  .bom thead {
+    display: none;
+  }
+  .bom,
+  .bom tbody {
+    display: block;
+  }
+  .bom tr.bom-section,
+  .bom tr.bom-section th {
+    display: block;
+  }
+  .bom tr:not(.bom-section) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 12px;
+    row-gap: 4px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .bom tr:not(.bom-section) td {
+    padding: 0;
+    border: 0;
+  }
+  .bom tr:not(.bom-section) td:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+  }
+  .bom tr:not(.bom-section) td:nth-child(2)::before {
+    content: '× ';
+    color: var(--muted);
+  }
+  .bom tr:not(.bom-section) td:nth-child(n + 3) {
+    grid-column: 1 / -1;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .bom tr:not(.bom-section) td:nth-child(3):not(:empty)::before {
+    content: 'Ref: ';
+  }
+  .bom tr:not(.bom-section) td:nth-child(4)::before {
+    content: 'Supplied by: ';
+  }
 }

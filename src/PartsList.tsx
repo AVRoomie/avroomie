@@ -4,51 +4,53 @@ import { bomToCsv, BOM_DISCLAIMER, BOM_SECTIONS, type BomLine, type BomSection }
 
 export function BomTable({ bom }: { bom: BomLine[] }) {
   return (
-    <table className="bom">
-      <thead>
-        <tr>
-          <th>Item</th>
-          <th>Qty</th>
-          <th>Ref</th>
-          <th>Supplied by</th>
-          <th>Purpose / detail</th>
-        </tr>
-      </thead>
-      {BOM_SECTIONS.map((section) => {
-        const rows = bom.filter((l) => l.section === section)
-        if (!rows.length) return null
-        return (
-          <tbody key={section}>
-            <tr className="bom-section">
-              <th colSpan={5}>{SECTION_LABEL[section]}</th>
-            </tr>
-            {rows.map((l) => (
-              <tr key={l.item + (l.refs ?? '') + l.category}>
-                <td>
-                  <small className="bom-cat">{l.category}</small>
-                  {l.item}
-                  {l.partNumber && <small className="bom-pn">P/N {l.partNumber}</small>}
-                  {l.basis !== 'catalog' && <span className={`badge ${l.basis === 'estimate' ? 'estimated' : 'note'}`}>{l.basis}</span>}
-                </td>
-                <td>{l.qty || '—'}</td>
-                <td className="bom-ref">
-                  {l.refs
-                    ? l.refs.split(', ').map((ref, i) => (
-                        <span key={ref}>
-                          {i > 0 && ', '}
-                          <span className="nowrap">{ref}</span>
-                        </span>
-                      ))
-                    : '—'}
-                </td>
-                <td>{l.suppliedBy}</td>
-                <td>{l.purpose}</td>
+    <div className="table-scroll">
+      <table className="bom">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Ref</th>
+            <th>Supplied by</th>
+            <th>Purpose / detail</th>
+          </tr>
+        </thead>
+        {BOM_SECTIONS.map((section) => {
+          const rows = bom.filter((l) => l.section === section)
+          if (!rows.length) return null
+          return (
+            <tbody key={section}>
+              <tr className="bom-section">
+                <th colSpan={5}>{SECTION_LABEL[section]}</th>
               </tr>
-            ))}
-          </tbody>
-        )
-      })}
-    </table>
+              {rows.map((l) => (
+                <tr key={l.item + (l.refs ?? '') + l.category}>
+                  <td>
+                    <small className="bom-cat">{l.category}</small>
+                    {l.item}
+                    {l.partNumber && <small className="bom-pn">P/N {l.partNumber}</small>}
+                    {l.basis !== 'catalog' && <span className={`badge ${l.basis === 'estimate' ? 'estimated' : 'note'}`}>{l.basis}</span>}
+                  </td>
+                  <td>{l.qty || '—'}</td>
+                  <td className="bom-ref">
+                    {l.refs
+                      ? l.refs.split(', ').map((ref, i) => (
+                          <span key={ref}>
+                            {i > 0 && ', '}
+                            <span className="nowrap">{ref}</span>
+                          </span>
+                        ))
+                      : '—'}
+                  </td>
+                  <td>{l.suppliedBy}</td>
+                  <td>{l.purpose}</td>
+                </tr>
+              ))}
+            </tbody>
+          )
+        })}
+      </table>
+    </div>
   )
 }
 

@@ -37,6 +37,21 @@
   border: 2px solid #111;
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.15);
 }
+/* Phones and tablets: draw each sheet at full width and scale it to the screen, so nothing reflows or overlaps */
+@media screen and (max-width: 1548px) {
+  .sheet {
+    --sheet-w: 1500px;
+    zoom: var(--sheet-zoom, 1);
+    margin-top: 12px;
+  }
+}
+@media screen and (max-width: 700px) {
+  .dwg-toolbar {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 10px 12px;
+  }
+}
 .sheet-body {
   flex: 1;
   min-width: 0;
