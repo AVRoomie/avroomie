@@ -34,6 +34,12 @@
     },
     "range_source": "https://support.yealink.com/docs/a50/yealink-meetingbar-a50-datasheet/60c2923051984ed5af21e60295a7651b"
   },
+  "camera": {
+    "hfov_deg": 98,
+    "source": "https://support.yealink.com/docs/a40/yealink-meetingbar-specification-comparison-list/08d6a2eb7013465da24599575a62031b",
+    "notes": "Yealink MeetingBar specification comparison list: 'HFoV: Wide Camera: 98°, Telephoto Camera: 41.6°'.",
+    "verified": "2026-12-17"
+  },
   "modes": {
     "byod": true,
     "byod_connection": "USB-C at the CTP25 touch console to the laptop (A50-031 kit); USB 3.0 Type-B on the bar",

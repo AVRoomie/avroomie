@@ -30,6 +30,12 @@
     "notes": "Product page: 'Large rooms', 28 ft x 15 ft. Datasheet: pickup 'Up to 25 ft'. No seat count published.",
     "verified": "2026-12-11"
   },
+  "camera": {
+    "hfov_deg": 120,
+    "source": "https://h20195.www2.hp.com/v2/GetDocument.aspx?docname=c09063529",
+    "notes": "HP Poly Studio X72 product brief: 'Horizontal Field of View (HFOV) 120° (wide); 70° (narrow)'.",
+    "verified": "2026-12-17"
+  },
   "modes": {
     "byod": true,
     "byod_connection": "USB-C on the bar ('USB-C (for Device Mode)'); HDMI in also for Device Mode/content",

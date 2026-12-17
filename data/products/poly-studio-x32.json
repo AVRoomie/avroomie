@@ -28,6 +28,12 @@
     "notes": "Series page: 'Huddle or small rooms', 15 ft x 10 ft. Brief: pickup 'Up to 15ft (4.57 m)'.",
     "verified": "2026-12-11"
   },
+  "camera": {
+    "hfov_deg": 120,
+    "source": "https://h20195.www2.hp.com/v2/GetPDF.aspx/c09121522",
+    "notes": "HP Poly Studio X32 product brief: 'Horizontal Field of View 120°', 'Diagonal Field of View 132°'.",
+    "verified": "2026-12-17"
+  },
   "modes": {
     "byod": true,
     "byod_connection": "USB-C on the bar ('USB Device mode')",

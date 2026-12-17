@@ -29,6 +29,12 @@
     "notes": "Series page: 'Mid-sized rooms', 20 ft x 15 ft. Datasheet: 'Microphone Pickup Range: Up to 6.09 m Up to 20 ft'; 'Camera range: Up to 20 ft'.",
     "verified": "2026-12-11"
   },
+  "camera": {
+    "hfov_deg": 95,
+    "source": "https://www.hp.com/us-en/poly/video-conferencing/all-in-one/studio-x52.html",
+    "notes": "HP Poly Studio X52 product page: '4K 95-degree HFOV'.",
+    "verified": "2026-12-17"
+  },
   "modes": {
     "byod": true,
     "byod_connection": "USB-C on the bar ('USB Device mode')",

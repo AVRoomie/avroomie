@@ -25,6 +25,12 @@
     "notes": "Data sheet: built-in mics for 'up to 5 people seated within 3 meters' (9.8 ft); for mid-sized rooms with more than 5 people 'we recommend adding an external microphone'. Medium rooms only with an external mic (task C1). Large rooms ruled out.",
     "verified": "2026-12-16"
   },
+  "camera": {
+    "hfov_deg": 120,
+    "source": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+    "notes": "Cisco Room Bar data sheet: '120° horizontal field of view', '95° vertical field of view'.",
+    "verified": "2026-12-17"
+  },
   "displays": {
     "max_in_byod": 2,
     "max_in_mtr": 2,

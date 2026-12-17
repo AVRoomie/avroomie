@@ -32,6 +32,13 @@
     },
     "range_source": "https://www.logitech.com/content/dam/logitech/en_us/video-collaboration/pdf/rallybar.pdf"
   },
+  "camera": {
+    "hfov_deg": 82.1,
+    "pan_coverage_deg": 132.1,
+    "source": "https://hub.sync.logitech.com/Rally-Bar/post/rally-bar---specifications-y6v2UoNh2YbpNKh",
+    "notes": "Rally Bar specifications: 'Diagonal 90°, Horizontal 82.1°, Vertical 52.2°'; 'Total room coverage: 132.1° Horizontal' with motorized pan/tilt. The lens figure is what one frame sees.",
+    "verified": "2026-12-17"
+  },
   "modes": {
     "byod": true,
     "mtr": true,

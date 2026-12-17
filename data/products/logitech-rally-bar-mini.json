@@ -30,6 +30,13 @@
     "verified": "2026-12-16",
     "range_source": "https://www.logitech.com/content/dam/logitech/en_us/video-collaboration/pdf/rallybarmini.pdf"
   },
+  "camera": {
+    "hfov_deg": 113,
+    "pan_coverage_deg": 163,
+    "source": "https://hub.sync.logitech.com/rallybarmini/post/specifications---rally-bar-mini-K3ptSACa3kgpz8h",
+    "notes": "Rally Bar Mini specifications: 'Horizontal Field of View: 113°'; 'Total Room Coverage: 163° Horizontal' with motorized pan/tilt. (The 150° figure on that page is the AI Viewfinder, not the Mini.)",
+    "verified": "2026-12-17"
+  },
   "modes": {
     "byod": true,
     "byod_connection": "USB to laptop; single-cable table USB-C via Logitech Extend",

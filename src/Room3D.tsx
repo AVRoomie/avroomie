@@ -7,6 +7,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { DeviceSpotlight, type Spotlight } from './DeviceSpotlight'
 import type { DeviceInfo, DeviceKey } from './deviceInfo'
+import { frameOnFloor } from './engine/camera'
 import { ASSUMPTIONS, tableConnFt, type Mode, type RoomPlan } from './engine/layout'
 import { TIER_COLOURS } from './RoomScene'
 
@@ -24,6 +25,8 @@ export interface Room3DProps {
   laptop: boolean
   micPodPositionsFt?: number[]
   barRangeFt?: number | null
+  /** The bar camera's horizontal field of view, degrees (drawn on the floor with the mic coverage). */
+  cameraHfovDeg?: number | null
   podRangeFt?: number | null
   showCoverage?: boolean
   /** Default cable path, table to display wall: its estimated length and the height of the box behind the display. */
@@ -317,6 +320,22 @@ export default function Room3D(props: Room3DProps) {
       labelTextures.push(texture)
       extraMats.push(sprite.material)
       sprite.position.copy(labelAt)
+      add(sprite, 900, 'drop', undefined, coverageGroup)
+    }
+    // Camera: the published horizontal field of view, a violet wedge on the floor from the lens to the walls
+    if (p.cameraHfovDeg) {
+      const pts = frameOnFloor(cx, 0.5, W, L, p.cameraHfovDeg)
+      const shape = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, z)))
+      const camMat = zoneMat(0.13, '#8b5cf6')
+      extraMats.push(camMat)
+      const wedge = new THREE.Mesh(new THREE.ShapeGeometry(shape), camMat)
+      wedge.rotation.x = Math.PI / 2
+      wedge.position.y = 0.012
+      add(wedge, 500, 'drop', undefined, coverageGroup)
+      const { sprite, texture } = zoneLabel(`CAMERA · ${p.cameraHfovDeg}°`, '#8b5cf6')
+      labelTextures.push(texture)
+      extraMats.push(sprite.material)
+      sprite.position.set(cx, 0.6, Math.min(L - 0.8, t.frontGapFt - 1))
       add(sprite, 900, 'drop', undefined, coverageGroup)
     }
     if (p.barRangeFt) {

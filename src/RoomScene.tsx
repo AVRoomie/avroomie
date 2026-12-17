@@ -2,6 +2,7 @@
 // World units are feet: x across the display wall, y away from it (room length), z up.
 // Painter's order is explicit: walls, wall items, floor, far chairs, table, table items, near chairs, glass.
 import type { CSSProperties } from 'react'
+import { frameOnFloor } from './engine/camera'
 import { ASSUMPTIONS, tableConnFt, type Mode, type RoomPlan } from './engine/layout'
 
 type P3 = [number, number, number]
@@ -115,6 +116,8 @@ export interface SceneProps {
   displayHeightFt: number
   micPodPositionsFt?: number[]
   barRangeFt?: number | null
+  /** The bar camera's horizontal field of view, degrees. */
+  cameraHfovDeg?: number | null
   podRangeFt?: number | null
   showCoverage?: boolean
   animate?: boolean
@@ -132,6 +135,7 @@ export function RoomScene({
   displayHeightFt,
   micPodPositionsFt = [],
   barRangeFt = null,
+  cameraHfovDeg = null,
   podRangeFt = null,
   showCoverage = true,
   animate = true,
@@ -190,6 +194,12 @@ export function RoomScene({
     })
   })
   shapes.push(...box(cx - 1.6, 0.1, 48 / 12 - 0.17, 3.2, 0.32, 0.34, '#3a3f48', shade.bar, '#1d2026', { anim: 'pop', delay: 460 }))
+
+  // Camera field of view on the floor (violet, dashed edge)
+  if (showCoverage && cameraHfovDeg) {
+    const pts = frameOnFloor(cx, 0.4, W, L, cameraHfovDeg).map(([x, y]) => [x, y, 0.015] as P3)
+    shapes.push({ pts, fill: 'rgba(139, 92, 246, 0.07)', stroke: 'rgba(139, 92, 246, 0.55)', width: 0.05, dash: '0.25 0.2', anim: 'pop', delay: 500 })
+  }
 
   // Mic coverage on the floor
   if (showCoverage && barRangeFt) {

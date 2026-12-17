@@ -34,6 +34,12 @@
     "notes": "Datasheet: 'Next-generation video bar for medium to large rooms'; 'Pickup range: Up to 7 m (23 ft)'. No seat count published.",
     "verified": "2026-12-16"
   },
+  "camera": {
+    "hfov_deg": 103,
+    "source": "https://www.logitech.com/content/dam/logitech/en/business/pdf/rally-bar-2-datasheet.pdf",
+    "notes": "Rally Bar 2 datasheet: 'Distortion-corrected field of view: Diagonal: 115° Horizontal: 103° Vertical: 60°'. The '115° FOV' in marketing text is the diagonal.",
+    "verified": "2026-12-17"
+  },
   "modes": {
     "byod": true,
     "mtr": true,

@@ -216,6 +216,7 @@ function App() {
               displayHeightFt={display.heightIn / 12}
               micPodPositionsFt={selected?.coverage.podPositionsFt}
               barRangeFt={selected?.coverage.barRangeFt}
+              cameraHfovDeg={selected?.coverage.cameraHfovDeg}
               podRangeFt={selected?.coverage.podRangeFt}
               showCoverage={showCoverage}
               laptop={mode === 'BYOD' || !!selected?.product.companions.table_connectivity.options.some((o) => o.usb_pd === true)}
@@ -235,6 +236,7 @@ function App() {
                 laptop={mode === 'BYOD' || selected.product.companions.table_connectivity.options.some((o) => o.usb_pd === true)}
                 micPodPositionsFt={selected.coverage.podPositionsFt}
                 barRangeFt={selected.coverage.barRangeFt}
+                cameraHfovDeg={selected.coverage.cameraHfovDeg}
                 podRangeFt={selected.coverage.podRangeFt}
                 showCoverage={showCoverage}
                 cablePath={{

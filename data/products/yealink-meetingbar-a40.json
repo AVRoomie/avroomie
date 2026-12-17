@@ -28,6 +28,12 @@
     "verified": "2026-12-16",
     "range_source": "https://www.yealink.com/website-service/download/MeetingBar-A40-Datasheet.pdf"
   },
+  "camera": {
+    "hfov_deg": 110,
+    "source": "https://support.yealink.com/docs/a40/yealink-meetingbar-specification-comparison-list/08d6a2eb7013465da24599575a62031b",
+    "notes": "Yealink MeetingBar specification comparison list: '120° DFOV, 54° VFOV, 110° HFOV' (two tele lenses stitched).",
+    "verified": "2026-12-17"
+  },
   "modes": {
     "byod": true,
     "byod_connection": "USB 3.0 Type-C on the bar; CTP25 console in kit A40-031",

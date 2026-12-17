@@ -28,6 +28,12 @@
     "verified": "2026-12-16",
     "range_source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rallybar-huddle-datasheet.pdf"
   },
+  "camera": {
+    "hfov_deg": 113,
+    "source": "https://hub.sync.logitech.com/rallybarhuddle/post/rally-bar-huddle-technical-specifications-tswoyEOkgn1Aja7",
+    "notes": "Rally Bar Huddle technical specifications: 'Diagonal Field of View: 120°', 'Horizontal Field of View: 113°', 'Vertical Field of View: 80°'.",
+    "verified": "2026-12-17"
+  },
   "modes": {
     "byod": true,
     "byod_connection": "USB to laptop ('connect via laptop'); single-cable table USB-C via Logitech Extend",

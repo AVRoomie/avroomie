@@ -256,3 +256,21 @@ describe('Teams Rooms licence note (site review)', () => {
     expect(lic(2)?.text).not.toMatch(/\$|USD|per month/)
   })
 })
+
+describe('camera framing line (site review)', () => {
+  const plan = planRoom({ seats: 8, displays: 1, mode: 'BYOD' })!
+  const input = { plan, mode: 'BYOD' as const, displays: 1 as const }
+  it('every catalog bar has a sourced field of view, and frames an 8-seat table', () => {
+    for (const p of PRODUCTS) {
+      expect(p.camera?.source, p.id).toMatch(/^https:\/\//)
+      const n = explain(p, input).notes.find((x) => x.aspect === 'camera')!
+      expect(n.tone, p.id).toBe('ok')
+    }
+  })
+  it('a lens too narrow for the nearest seats is a "!" that says what to do', () => {
+    const narrow = { ...PRODUCTS[0], camera: { hfov_deg: 50, source: 'test', verified: null } }
+    const n = explain(narrow, input).notes.find((x) => x.aspect === 'camera')!
+    expect(n.tone).toBe('warn')
+    expect(n.text).toContain('move the table back from the display or choose a wider camera')
+  })
+})

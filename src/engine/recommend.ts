@@ -1,15 +1,17 @@
 // Recommendation engine (spec §7): filter → score → explain. Pure logic, no UI imports.
 // Rule: a null catalog value is "not confirmed" and never counts as supported.
+import { cameraFrame } from './camera'
 import type { Product, TableOption } from '../catalog/types'
 import { tableConnFt, type Mode, type RoomPlan } from './layout'
 
 export type Tone = 'ok' | 'warn' | 'info'
 
 /** What a note is about, so two setups can be compared aspect by aspect. */
-export type Aspect = 'mics' | 'room' | 'pods' | 'platform' | 'controller' | 'displays' | 'charging' | 'laptop' | 'availability' | 'notices'
+export type Aspect = 'mics' | 'camera' | 'room' | 'pods' | 'platform' | 'controller' | 'displays' | 'charging' | 'laptop' | 'availability' | 'notices'
 
 export const ASPECT_LABEL: Record<Aspect, string> = {
   mics: 'Microphone reach',
+  camera: 'Camera framing',
   room: 'Room size rating',
   pods: 'Extra mics',
   platform: 'Teams Rooms',
@@ -66,6 +68,8 @@ export interface Coverage {
   coversTable: boolean | null
   /** People the built-in mics are rated for, when the manufacturer rates by headcount. */
   seatLimit?: number | null
+  /** The camera's horizontal field of view, degrees; null when unpublished. */
+  cameraHfovDeg?: number | null
 }
 
 export interface Recommendation {
@@ -224,6 +228,7 @@ export function coverageFor(p: Product, plan: RoomPlan, pods: number): Coverage 
     reachFt,
     coversTable: bySeats ?? (reachFt === null ? null : reachFt >= farthest),
     seatLimit,
+    cameraHfovDeg: p.camera?.hfov_deg ?? null,
   }
 }
 
@@ -378,6 +383,25 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
       item: `${chosen} × ${pod.model ?? 'expansion mic'}`,
       why: opts.micPods !== undefined && chosen !== recommendedPods ? 'Your choice' : 'Reach the far end of the table',
     })
+  }
+
+  // Camera framing (site review): do the seats nearest the display fit in one frame?
+  const hfov = p.camera?.hfov_deg ?? null
+  if (hfov === null) {
+    notes.push({ aspect: 'camera', tone: 'info', text: 'Camera field of view not in our catalog: check the nearest seats fit the frame' })
+  } else {
+    const frame = cameraFrame(plan, hfov)
+    if (frame.outside.length === 0) {
+      notes.push({ aspect: 'camera', tone: 'ok', text: `Camera frames every seat (${hfov}° wide; the nearest seats need about ${frame.neededDeg}°)`, href: p.camera?.source })
+    } else {
+      notes.push({
+        aspect: 'camera',
+        tone: 'warn',
+        text: `${frame.outside.length} seat(s) nearest the display fall outside the camera's ${hfov}° view (about ${frame.neededDeg}° needed): move the table back from the display or choose a wider camera`,
+        impact: -10,
+        href: p.camera?.source,
+      })
+    }
   }
 
   // Platform and controller

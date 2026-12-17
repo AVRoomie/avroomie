@@ -1,6 +1,7 @@
 // Top-down floor plan drawn from a RoomPlan. Display wall at the top, table running away from it.
 import type { RoomPlan } from './engine/layout'
 import { ASSUMPTIONS, tableConnFt } from './engine/layout'
+import { frameOnFloor } from './engine/camera'
 import type { Coverage } from './engine/recommend'
 
 const PX = 24 // pixels per foot
@@ -41,6 +42,7 @@ export function RoomPlanView({ plan, displays, mode, coverage, displayWidthFt }:
   const barRange = coverage?.barRangeFt ?? null
   const podRange = coverage?.podRangeFt ?? null
   const cubbyY = tableConnFt(table)
+  const hfov = coverage?.cameraHfovDeg ?? null
 
   return (
     <svg className="plan" viewBox={`0 0 ${vbW} ${vbH}`} role="img" aria-label="Top-down room plan">
@@ -69,17 +71,17 @@ export function RoomPlanView({ plan, displays, mode, coverage, displayWidthFt }:
         {displays === 2 ? 'Displays' : 'Display'} + video bar
       </text>
 
-      {/* Camera field of view toward the table */}
-      <path
-        d={`M ${f(cx)} ${f(1)} L ${f(cx - drawW * 0.45)} ${f(drawL)} L ${f(cx + drawW * 0.45)} ${f(drawL)} Z`}
-        className="fov"
-      />
-
       {/* Mic pickup: the bar's published range, and each pod's when published. Clipped to the room. */}
       <clipPath id="room-clip">
         <rect x={f(0)} y={f(0)} width={roomW * PX} height={roomL * PX} />
       </clipPath>
       <g clipPath="url(#room-clip)">
+        {/* Camera: the bar's published horizontal field of view, from the lens to the walls */}
+        {hfov !== null && (
+          <polygon points={frameOnFloor(cx, 1, roomW, roomL, hfov).map(([x, y]) => `${f(x)},${f(y)}`).join(' ')} className="fov">
+            <title>Camera view: {hfov}° horizontal</title>
+          </polygon>
+        )}
         {barRange !== null && <circle cx={f(cx)} cy={f(0.85)} r={barRange * PX} className="pickup" />}
         {podRange !== null && podYs.map((y) => <circle key={y} cx={f(cx)} cy={f(y)} r={podRange * PX} className="pickup pod-pickup" />)}
       </g>

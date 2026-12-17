@@ -179,8 +179,12 @@ svg.plan {
   fill: var(--accent);
 }
 .fov {
-  fill: var(--accent);
-  opacity: 0.06;
+  fill: #8b5cf6;
+  fill-opacity: 0.08;
+  stroke: #8b5cf6;
+  stroke-opacity: 0.55;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
 }
 .table {
   fill: var(--bg-raised);
