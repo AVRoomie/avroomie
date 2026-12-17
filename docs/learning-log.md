@@ -131,3 +131,9 @@ least-privilege permissions, first push). Then Stage 3, deploy to GitHub Pages.
   - Held for later, by decision: DISCAS, new devices, standards and lifecycle features.
 
 **Next:** push (waiting on Jonathan).
+
+## 2026-12-17 (late): phone fixes after Jonathan's iPhone check
+
+- iPhone Safari's text autosizing enlarged sheet text (sheets are 1500 px scaled down), pushing it past borders; `text-size-adjust: 100%` turns it off. Headless Chrome can't reproduce this, so real-device checks still matter.
+- Portrait phones get a "Turn your phone sideways" note above the drawing set.
+- Logitech drawings: NET-01 reads "Building LAN · PoE 802.3af", with Logitech's PoE injector 952-000074 as the alternative; other brands keep the plain box.
