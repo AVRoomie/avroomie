@@ -380,3 +380,16 @@ describe('backlight (site review 2)', () => {
     expect(explain(PRODUCTS[0], { plan, mode: 'MTR', displays: 1 }).notes.some((x) => x.text.startsWith('Windows'))).toBe(false)
   })
 })
+
+describe('large-room speakers note (site review 2)', () => {
+  const note = (seats: number) => {
+    const plan = planRoom({ seats, displays: 1, mode: 'MTR' })!
+    return recommend(PRODUCTS, { plan, mode: 'MTR', displays: 1 }).recommended.map((r) => r.notes.find((n) => n.text.startsWith('Far-end voice level')))
+  }
+  it('every Large-tier card gets the "i" note; smaller rooms do not', () => {
+    const large = note(14)
+    expect(large.length).toBeGreaterThan(0)
+    for (const n of large) expect(n).toMatchObject({ tone: 'info', text: 'Far-end voice level at the back of the room: verify during commissioning; consider ceiling speakers for rooms beyond this tier' })
+    expect(note(8).every((n) => n === undefined)).toBe(true)
+  })
+})

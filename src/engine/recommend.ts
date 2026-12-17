@@ -447,6 +447,15 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
   const surfaces = surfacesNote(input.surfaces)
   if (surfaces) notes.push(surfaces)
 
+  // Large rooms (site review 2): the only loudspeakers are in the bar, and no bar publishes a speaker coverage distance
+  if (plan.tier.id === 'large') {
+    notes.push({
+      aspect: 'mics',
+      tone: 'info',
+      text: 'Far-end voice level at the back of the room: verify during commissioning; consider ceiling speakers for rooms beyond this tier',
+    })
+  }
+
   // Backlight (site review 2): Microsoft says the camera and display should not point into the light
   if (input.windowsFacingCamera) {
     notes.push({
