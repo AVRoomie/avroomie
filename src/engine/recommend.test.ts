@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { PRODUCTS } from '../catalog'
 import type { Product } from '../catalog/types'
 import { planRoom } from './layout'
-import { explain, hardFailures, micPodsNeeded, recommend } from './recommend'
+import { explain, hardFailures, micPodsNeeded, recommend, warningCount } from './recommend'
 
 const largeMtr = { plan: planRoom({ seats: 16, displays: 1, mode: 'MTR' })!, mode: 'MTR' as const, displays: 1 as const }
 
@@ -193,5 +193,20 @@ describe('Cisco Room Bar rules (task C1)', () => {
       "No first-party table USB-C kit. Laptop connects to the bar's USB-C port (DisplayPort Alt Mode). Laptop charging over the bar's USB-C isn't published: plan a table power outlet or confirm with Cisco.",
     )
     expect(texts.some((t) => t.startsWith('Field notice FN74300 (2025-10-10)'))).toBe(true)
+  })
+})
+
+describe('ranking: fewer items to check first (site review)', () => {
+  const plan = planRoom({ seats: 8, displays: 1, mode: 'MTR' })!
+  const { recommended } = recommend(PRODUCTS, { plan, mode: 'MTR', displays: 1 })
+  const ids = recommended.map((r) => r.product.id)
+
+  it('a setup with no "!" ranks above one with a "!" (8-seat Teams Rooms: Rally Bar Mini above MeetingBar A40)', () => {
+    expect(ids.indexOf('logitech-rally-bar-mini')).toBeLessThan(ids.indexOf('yealink-meetingbar-a40'))
+  })
+
+  it('the order never puts more "!" items above fewer', () => {
+    const counts = recommended.map(warningCount)
+    expect([...counts].sort((a, b) => a - b)).toEqual(counts)
   })
 })

@@ -1,4 +1,4 @@
-import type { RecommendResult } from './engine/recommend'
+import { warningCount, type RecommendResult } from './engine/recommend'
 import { Words } from './reveal'
 
 const ICON = { ok: '✓', warn: '!', info: 'i' } as const
@@ -57,6 +57,9 @@ export function Recommendations({ result, tierLabel, selectedId, onSelect }: Pro
                 {i === 0 && <span className="pick best">Best fit</span>}
                 {selectedId === r.product.id && <span className="pick">✓ Selected</span>}
               </div>
+              <p className="rank-basis" title="Setups are ranked by the number of items to check (!), then by fit score.">
+                Fit score {r.score} · {warningCount(r) === 0 ? 'nothing to check' : `${warningCount(r)} to check`}
+              </p>
             </header>
             <ul className="notes">
               {r.notes.map((n) => (

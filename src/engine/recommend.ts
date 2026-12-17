@@ -447,6 +447,9 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
   }
 }
 
+/** How many "!" items a setup carries: the first thing the ranking looks at. */
+export const warningCount = (r: Recommendation) => r.notes.filter((n) => n.tone === 'warn').length
+
 export function recommend(products: Product[], input: RecommendInput): RecommendResult {
   const recommended: Recommendation[] = []
   const excluded: Excluded[] = []
@@ -455,7 +458,10 @@ export function recommend(products: Product[], input: RecommendInput): Recommend
     if (reasons.length) excluded.push({ product: p, reasons })
     else recommended.push(explain(p, input))
   }
-  // Highest score first; ties broken by brand name so the order never favors anyone arbitrarily.
-  recommended.sort((a, b) => b.score - a.score || a.product.brand.localeCompare(b.product.brand))
+  // Fewest "!" items first (each is something the buyer must act on), then highest score; ties broken by brand
+  // name so the order never favors anyone arbitrarily.
+  recommended.sort(
+    (a, b) => warningCount(a) - warningCount(b) || b.score - a.score || a.product.brand.localeCompare(b.product.brand),
+  )
   return { recommended, excluded }
 }

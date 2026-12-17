@@ -324,6 +324,11 @@ dd {
   text-transform: none;
   color: var(--ink);
 }
+.rank-basis {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
 .card-tags {
   position: absolute;
   top: -0.2rem;
