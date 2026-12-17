@@ -324,6 +324,12 @@ dd {
   text-transform: none;
   color: var(--ink);
 }
+.report-link {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
 .rank-basis {
   margin: 4px 0 0;
   font-size: 12px;

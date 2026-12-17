@@ -1,0 +1,45 @@
+name: Spec error
+description: A product value in AVRoomie doesn't match the manufacturer's published spec.
+title: "Spec error: "
+labels: ["spec error"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for checking. Every value in AVRoomie should match a manufacturer source, so a link to the page that says otherwise is the most useful part of this report.
+  - type: input
+    id: product
+    attributes:
+      label: Product
+      description: Brand and model, and the catalog id if you have it.
+    validations:
+      required: true
+  - type: input
+    id: field
+    attributes:
+      label: Which value is wrong
+      description: For example "mic pickup range", "max displays in BYOD", "part number".
+    validations:
+      required: true
+  - type: input
+    id: correct
+    attributes:
+      label: What the manufacturer says
+      description: The value as published, quoted if you can.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source URL
+      description: Manufacturer datasheet, spec page or support article.
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: AVRoomie link
+      description: The page where you saw it (filled in for you).
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else

@@ -1,4 +1,5 @@
 import { specsVerified, warningCount, type RecommendResult } from './engine/recommend'
+import { specErrorUrl } from './reportLink'
 import { Words } from './reveal'
 
 const ICON = { ok: '✓', warn: '!', info: 'i' } as const
@@ -88,6 +89,15 @@ export function Recommendations({ result, tierLabel, selectedId, onSelect }: Pro
                 </ul>
               </div>
             )}
+            <a
+              className="report-link"
+              href={specErrorUrl(r.product, window.location.href)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+            >
+              Report a spec error
+            </a>
           </article>
         ))}
       </div>
