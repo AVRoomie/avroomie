@@ -1,6 +1,7 @@
 // Recommendation engine (spec §7): filter → score → explain. Pure logic, no UI imports.
 // Rule: a null catalog value is "not confirmed" and never counts as supported.
 import { cameraFrame } from './camera'
+import { len, type Units } from './units'
 import type { Product, TableOption } from '../catalog/types'
 import { tableConnFt, type Mode, type RoomPlan } from './layout'
 
@@ -104,6 +105,8 @@ export interface RecommendInput {
   mode: Mode
   displays: 1 | 2
   surfaces?: Surface[]
+  /** Units for lengths in the card text (the engine still works in feet). */
+  units?: Units
 }
 
 /** The 'i' line for reflective surfaces, or null when none are ticked. */
@@ -124,7 +127,7 @@ export function farthestSeatFt(plan: RoomPlan): number {
 }
 
 /** Hard requirements. Returns the reasons a product can't be used; empty = it passes. */
-export function hardFailures(p: Product, { plan, mode, displays }: RecommendInput): string[] {
+export function hardFailures(p: Product, { plan, mode, displays, units }: RecommendInput): string[] {
   const fails: string[] = []
   const c = p.coverage
 
@@ -136,7 +139,7 @@ export function hardFailures(p: Product, { plan, mode, displays }: RecommendInpu
   }
   // Only measured (user-entered) dimensions can rule a bar out; estimated ones only warn (see explain).
   if (plan.lengthFt.source === 'entered') {
-    fails.push(...roomSizeIssues(p, plan))
+    fails.push(...roomSizeIssues(p, plan, units))
   }
 
   const modeOk = mode === 'MTR' ? p.modes.mtr : p.modes.byod
@@ -158,14 +161,14 @@ export function hardFailures(p: Product, { plan, mode, displays }: RecommendInpu
 }
 
 /** Room dimensions beyond what the manufacturer rates the bar for. */
-export function roomSizeIssues(p: Product, plan: RoomPlan): string[] {
+export function roomSizeIssues(p: Product, plan: RoomPlan, units: Units = 'ft'): string[] {
   const c = p.coverage
   const issues: string[] = []
   if (c.max_room_length_ft != null && plan.lengthFt.value > c.max_room_length_ft) {
-    issues.push(`Rated for rooms up to ${c.max_room_length_ft} ft long`)
+    issues.push(`Rated for rooms up to ${len(c.max_room_length_ft, units)} long`)
   }
   if (c.max_room_width_ft != null && plan.widthFt.value > c.max_room_width_ft) {
-    issues.push(`Rated for rooms up to ${c.max_room_width_ft} ft wide`)
+    issues.push(`Rated for rooms up to ${len(c.max_room_width_ft, units)} wide`)
   }
   return issues
 }
@@ -338,20 +341,20 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
     notes.push({
       aspect: 'mics',
       tone: fits ? 'ok' : 'warn',
-      text: `Bar mics rated for up to ${seatLimit} people${range ? ` within ${range} ft` : ''}${fits ? '' : `: add a ${p.brand} external mic (added to this setup)`}`,
+      text: `Bar mics rated for up to ${seatLimit} people${range ? ` within ${len(range, input.units)}` : ''}${fits ? '' : `: add a ${p.brand} external mic (added to this setup)`}`,
     })
   } else if (range !== null) {
     notes.push({
       aspect: 'mics',
       tone: distance <= range ? 'ok' : 'warn',
-      text: `Bar mics reach ${range} ft; farthest seat ≈ ${distance} ft${distance <= range ? '' : ': add extra mics to cover the far end'}`,
+      text: `Bar mics reach ${len(range, input.units)}; farthest seat ≈ ${len(distance, input.units)}${distance <= range ? '' : ': add extra mics to cover the far end'}`,
     })
   } else {
     notes.push({ aspect: 'mics', tone: 'warn', text: `Mic pickup range not published: confirm with ${p.brand} or your integrator` })
   }
 
   if (plan.lengthFt.source === 'estimated') {
-    for (const issue of roomSizeIssues(p, plan)) {
+    for (const issue of roomSizeIssues(p, plan, input.units)) {
       notes.push({
         aspect: 'room',
         tone: 'warn',
@@ -360,7 +363,7 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
       })
     }
   } else if (roomSizeIssues(p, plan).length === 0 && p.coverage.max_room_length_ft != null) {
-    notes.push({ aspect: 'room', tone: 'ok', text: `Room is within the ${p.coverage.max_room_length_ft} ft rating` })
+    notes.push({ aspect: 'room', tone: 'ok', text: `Room is within the ${len(p.coverage.max_room_length_ft, input.units)} rating` })
   }
 
   // Mic pods

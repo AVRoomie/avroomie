@@ -2,6 +2,7 @@
 import type { RoomPlan } from './engine/layout'
 import { ASSUMPTIONS, tableConnFt } from './engine/layout'
 import { frameOnFloor } from './engine/camera'
+import { len, type Units } from './engine/units'
 import type { Coverage } from './engine/recommend'
 
 const PX = 24 // pixels per foot
@@ -15,9 +16,10 @@ interface Props {
   coverage?: Coverage
   /** Real display width from the sizing rule; drawn generic when omitted. */
   displayWidthFt?: number
+  units?: Units
 }
 
-export function RoomPlanView({ plan, displays, mode, coverage, displayWidthFt }: Props) {
+export function RoomPlanView({ plan, displays, mode, coverage, displayWidthFt, units = 'ft' }: Props) {
   const roomL = plan.lengthFt.value
   const roomW = plan.widthFt.value
   const { table } = plan
@@ -56,10 +58,10 @@ export function RoomPlanView({ plan, displays, mode, coverage, displayWidthFt }:
       {/* Room walls */}
       <rect x={f(0)} y={f(0)} width={roomW * PX} height={roomL * PX} className="wall" />
       <text x={f(roomW / 2)} y={f(0) - 10} className="dim">
-        {roomW.toFixed(1)} ft
+        {units === 'm' ? len(roomW, 'm') : `${roomW.toFixed(1)} ft`}
       </text>
       <text x={f(0) - 10} y={f(roomL / 2)} className="dim" transform={`rotate(-90 ${f(0) - 10} ${f(roomL / 2)})`}>
-        {roomL.toFixed(1)} ft
+        {units === 'm' ? len(roomL, 'm') : `${roomL.toFixed(1)} ft`}
       </text>
 
       {/* Display wall: displays and the video bar under them */}
@@ -87,7 +89,7 @@ export function RoomPlanView({ plan, displays, mode, coverage, displayWidthFt }:
       </g>
       {barRange !== null && barRange < drawL && (
         <text x={f(roomW) + 6} y={f(barRange + 0.85)} className="label range-label">
-          ◂ bar mics {barRange} ft
+          ◂ bar mics {len(barRange, units)}
         </text>
       )}
 

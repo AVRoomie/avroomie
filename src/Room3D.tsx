@@ -8,6 +8,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { DeviceSpotlight, type Spotlight } from './DeviceSpotlight'
 import type { DeviceInfo, DeviceKey } from './deviceInfo'
 import { frameOnFloor } from './engine/camera'
+import { len, type Units } from './engine/units'
 import { ASSUMPTIONS, tableConnFt, type Mode, type RoomPlan } from './engine/layout'
 import { TIER_COLOURS } from './RoomScene'
 
@@ -27,6 +28,7 @@ export interface Room3DProps {
   barRangeFt?: number | null
   /** The bar camera's horizontal field of view, degrees (drawn on the floor with the mic coverage). */
   cameraHfovDeg?: number | null
+  units?: Units
   podRangeFt?: number | null
   showCoverage?: boolean
   /** Default cable path, table to display wall: its estimated length and the height of the box behind the display. */
@@ -340,12 +342,12 @@ export default function Room3D(props: Room3DProps) {
     }
     if (p.barRangeFt) {
       const r = p.barRangeFt
-      coverage(barZone, r, 0.4, true, 0.02, `BAR MICS · ${r} FT`, new THREE.Vector3(cx, 0.6, Math.min(0.4 + r, L - 0.8)), 0)
+      coverage(barZone, r, 0.4, true, 0.02, `BAR MICS · ${len(r, p.units).toUpperCase()}`, new THREE.Vector3(cx, 0.6, Math.min(0.4 + r, L - 0.8)), 0)
     }
     if (p.podRangeFt) {
       const r = p.podRangeFt
       ;(p.micPodPositionsFt ?? []).forEach((z, i) =>
-        coverage(podZone, r, z, false, 0.03, `MIC POD · ${r} FT`, new THREE.Vector3(cx + Math.min(r, W / 2 - 1.4), 0.6, z), 0.5 + i * 0.25),
+        coverage(podZone, r, z, false, 0.03, `MIC POD · ${len(r, p.units).toUpperCase()}`, new THREE.Vector3(cx + Math.min(r, W / 2 - 1.4), 0.6, z), 0.5 + i * 0.25),
       )
     }
 
@@ -431,7 +433,7 @@ export default function Room3D(props: Room3DProps) {
         b.renderOrder = 7
         add(b, 0, 'drop', undefined, cableGroup)
       }
-      const { sprite, texture } = zoneLabel(`CABLE PATH · ≈ ${p.cablePath.lengthFt} FT`, '#0c8a80')
+      const { sprite, texture } = zoneLabel(`CABLE PATH · ≈ ${len(p.cablePath.lengthFt, p.units).toUpperCase()}`, '#0c8a80')
       labelTextures.push(texture)
       extraMats.push(sprite.material)
       sprite.position.set(cx + 2.2, 0.7, Math.max(cubbyZ / 2, 1.6))

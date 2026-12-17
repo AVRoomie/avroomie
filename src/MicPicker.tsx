@@ -1,7 +1,8 @@
 // Extra microphones: how many mic pods to add, and whether the mics then reach the whole table.
 import type { Recommendation } from './engine/recommend'
+import { len, type Units } from './engine/units'
 
-export function MicPicker({ selected, onPods }: { selected: Recommendation; onPods: (n: number) => void }) {
+export function MicPicker({ selected, onPods, units = 'ft' }: { selected: Recommendation; onPods: (n: number) => void; units?: Units }) {
   const { micPods: pods, coverage } = selected
   return (
     <div className="mic-picker">
@@ -28,15 +29,15 @@ export function MicPicker({ selected, onPods }: { selected: Recommendation; onPo
         <li>
           Bar mics:{' '}
           {coverage.seatLimit
-            ? `rated for up to ${coverage.seatLimit} people${coverage.barRangeFt !== null ? ` within ${coverage.barRangeFt} ft` : ''}`
+            ? `rated for up to ${coverage.seatLimit} people${coverage.barRangeFt !== null ? ` within ${len(coverage.barRangeFt, units)}` : ''}`
             : coverage.barRangeFt !== null
-              ? `${coverage.barRangeFt} ft`
+              ? len(coverage.barRangeFt, units)
               : 'range not published'}
         </li>
-        <li>Farthest seat: ≈ {Math.round(coverage.farthestSeatFt)} ft from the display wall</li>
+        <li>Farthest seat: ≈ {len(Math.round(coverage.farthestSeatFt), units)} from the display wall</li>
         {pods.chosen > 0 && (
           <li>
-            Each pod: {coverage.podRangeFt !== null ? `${coverage.podRangeFt} ft each way` : 'pickup range not published by the manufacturer'}
+            Each pod: {coverage.podRangeFt !== null ? `${len(coverage.podRangeFt, units)} each way` : 'pickup range not published by the manufacturer'}
           </li>
         )}
         <li className={coverage.coversTable === true ? 'ok' : coverage.coversTable === false ? 'warn' : ''}>

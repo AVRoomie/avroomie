@@ -12,6 +12,7 @@ import { displayBottomFor, sizeDisplay, wallBoxAffIn } from './engine/display'
 import { farthestSeatFt } from './engine/recommend'
 import { RoomScene } from './RoomScene'
 import { About } from './About'
+import { dims, FT_PER_M, type Units } from './engine/units'
 import { TierPicker } from './TierPicker'
 import { useReveal, Words } from './reveal'
 import { deviceInfo } from './deviceInfo'
@@ -50,6 +51,15 @@ function App() {
   const [showCoverage, setShowCoverage] = useState(true)
   const [showCablePath, setShowCablePath] = useState(false)
   const [showAnnounced, setShowAnnounced] = useState(initial.get('announced') === '1')
+  // Feet or metres for what the planner shows and the room size you type (the engine works in feet)
+  const [units, setUnits] = useState<Units>(initial.get('units') === 'm' ? 'm' : 'ft')
+  const switchUnits = (u: Units) => {
+    if (u === units) return
+    const convert = (v: string) => (v.trim() === '' ? v : String(Math.round((u === 'm' ? Number(v) / FT_PER_M : Number(v) * FT_PER_M) * 10) / 10))
+    setLength(convert(length))
+    setWidth(convert(width))
+    setUnits(u)
+  }
   const [surfaces, setSurfaces] = useState<Surface[]>(() =>
     (initial.get('surfaces') ?? '').split(',').filter((x): x is Surface => x in SURFACE_LABEL),
   )
@@ -66,6 +76,7 @@ function App() {
   if (pods !== undefined) params.set('pods', String(pods))
   if (stageView !== defaultStage) params.set('stage', stageView)
   if (showAnnounced) params.set('announced', '1')
+  if (units === 'm') params.set('units', 'm')
   if (surfaces.length) params.set('surfaces', surfaces.join(','))
   const query = params.toString()
   if (view) params.set('view', view)
@@ -74,14 +85,19 @@ function App() {
     window.history.replaceState(null, '', `?${fullQuery}`)
   }, [fullQuery])
 
+  const toFt = (s: string) => {
+    const v = toNumber(s)
+    return v === undefined || units === 'ft' ? v : v * FT_PER_M
+  }
   const plan = planRoom({
     seats: toNumber(seats),
-    lengthFt: toNumber(length),
-    widthFt: toNumber(width),
+    lengthFt: toFt(length),
+    widthFt: toFt(width),
     displays,
     mode,
+    units,
   })
-  const input = plan ? { plan, mode, displays, surfaces } : null
+  const input = plan ? { plan, mode, displays, surfaces, units } : null
   // Announced (not yet shipping) products join only when the user asks for them
   const catalog = showAnnounced ? [...PRODUCTS, ...ANNOUNCED] : PRODUCTS
   const recs = input ? recommend(catalog, input) : null
@@ -136,7 +152,16 @@ function App() {
 
       <main className="layout">
         <section className="panel">
-          <h2>Room</h2>
+          <div className="room-head">
+            <h2>Room</h2>
+            <div className="toggle units" role="group" aria-label="Units">
+              {(['ft', 'm'] as const).map((u) => (
+                <button key={u} className={units === u ? 'on' : ''} onClick={() => switchUnits(u)}>
+                  {u}
+                </button>
+              ))}
+            </div>
+          </div>
           <p className="hint">Enter seats, room size, or both.</p>
 
           <label>
@@ -145,12 +170,12 @@ function App() {
           </label>
           <div className="row">
             <label>
-              Length (ft)
-              <input type="number" min={6} placeholder="auto" value={length} onChange={(e) => setLength(e.target.value)} />
+              Length ({units})
+              <input type="number" min={units === 'm' ? 2 : 6} step={units === 'm' ? 0.1 : 1} placeholder="auto" value={length} onChange={(e) => setLength(e.target.value)} />
             </label>
             <label>
-              Width (ft)
-              <input type="number" min={6} placeholder="auto" value={width} onChange={(e) => setWidth(e.target.value)} />
+              Width ({units})
+              <input type="number" min={units === 'm' ? 2 : 6} step={units === 'm' ? 0.1 : 1} placeholder="auto" value={width} onChange={(e) => setWidth(e.target.value)} />
             </label>
           </div>
 
@@ -184,7 +209,7 @@ function App() {
             ))}
           </div>
 
-          {selected && <MicPicker selected={selected} onPods={setPods} />}
+          {selected && <MicPicker selected={selected} onPods={setPods} units={units} />}
         </section>
 
         <section className={`drawing ${stageView}`}>
@@ -244,6 +269,7 @@ function App() {
           ) : stageView === '3d' && display && selected ? (
             <Suspense fallback={<p className="empty">Loading 3D…</p>}>
               <Room3D
+                units={units}
                 plan={plan}
                 mode={mode}
                 displays={displays}
@@ -267,6 +293,7 @@ function App() {
             </Suspense>
           ) : (
             <RoomPlanView
+              units={units}
               plan={plan}
               displays={displays}
               mode={mode}
@@ -288,7 +315,7 @@ function App() {
 
               <dl className="facts">
                 <Fact label="Seats" value={plan.seats.value} source={plan.seats.source} />
-                <Fact label="Room" value={`${plan.lengthFt.value.toFixed(1)} × ${plan.widthFt.value.toFixed(1)} ft`} source={plan.lengthFt.source} />
+                <Fact label="Room" value={dims(plan.lengthFt.value, plan.widthFt.value, units)} source={plan.lengthFt.source} />
                 {display && <Fact label="Display" value={`${displays} × ${display.sizeIn}"`} source="estimated" />}
                 {selected && (
                   <Fact
@@ -356,7 +383,7 @@ function App() {
           onClose={() => setPartsOpen(false)}
           bom={buildBom(selected, plan, mode, displays)}
           title={`${selected.product.brand} ${selected.product.model}`}
-          subtitle={`${plan.seats.value} seats · ${plan.lengthFt.value} × ${plan.widthFt.value} ft · ${mode} · ${displays} display${displays > 1 ? 's' : ''}`}
+          subtitle={`${plan.seats.value} seats · ${dims(plan.lengthFt.value, plan.widthFt.value, units)} · ${mode} · ${displays} display${displays > 1 ? 's' : ''}`}
           fileName={`avroomie-${selected.product.id}-${plan.seats.value}-seats.csv`}
         />
       )}

@@ -2,6 +2,7 @@
 // Turns user input (seats and/or room size) into a room plan with tier, table and device positions.
 import tierData from '../../data/room-tiers.json'
 import { wallForDisplaysFt } from './display'
+import { dims, len, type Units } from './units'
 
 export type Mode = 'BYOD' | 'MTR'
 
@@ -20,6 +21,8 @@ export interface RoomInput {
   widthFt?: number
   displays: 1 | 2
   mode: Mode
+  /** Units for lengths in the warnings and reasons (input lengths are always feet). */
+  units?: Units
 }
 
 /** A value plus where it came from, so the UI can label estimated vs entered values (spec §5). */
@@ -114,7 +117,7 @@ export function planRoom(input: RoomInput): RoomPlan | null {
     const fits = seatsForRoom(lengthFt.value, widthFt.value)
     if (seats.value > fits) {
       warnings.push(
-        `${seats.value} seats in a ${lengthFt.value}×${widthFt.value} ft room is tight: about ${fits} fit comfortably.`,
+        `${seats.value} seats in a ${dims(lengthFt.value, widthFt.value, input.units)} room is tight: about ${fits} fit comfortably.`,
       )
     }
   }
@@ -129,7 +132,7 @@ export function planRoom(input: RoomInput): RoomPlan | null {
 
   const reasons = [
     `${seats.value} seats → ${tier.label} tier (${tier.minSeats}–${tier.maxSeats} seats).`,
-    `Farthest seat is about ${Math.round(farthestFt)} ft from the display wall.`,
+    `Farthest seat is about ${len(Math.round(farthestFt), input.units)} from the display wall.`,
     ...(widthFt.source === 'estimated' && displayWallFt > estimate.widthFt ? ['Room width leaves space for two displays side by side.'] : []),
     input.mode === 'MTR'
       ? 'MTR: the room runs Microsoft Teams on its own; a touch controller sits on the table.'
