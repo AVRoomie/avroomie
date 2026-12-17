@@ -52,6 +52,7 @@
 .about-link,
 .about-back {
   margin-left: auto;
+  white-space: nowrap;
   color: var(--accent);
   font-size: 0.9rem;
 }
