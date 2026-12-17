@@ -3,6 +3,7 @@
 // zones (above table, below table, display wall). Anything a datasheet doesn't state is marked "not stated".
 import type { Product } from '../catalog/types'
 import { cableRoutes, type CableRoute } from './cablePath'
+import { withoutBrand } from './names'
 import { displayBottomFor, ELEVATION, sizeDisplay, wallBoxAffIn, type DisplayPlan } from './display'
 export { ELEVATION }
 import type { Mode, RoomPlan } from './layout'
@@ -185,7 +186,8 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
   const notes: string[] = []
 
   const add = (d: Omit<Device, 'ports'>) => {
-    const dev = { ...d, ports: [] as Port[] }
+    // The brand prints on its own line in each drawing box, so the model never repeats it (site review 2)
+    const dev = { ...d, model: withoutBrand(d.model, d.maker), ports: [] as Port[] }
     devices.push(dev)
     return dev.tag
   }
@@ -373,7 +375,7 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
   }
 
   // Touch controller (MTR), when it is a separate device
-  if (mode === 'MTR' && ctl.model && !devices.some((d) => d.model === ctl.model)) {
+  if (mode === 'MTR' && ctl.model && !devices.some((d) => d.model === withoutBrand(ctl.model!, p.brand))) {
     const poeCtl = Boolean(ctl.poe) || /PoE/i.test(p.power?.controller ?? '') || /PoE/i.test(ctl.connection ?? '')
     // Some controllers pair straight to a PoE port on the bar (e.g. Cisco Room Navigator), not to the building network
     const toBar = /direct to the bar/i.test(ctl.connection ?? '')
@@ -693,7 +695,7 @@ export function networkSummary(devices: Device[], cables: Cable[], p: Product): 
       const d = devices.find((x) => x.tag === c.from.tag)!
       return {
         tag: d.tag,
-        device: d.model.startsWith(d.maker) ? d.model : `${d.maker} ${d.model}`,
+        device: `${d.maker} ${d.model}`,
         location: ZONE_LABEL[d.zone],
         port: c.from.port,
         cableId: c.id,

@@ -48,7 +48,31 @@ export function buildBom(r: Recommendation, plan: RoomPlan, mode: Mode, displays
   const equip = (l: Omit<BomLine, 'section' | 'suppliedBy'>) => lines.push({ section: 'AV equipment', suppliedBy: AV, ...l })
 
   // Equipment
-  equip({ category: 'Video bar', item: `${p.brand} ${p.model}`, qty: 1, refs: 'VB-01', purpose: 'Camera, microphones and speakers', basis: 'catalog' })
+  // A bundle is one line with its part number; the devices it contains follow under 'Included with equipment'
+  const bundle = p.bundle
+  if (bundle) {
+    equip({
+      category: 'Video bar',
+      item: `${p.brand} ${bundle.name}`,
+      partNumber: bundle.part_number ?? undefined,
+      qty: 1,
+      refs: mode === 'MTR' ? 'VB-01, TP-01' : 'VB-01',
+      purpose: `Bundle: ${bundle.contains.join(' and ')}${bundle.part_note ? ` (${bundle.part_note})` : ''}`,
+      basis: 'catalog',
+    })
+    lines.push({
+      section: 'Included with equipment',
+      category: 'Video bar',
+      item: `${p.brand} ${p.model}`,
+      qty: 1,
+      refs: 'VB-01',
+      purpose: `Camera, microphones and speakers (in the ${bundle.name} bundle)`,
+      suppliedBy: 'Included',
+      basis: 'catalog',
+    })
+  } else {
+    equip({ category: 'Video bar', item: `${p.brand} ${p.model}`, qty: 1, refs: 'VB-01', purpose: 'Camera, microphones and speakers', basis: 'catalog' })
+  }
   equip({
     category: 'Display',
     item: `${s.display.sizeIn}" commercial 4K display (any brand)`,
@@ -170,7 +194,7 @@ export function buildBom(r: Recommendation, plan: RoomPlan, mode: Mode, displays
       item: `${ctl.model} touch controller`,
       qty: 1,
       refs: 'TP-01',
-      purpose: 'Ships with the video bar',
+      purpose: p.bundle ? `In the ${p.bundle.name} bundle` : 'Ships with the video bar',
       suppliedBy: 'Included',
       basis: 'catalog',
     })

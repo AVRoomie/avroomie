@@ -22,6 +22,7 @@ import { buildBom, tableRunFt } from './engine/bom'
 // three.js is a separate download, so the rest of the page shows up before the 3D room is ready.
 const Room3D = lazy(() => import('./Room3D'))
 import './App.css'
+import { fullName } from './engine/names'
 
 /** Empty text box → undefined; otherwise a number. */
 const toNumber = (s: string) => (s.trim() === '' ? undefined : Number(s))
@@ -118,7 +119,7 @@ function App() {
       <SchematicView
         s={buildSchematic(selected, plan, mode, displays)}
         plan={plan}
-        setupName={`${selected.product.brand} ${selected.product.model}`}
+        setupName={fullName(selected.product)}
       />
     )
   }
@@ -388,7 +389,7 @@ function App() {
           open={partsOpen}
           onClose={() => setPartsOpen(false)}
           bom={buildBom(selected, plan, mode, displays)}
-          title={`${selected.product.brand} ${selected.product.model}`}
+          title={fullName(selected.product)}
           subtitle={`${plan.seats.value} seats · ${dims(plan.lengthFt.value, plan.widthFt.value, units)} · ${mode} · ${displays} display${displays > 1 ? 's' : ''}`}
           fileName={`avroomie-${selected.product.id}-${plan.seats.value}-seats.csv`}
         />

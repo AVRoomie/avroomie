@@ -1,6 +1,7 @@
 import { specsVerified, warningCount, type RecommendResult } from './engine/recommend'
 import { specErrorUrl } from './reportLink'
 import { Words } from './reveal'
+import { setupName } from './engine/names'
 
 const ICON = { ok: '✓', warn: '!', info: 'i' } as const
 
@@ -53,7 +54,7 @@ export function Recommendations({ result, tierLabel, selectedId, onSelect }: Pro
           >
             <header>
               <span className="brand-name">{r.product.brand}</span>
-              <h3 className="model">{r.product.model}</h3>
+              <h3 className="model">{setupName(r.product)}</h3>
               <div className="card-tags">
                 {i === 0 && <span className="pick best">Best fit</span>}
                 {selectedId === r.product.id && <span className="pick">✓ Selected</span>}
@@ -116,7 +117,7 @@ export function Recommendations({ result, tierLabel, selectedId, onSelect }: Pro
                 {...clickable(() => onSelect(e.product.id))}
               >
                 <span className="brand-name">{e.product.brand}</span>
-                <strong>{e.product.model}</strong>
+                <strong>{setupName(e.product)}</strong>
                 <span className="why">{e.reasons[0]}</span>
               </article>
             ))}

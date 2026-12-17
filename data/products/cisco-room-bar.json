@@ -203,5 +203,16 @@
     "end_dates_source": "https://learn.microsoft.com/en-us/microsoftteams/devices/android-version-support",
     "notes": "Cisco Room Bar (ce11.23.0.10), Small room; Room Navigator listed to 2028-08-15.",
     "verified": "2026-12-16"
+  },
+  "bundle": {
+    "name": "Room Bar + Room Navigator",
+    "part_number": "CS-BAR-T-K9",
+    "part_note": "Cisco orders the Room Bar with a Room Navigator: 'Room Bar, table Navigator' CS-BAR-T-K9 (wall Navigator CS-BAR-W-K9)",
+    "contains": [
+      "Room Bar",
+      "Room Navigator (table stand)"
+    ],
+    "source": "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html",
+    "verified": "2026-12-16"
   }
 }

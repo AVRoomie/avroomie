@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { PRODUCTS } from '../catalog'
 import { displayBottomFor, displayDimensions, ELEVATION, groupWidthIn, sizeDisplay, STANDARD_SIZES_IN } from './display'
 import { planRoom } from './layout'
-import { explain, farthestSeatFt } from './recommend'
+import { buildBom } from './bom'
+import { explain, farthestSeatFt, hardFailures } from './recommend'
 import { buildSchematic, hdmiCable, hubsNeeded, micExtension, podToHubRuns, PREMIUM_HDMI } from './schematic'
 
 const byId = (id: string) => PRODUCTS.find((p) => p.id === id)!
@@ -79,7 +80,7 @@ describe('schematic', () => {
 
   it('Yealink A50: one CTP25 console, linked to the bar over Ethernet', () => {
     const s = setup('yealink-meetingbar-a50', 16, 'MTR', 1)
-    expect(s.devices.filter((d) => d.model === 'Yealink CTP25')).toHaveLength(1)
+    expect(s.devices.filter((d) => d.maker === 'Yealink' && d.model === 'CTP25')).toHaveLength(1)
     const link = s.cables.find((c) => c.from.tag === 'TP-01' && c.to.tag === 'VB-01')!
     expect(link.from.port).toBe('LAN (PoE)')
     expect(link.note).toContain('PoE IEEE 802.3af (RJ45 port); peak 15.2 W')
@@ -317,5 +318,49 @@ describe('logical links on AV-101', () => {
   it('none in BYOD, or for a controller cabled straight to the bar', () => {
     expect(setup('logitech-rally-bar-tap-ip', 8, 'BYOD', 1).logical).toEqual([])
     expect(setup('yealink-meetingbar-a50', 8, 'MTR', 1).logical).toEqual([])
+  })
+})
+
+describe('device names on drawings (site review 2)', () => {
+  const cases = PRODUCTS.flatMap((p) =>
+    (['BYOD', 'MTR'] as const).flatMap((mode) => [4, 8, 14].map((seats) => ({ p, mode, seats }))),
+  ).filter(({ p, mode, seats }) => {
+    const plan = planRoom({ seats, displays: 1, mode })!
+    return hardFailures(p, { plan, mode, displays: 1 }).length === 0
+  })
+
+  it('no drawing box or network-table row carries a "+" bundle name, and the brand prints once', () => {
+    expect(cases.length).toBeGreaterThan(20)
+    for (const { p, mode, seats } of cases) {
+      const s = setup(p.id, seats, mode, 1)
+      for (const d of s.devices) {
+        expect(d.model, `${p.id} ${mode} ${d.tag}`).not.toContain('+')
+        expect(d.model.toLowerCase().startsWith(`${d.maker.toLowerCase()} `), `${p.id} ${d.tag}: ${d.maker} / ${d.model}`).toBe(false)
+      }
+      for (const e of s.network.endpoints) expect(e.device, `${p.id} ${e.tag}`).not.toContain('+')
+    }
+  })
+
+  it('Rally Bar + Tap IP: VB-01 is the Rally Bar, TP-01 the Tap IP, the bundle stays on the parts list', () => {
+    const s = setup('logitech-rally-bar-tap-ip', 8, 'MTR', 1)
+    const dev = (tag: string) => s.devices.find((d) => d.tag === tag)!
+    expect([dev('VB-01').maker, dev('VB-01').model]).toEqual(['Logitech', 'Rally Bar'])
+    expect([dev('TP-01').maker, dev('TP-01').model]).toEqual(['Logitech', 'Tap IP'])
+    expect(s.network.endpoints.find((e) => e.tag === 'VB-01')?.device).toBe('Logitech Rally Bar')
+    const plan = planRoom({ seats: 8, displays: 1, mode: 'MTR' })!
+    const bom = buildBom(explain(byId('logitech-rally-bar-tap-ip'), { plan, mode: 'MTR', displays: 1 }), plan, 'MTR', 1)
+    expect(bom.find((l) => l.category === 'Video bar' && l.section === 'AV equipment')).toMatchObject({
+      item: 'Logitech Rally Bar + Tap IP',
+      partNumber: '991-000419',
+      refs: 'VB-01, TP-01',
+    })
+    expect(bom.filter((l) => l.section === 'Included with equipment').map((l) => `${l.item} ${l.refs}`)).toEqual(
+      expect.arrayContaining(['Logitech Rally Bar VB-01', 'Logitech Tap IP touch controller TP-01']),
+    )
+  })
+
+  it('Yealink kits and Cisco keep the brand once (CTP25, Room Navigator)', () => {
+    expect(setup('yealink-meetingbar-a40', 8, 'MTR', 1).devices.find((d) => d.tag === 'TP-01')!.model).toBe('CTP25')
+    expect(setup('cisco-room-bar', 4, 'MTR', 1).devices.find((d) => d.tag === 'TP-01')!.model).toBe('Room Navigator (table stand)')
   })
 })

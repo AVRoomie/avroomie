@@ -69,6 +69,11 @@ export interface Product {
   bar_mount?: { wall_mount_included: boolean | null; in_box: string | null; notes?: string; source: string; verified: string | null }
   /** Manufacturer page listing the ports, domains and services the device needs (task D5). */
   network_requirements?: { url: string; title: string; verified: string | null }
+  /**
+   * Sold as a bundle (bar + controller under one part number). \`model\` stays the bar itself, for drawings and network
+   * tables; cards and the parts list use the bundle name (site review 2).
+   */
+  bundle?: { name: string; part_number: string | null; part_note?: string; contains: string[]; source: string; verified: string | null }
   /** Camera: the widest horizontal field of view one frame sees (lens, not pan/tilt), in degrees. */
   camera?: { hfov_deg: number | null; pan_coverage_deg?: number; source: string; notes?: string; verified: string | null }
   dimensions?: { height_in: number | null; width_in: number | null; depth_in: number | null; mount_offset_in: number | null; source: string }

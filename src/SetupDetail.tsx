@@ -4,6 +4,7 @@ import { BomTable, downloadBomCsv } from './PartsList'
 import { compare, prosAndCons } from './engine/compare'
 import type { Mode, RoomPlan } from './engine/layout'
 import type { Recommendation } from './engine/recommend'
+import { fullName } from './engine/names'
 
 interface Props {
   selected: Recommendation
@@ -16,7 +17,7 @@ interface Props {
 }
 
 export function SetupDetail({ selected, best, ruledOut, plan, mode, displays, schematicHref }: Props) {
-  const name = `${selected.product.brand} ${selected.product.model}`
+  const name = fullName(selected.product)
   const { pros, cons, info } = prosAndCons(selected)
   const comparison = best ? compare(best, selected, ruledOut) : null
   const bom = buildBom(selected, plan, mode, displays)
@@ -88,7 +89,7 @@ export function SetupDetail({ selected, best, ruledOut, plan, mode, displays, sc
                   <tr>
                     <th />
                     <th>
-                      {best.product.brand} {best.product.model} <span className="tag good">Best fit</span>
+                      {fullName(best.product)} <span className="tag good">Best fit</span>
                     </th>
                     <th>{name}</th>
                   </tr>

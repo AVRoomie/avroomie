@@ -1,7 +1,7 @@
 {
   "id": "logitech-rally-bar-tap-ip",
   "brand": "Logitech",
-  "model": "Rally Bar + Tap IP",
+  "model": "Rally Bar",
   "category": "video-bar-kit",
   "status": "active",
   "part_numbers": {
@@ -350,5 +350,16 @@
     "notes": "Rally Bar datasheet (July 2025): 'use optional accessories on the wall, table, or display'. Mount sold separately.",
     "source": "https://www.logitech.com/content/dam/logitech/en_us/video-collaboration/pdf/rallybar.pdf",
     "verified": "2026-12-16"
+  },
+  "bundle": {
+    "name": "Rally Bar + Tap IP",
+    "part_number": "991-000419",
+    "part_note": "US/CA/MX; other regions under part_numbers",
+    "contains": [
+      "Rally Bar",
+      "Tap IP"
+    ],
+    "source": "https://www.logitech.com/content/dam/logitech/en/video-collaboration/pdf/rally-bar-tap-ip-bundle-datasheet.pdf",
+    "verified": "2026-12-11"
   }
 }

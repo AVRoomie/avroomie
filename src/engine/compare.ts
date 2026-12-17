@@ -1,5 +1,6 @@
 // Compare a chosen setup with the best fit, aspect by aspect, in plain language.
 import { ASPECT_LABEL, type Aspect, type Note, type Recommendation, type Tone } from './recommend'
+import { fullName } from './names'
 
 export interface Difference {
   aspect: string
@@ -32,8 +33,8 @@ function byAspect(notes: Note[]): Map<Aspect, Note> {
 }
 
 export function compare(best: Recommendation, selected: Recommendation, ruledOut: string[] = []): Comparison {
-  const name = `${selected.product.brand} ${selected.product.model}`
-  const bestName = `${best.product.brand} ${best.product.model}`
+  const name = fullName(selected.product)
+  const bestName = fullName(best.product)
 
   if (ruledOut.length) {
     return {
