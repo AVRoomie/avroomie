@@ -7,7 +7,7 @@ room, and produces a parts list and a wiring schematic.
 
 **Use it here: https://avroomie.github.io/avroomie/**
 
-- Compares video bars from Logitech, HP Poly and Yealink, using values from manufacturer documents
+- Compares 11 video bars from Cisco, HP Poly, Logitech and Yealink, using values from manufacturer documents
 - BYOD and Microsoft Teams Rooms, with one or two displays
 - 3D room with mic coverage, plus plan view and printable drawings
 - Runs in the browser: no account and no AVRoomie server
