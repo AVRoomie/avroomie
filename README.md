@@ -1,5 +1,7 @@
 # AVRoomie
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/AVRoomie/avroomie/badge)](https://scorecard.dev/viewer/?uri=github.com/AVRoomie/avroomie)
+
 Plan a conference room in 3D. Enter the seats or room size, and AVRoomie recommends a video bar, shows the
 room, and produces a parts list and a wiring schematic.
 
