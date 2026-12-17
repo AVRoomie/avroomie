@@ -403,7 +403,12 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
 
   // Mic pods
   const pod = p.companions.mic_pods
-  const needed = micPodsNeeded(p, plan, micMargin(input.surfaces))
+  let needed = micPodsNeeded(p, plan, micMargin(input.surfaces))
+  // The datasheet maximum wins over AVRoomie's margin: if the rated range works within the maximum, use the maximum
+  // and say the margin is thinner, instead of asking for more mics than the manufacturer allows.
+  const ratedNeed = micPodsNeeded(p, plan, 1)
+  const capped = pod.supported === true && pod.max !== null && needed > pod.max && ratedNeed <= pod.max
+  if (capped) needed = pod.max!
   const compatible = micPodCompatible(p)
   if (!compatible) {
     const gen = pod.generation ? ` (generation ${pod.generation})` : ''
@@ -418,8 +423,10 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
       const estimate = pod.pickup_range_ft == null ? ' (estimate: pod pickup range not published)' : ''
       notes.push({
         aspect: 'pods',
-        tone: 'info',
-        text: `${needed} extra mic${needed > 1 ? 's' : ''} recommended${estimate}`,
+        tone: capped ? 'warn' : 'info',
+        text: capped
+          ? `${needed} extra mics, the most ${p.brand} allows: the far seats are within the rated range but inside AVRoomie's ${Math.round(micMargin(input.surfaces) * 100)}% design margin, so verify pickup on site`
+          : `${needed} extra mic${needed > 1 ? 's' : ''} recommended${estimate}`,
         impact: -5 * needed,
       })
     } else {

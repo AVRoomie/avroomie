@@ -393,3 +393,37 @@ describe('large-room speakers note (site review 2)', () => {
     expect(note(8).every((n) => n === undefined)).toBe(true)
   })
 })
+
+describe('mic pods follow the datasheet (Jonathan, site review 2)', () => {
+  it('never recommends more mics than the manufacturer allows, and places them within its spacing rules', () => {
+    for (const p of PRODUCTS) {
+      for (const mode of ['BYOD', 'MTR'] as const) {
+        for (let seats = 2; seats <= 20; seats++) {
+          const plan = planRoom({ seats, displays: 1, mode })!
+          if (hardFailures(p, { plan, mode, displays: 1 }).length) continue
+          for (const surfaces of [[], ['glass']] as Surface[][]) {
+            const r = explain(p, { plan, mode, displays: 1, surfaces })
+            const spec = p.companions.mic_pods
+            if (spec.max !== null) expect(r.micPods.recommended, `${p.id} ${seats}`).toBeLessThanOrEqual(spec.max)
+            const ys = r.coverage.podPositionsFt
+            if (spec.placement && ys.length) {
+              expect(ys[0], `${p.id} ${seats} first pod`).toBeLessThanOrEqual(spec.placement.first_max_ft + 1e-9)
+              for (let i = 1; i < ys.length; i++) expect(ys[i] - ys[i - 1]).toBeLessThanOrEqual(spec.placement.spacing_max_ft + 1e-9)
+            }
+          }
+        }
+      }
+    }
+  })
+
+  it('if the margin would need more than the maximum but the rated range fits, it uses the maximum and says so', () => {
+    const plan = planRoom({ seats: 14, displays: 1, mode: 'MTR' })!
+    const rally = PRODUCTS.find((p) => p.id === 'logitech-rally-bar-tap-ip')!
+    const tight = { ...rally, companions: { ...rally.companions, mic_pods: { ...rally.companions.mic_pods, max: 1 } } }
+    const r = explain(tight, { plan, mode: 'MTR', displays: 1 })
+    expect(r.micPods.recommended).toBe(1)
+    const n = r.notes.find((x) => x.aspect === 'pods' && x.tone === 'warn')!
+    expect(n.text).toContain('the most Logitech allows')
+    expect(r.notes.some((x) => x.text.startsWith('Needs '))).toBe(false)
+  })
+})
