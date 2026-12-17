@@ -524,6 +524,11 @@ function SingleLine({ s }: { s: Schematic }) {
               {p.d.note}
             </text>
           )}
+          {p.d.detail?.map((line, i) => (
+            <text key={line} x={p.x + COL_W / 2} y={p.y + p.h + (p.d.note ? 40 : 27) + i * 13} className="dev-sub">
+              {line.toUpperCase()}
+            </text>
+          ))}
         </g>
       ))}
     </svg>

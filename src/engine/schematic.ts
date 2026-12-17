@@ -43,6 +43,8 @@ export interface Device {
   ports: Port[]
   byOthers?: boolean
   note?: string
+  /** Plain (not warning) lines under the tag, e.g. the manufacturer's alternative part. */
+  detail?: string[]
 }
 export interface End {
   tag: string
@@ -395,6 +397,14 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
         note: [ctl.connection, ctl.cable_note].filter(Boolean).join('. '),
       })
     } else if (poeCtl) {
+      // Name what the switch must supply, and the manufacturer's injector as the alternative (Jonathan, review 2);
+      // setups without a PoE device on the building network keep the plain "Building LAN" box
+      const net = devices.find((d) => d.tag === 'NET-01')!
+      const std = ctl.poe ? /802\.3a[ft]/i.exec(ctl.poe.value)?.[0] : null
+      net.model = `Building LAN · PoE${std ? ` ${std}` : ''}`
+      if (ctl.poe_injector) {
+        net.detail = [`Or ${p.brand} PoE injector`, ctl.poe_injector.part_number ?? 'see parts list'].filter(Boolean)
+      }
       link('network', ['TP-01', 'LAN (PoE)', 'RJ45'], ['NET-01', 'PORT (PoE)', 'RJ45'], {
         type: ctl.cable_spec ? `Cat6, AWG 23-24 (${ctl.model} minimum: ${ctl.cable_spec.value})` : /Cat5e/i.test(ctl.connection ?? '') ? 'Cat5e (min.)' : 'Cat6',
         lengthFt: run,

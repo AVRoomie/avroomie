@@ -364,3 +364,19 @@ describe('device names on drawings (site review 2)', () => {
     expect(setup('cisco-room-bar', 4, 'MTR', 1).devices.find((d) => d.tag === 'TP-01')!.model).toBe('Room Navigator (table stand)')
   })
 })
+
+describe('network switch box names the PoE it supplies (Jonathan, review 2)', () => {
+  const net = (id: string) => setup(id, 8, 'MTR', 1).devices.find((d) => d.tag === 'NET-01')!
+  it('Logitech Tap IP setups: PoE 802.3af on the switch, Logitech injector as the alternative', () => {
+    for (const id of ['logitech-rally-bar-tap-ip', 'logitech-rally-bar-mini', 'logitech-rally-bar-huddle']) {
+      const d = net(id)
+      expect(d.model, id).toBe('Building LAN · PoE 802.3af')
+      expect(d.detail, id).toEqual(['Or Logitech PoE injector', '952-000074'])
+    }
+  })
+  it('setups with no PoE device on the building network keep the plain box', () => {
+    const d = net('yealink-meetingbar-a50')
+    expect(d.model).toBe('Building LAN')
+    expect(d.detail).toBeUndefined()
+  })
+})
