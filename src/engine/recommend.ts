@@ -361,7 +361,18 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
       text: p.modes.mtr_compute === 'appliance' ? 'Runs Teams Rooms on the bar, no PC needed' : 'Teams Rooms needs a separate PC',
     })
     const certWarning = mtrCertificationWarning(p, opts.today)
+    const cert = p.mtr_certification
     if (certWarning) notes.push({ aspect: 'platform', tone: 'warn', text: certWarning, impact: -25 })
+    else if (cert?.android_certified && cert.cert_end_date) {
+      notes.push({
+        aspect: 'platform',
+        tone: 'ok',
+        text: `Teams Rooms certified (Android${cert.android_version ? ` ${cert.android_version}` : ''}, through ${longDate(cert.cert_end_date)})`,
+        href: cert.source,
+      })
+    } else {
+      notes.push({ aspect: 'platform', tone: 'info', text: "Teams Rooms certification not in our catalog: check Microsoft's certified-devices list" })
+    }
     const ctl = p.companions.controller
     if (ctl.model && !ctl.included) {
       addOns.push({

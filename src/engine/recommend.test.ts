@@ -210,3 +210,17 @@ describe('ranking: fewer items to check first (site review)', () => {
     expect([...counts].sort((a, b) => a - b)).toEqual(counts)
   })
 })
+
+describe('Teams Rooms certification line (site review)', () => {
+  const plan = planRoom({ seats: 8, displays: 1, mode: 'MTR' })!
+  it('every bar recommended for Teams Rooms says whether it is certified', () => {
+    for (const r of recommend(PRODUCTS, { plan, mode: 'MTR', displays: 1 }).recommended) {
+      expect(r.notes.some((n) => /Teams Rooms certif/.test(n.text)), r.product.id).toBe(true)
+    }
+  })
+  it('a current certification shows as a check with its end date', () => {
+    const mini = PRODUCTS.find((p) => p.id === 'logitech-rally-bar-mini')!
+    const n = explain(mini, { plan, mode: 'MTR', displays: 1 }, { today: '2026-12-17' }).notes.find((x) => x.text.startsWith('Teams Rooms certified'))!
+    expect(n).toMatchObject({ tone: 'ok', text: 'Teams Rooms certified (Android 12, through August 15, 2028)' })
+  })
+})
