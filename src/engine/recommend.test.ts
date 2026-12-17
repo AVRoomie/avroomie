@@ -316,7 +316,7 @@ describe('mic design margin (site review 2)', () => {
 
   it('shows the margin when the bar passes', () => {
     const r = explain(PRODUCTS.find((p) => p.id === 'yealink-meetingbar-a50')!, room(8))
-    expect(r.notes.find((n) => n.aspect === 'mics')).toMatchObject({ tone: 'ok', text: 'Bar mics reach 26 ft; farthest seat ≈ 15 ft (11 ft margin)' })
+    expect(r.notes.find((n) => n.aspect === 'mics')).toMatchObject({ tone: 'ok', text: 'Bar mics reach 26 ft; farthest seat ≈ 16 ft (10 ft margin)' })
   })
 
   it('14-seat Rally Bar (23 ft vs 23 ft) is no longer "nothing to check"', () => {
@@ -346,5 +346,24 @@ describe('reflective surfaces tighten the mic margin (site review 2)', () => {
     const glass = run(['glass'])
     expect(glass.notes.find((n) => n.aspect === 'mics')!.text).toContain('within 75% of the rated range')
     expect(glass.micPods.recommended).toBe(1)
+  })
+})
+
+describe('camera to table setback (site review 2)', () => {
+  const a50 = PRODUCTS.find((p) => p.id === 'yealink-meetingbar-a50')!
+  const setbackNote = (plan: ReturnType<typeof planRoom>) =>
+    explain(a50, { plan: plan!, mode: 'MTR', displays: 1 }).notes.find((n) => n.text.startsWith('Table front is about'))
+  it('generated rooms follow Microsoft: table front about 1.5 m from the camera, no "!"', () => {
+    expect(setbackNote(planRoom({ seats: 8, displays: 1, mode: 'MTR' }))).toBeUndefined()
+  })
+  it('a short entered room pulls the table closer and gets a "!" with the distance and a fix', () => {
+    const plan = planRoom({ seats: 8, displays: 1, mode: 'MTR', lengthFt: 18, widthFt: 12 })!
+    expect(plan.table.frontGapFt).toBe(4)
+    const n = setbackNote(plan)!
+    expect(n).toMatchObject({ tone: 'warn', aspect: 'camera' })
+    expect(n.text).toBe('Table front is about 3.7 ft from the camera; Microsoft recommends about 1.5 m (5 ft) so everyone is in view: move the table back or use a shorter table')
+  })
+  it('a long entered room keeps the full setback', () => {
+    expect(planRoom({ seats: 8, displays: 1, mode: 'MTR', lengthFt: 25, widthFt: 12 })!.table.frontGapFt).toBe(5.25)
   })
 })

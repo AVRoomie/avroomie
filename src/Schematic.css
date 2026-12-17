@@ -321,6 +321,10 @@ figcaption small {
 .dim line {
   stroke: #111;
 }
+.dwg svg text.dim-warn {
+  fill: #c92a2a;
+  font-weight: 700;
+}
 .dwg svg text {
   font-family: Arial, sans-serif;
   fill: #111;

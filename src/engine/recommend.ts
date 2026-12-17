@@ -1,9 +1,9 @@
 // Recommendation engine (spec §7): filter → score → explain. Pure logic, no UI imports.
 // Rule: a null catalog value is "not confirmed" and never counts as supported.
-import { cameraFrame, seatPoints } from './camera'
+import { cameraFrame, cameraToTableFt, seatPoints } from './camera'
 import { len, type Units } from './units'
 import type { Product, TableOption } from '../catalog/types'
-import { tableConnFt, type Mode, type RoomPlan } from './layout'
+import { CAMERA_SETBACK_SOURCE, CAMERA_TABLE_SETBACK_FT, tableConnFt, type Mode, type RoomPlan } from './layout'
 
 export type Tone = 'ok' | 'warn' | 'info'
 
@@ -444,6 +444,18 @@ export function explain(p: Product, input: RecommendInput, opts: ExplainOptions 
 
   const surfaces = surfacesNote(input.surfaces)
   if (surfaces) notes.push(surfaces)
+
+  // Camera setback (site review 2): Microsoft puts the camera about 1.5 m from the front of the table
+  const setback = cameraToTableFt(plan)
+  if (setback < CAMERA_TABLE_SETBACK_FT - 0.05) {
+    notes.push({
+      aspect: 'camera',
+      tone: 'warn',
+      text: `Table front is about ${len(Math.round(setback * 10) / 10, input.units)} from the camera; Microsoft recommends about 1.5 m (5 ft) so everyone is in view: move the table back or use a shorter table`,
+      impact: -10,
+      href: CAMERA_SETBACK_SOURCE,
+    })
+  }
 
   // Camera framing (site review): do the seats nearest the display fit in one frame?
   const hfov = p.camera?.hfov_deg ?? null

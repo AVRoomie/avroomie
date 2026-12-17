@@ -53,8 +53,17 @@ export const ASSUMPTIONS = {
   wideTableFt: 4.5,
   sideClearanceFt: 3, // table edge to side wall (chair + walkway)
   backClearanceFt: 3, // table end to back wall
-  frontGapFt: 4, // table end to display wall
+  // Display wall to the table end. Microsoft puts the camera about 1.5 m (≈ 4.9 ft) from the front of the table so
+  // everyone is in view; the lens sits about 0.3 ft off the wall, so 5.25 ft (site review 2). Was 4 ft.
+  frontGapFt: 5.25,
+  // Tightest gap AVRoomie will draw when an entered room is short. Also used to estimate how many seats a room fits,
+  // which keeps the HP Poly calibration above (the camera check then flags the short setback).
+  minFrontGapFt: 4,
 }
+
+/** Microsoft Teams Rooms guidance: camera about 1.5 m from the front of the table. */
+export const CAMERA_TABLE_SETBACK_FT = 1.5 * 3.28084
+export const CAMERA_SETBACK_SOURCE = 'https://learn.microsoft.com/en-us/training/modules/plan-microsoft-teams-rooms-surface-hub/5-understand-teams-accessories-components-peripherals'
 
 /** Distance from the display wall to the table USB-C box; the touch controller sits just behind it. */
 export const tableConnFt = (table: { lengthFt: number; frontGapFt: number }) => table.frontGapFt + table.lengthFt * 0.25
@@ -84,7 +93,7 @@ export function roomForSeats(seats: number) {
 
 /** How many seats fit a room, given the clearances. Never fewer than 2. */
 export function seatsForRoom(lengthFt: number, widthFt: number): number {
-  const usableLength = lengthFt - ASSUMPTIONS.frontGapFt - ASSUMPTIONS.backClearanceFt - ASSUMPTIONS.tableEndFt
+  const usableLength = lengthFt - ASSUMPTIONS.minFrontGapFt - ASSUMPTIONS.backClearanceFt - ASSUMPTIONS.tableEndFt
   const perSide = Math.floor(usableLength / ASSUMPTIONS.seatWidthFt)
   const canFitTable = widthFt - 2 * ASSUMPTIONS.sideClearanceFt >= ASSUMPTIONS.narrowTableFt
   if (!canFitTable || perSide < 1) return 2
@@ -103,7 +112,12 @@ export function planRoom(input: RoomInput): RoomPlan | null {
 
   const estimate = roomForSeats(seats.value)
   const table = tableForSeats(seats.value)
-  const farthestFt = ASSUMPTIONS.frontGapFt + table.lengthFt
+  // An entered room that is too short for the full setback pulls the table toward the display (never closer than
+  // minFrontGapFt); the camera check then says so.
+  const frontGapFt = hasSize
+    ? Math.min(ASSUMPTIONS.frontGapFt, Math.max(ASSUMPTIONS.minFrontGapFt, input.lengthFt! - table.lengthFt - ASSUMPTIONS.backClearanceFt))
+    : ASSUMPTIONS.frontGapFt
+  const farthestFt = frontGapFt + table.lengthFt
   // Two displays can need a wider wall than the table does; an estimated room grows to hold them.
   const displayWallFt = input.displays === 2 ? wallForDisplaysFt(farthestFt, 2) : 0
   const lengthFt: Sourced<number> = hasSize
@@ -144,7 +158,7 @@ export function planRoom(input: RoomInput): RoomPlan | null {
     seats,
     lengthFt,
     widthFt,
-    table: { ...table, frontGapFt: ASSUMPTIONS.frontGapFt },
+    table: { ...table, frontGapFt },
     micPods: tier.micPods,
     warnings,
     reasons,

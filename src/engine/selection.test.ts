@@ -90,7 +90,9 @@ describe('mic pod choice', () => {
     const r = explain(rally, input, { micPods: 1 })
     expect(r.coverage.podRangeFt).toBe(7.5)
     expect(r.coverage.coversTable).toBe(false) // 16 seats: one pod stops short of the last seats
-    expect(explain(rally, input, { micPods: 2 }).coverage.coversTable).toBe(true)
+    const recommended = explain(rally, input).micPods.recommended
+    expect(explain(rally, input, { micPods: recommended }).coverage.coversTable).toBe(true)
+    expect(explain(rally, input, { micPods: recommended - 1 }).coverage.coversTable).toBe(false)
   })
 
   it('allows only 1 pod when expansion exists but no max is published', () => {

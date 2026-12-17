@@ -39,6 +39,9 @@ export interface CameraFrame {
   neededDeg: number
 }
 
+/** Lens to the front (display end) of the table, feet. */
+export const cameraToTableFt = (plan: RoomPlan) => plan.table.frontGapFt - LENS_FROM_WALL_FT
+
 export function cameraFrame(plan: RoomPlan, hfovDeg: number): CameraFrame {
   const seats = seatPoints(plan)
   const neededDeg = Math.ceil(2 * Math.max(...seats.map(offAxisDeg)))

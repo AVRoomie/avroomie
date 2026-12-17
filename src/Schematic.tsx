@@ -3,9 +3,10 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { CablePathSheet } from './CablePathSheet'
 import { displayDimensions } from './engine/display'
-import type { RoomPlan } from './engine/layout'
+import { CAMERA_TABLE_SETBACK_FT, type RoomPlan } from './engine/layout'
 import { pathConnection, SIGNAL_LABEL, ZONE_LABEL, ZONES, type Cable, type Device, type Schematic, type Signal } from './engine/schematic'
 import './Schematic.css'
+import { cameraToTableFt, LENS_FROM_WALL_FT } from './engine/camera'
 
 const COLOR: Record<Signal, string> = {
   video: '#7b2fd0',
@@ -731,9 +732,31 @@ function ElevationAndRiser({ s, plan, bar }: { s: Schematic; plan: RoomPlan; bar
           <text x={rx(tableIn + 24)} y={260 - 30 * 1.1 - 10} className="note" textAnchor="middle">
             TABLE
           </text>
+          {/* Camera setback: lens to the front of the table, against Microsoft's ≈ 1.5 m (site review 2) */}
+          {(() => {
+            const lensIn = LENS_FROM_WALL_FT * 12
+            const setbackIn = cameraToTableFt(plan) * 12
+            const yy = 260 - e.lensAffIn * 1.1
+            const short = setbackIn < CAMERA_TABLE_SETBACK_FT * 12 - 0.6
+            return (
+              <g className="dim">
+                <line x1={rx(lensIn)} y1={yy} x2={rx(tableIn)} y2={yy} />
+                <line x1={rx(lensIn)} y1={yy - 5} x2={rx(lensIn)} y2={yy + 5} />
+                <line x1={rx(tableIn)} y1={yy - 5} x2={rx(tableIn)} y2={260 - 30 * 1.1} />
+                <text x={(rx(lensIn) + rx(tableIn)) / 2} y={yy - 8} className={short ? 'dim-warn' : undefined}>
+                  {short ? '! ' : ''}CAMERA TO TABLE {ftIn(setbackIn)}
+                </text>
+              </g>
+            )
+          })()}
         </svg>
         <figcaption>
-          <span className="callout">2</span> CABLE RISER (SIDE SECTION) <small>Table to display wall, {plan.table.frontGapFt} ft clear.</small>
+          <span className="callout">2</span> CABLE RISER (SIDE SECTION){' '}
+          <small>
+            Table to display wall, {plan.table.frontGapFt} ft clear. Camera to table {ftIn(cameraToTableFt(plan) * 12)}
+            {cameraToTableFt(plan) < CAMERA_TABLE_SETBACK_FT - 0.05 ? ', short of the' : ', meets the'} ≈ 1.5 m (5'-0") Microsoft recommends so
+            everyone is in view.
+          </small>
         </figcaption>
       </figure>
 
