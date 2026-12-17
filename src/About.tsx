@@ -60,7 +60,7 @@ export function About() {
         </table>
         <p>
           The table allows {ASSUMPTIONS.seatWidthFt} ft of edge per person and sits {ASSUMPTIONS.frontGapFt} ft from the display
-          wall, with {ASSUMPTIONS.sideClearanceFt} ft beside it for chairs. These are calibrated so HP Poly's published room
+          wall (camera about 1.5 m from the table), with {ASSUMPTIONS.sideClearanceFt} ft beside it for chairs. These are calibrated so HP Poly's published room
           classes come out right; they are assumptions, and you can enter your own room size instead.
         </p>
 
@@ -79,7 +79,8 @@ export function About() {
         <p>
           Each bar's widest horizontal field of view (one frame, not pan/tilt) is compared with the angle to the seats nearest
           the display, taking each person's head as {HEAD_FROM_TABLE_FT} ft out from the table edge. Those seats are the hardest
-          to frame.
+          to frame. Following Microsoft's Teams Rooms guidance, the table starts about 1.5 m (5 ft) from the camera; a room too
+          short for that gets a "!", and windows behind the seating (facing the camera) get one too.
         </p>
 
         <h2>Display sizing</h2>

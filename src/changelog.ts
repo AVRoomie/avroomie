@@ -6,6 +6,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    date: '2026-12-17 (review 2)',
+    items: [
+      "Mic design margin: seats count as covered within 85% of a bar's rated range (75% in reflective rooms); each card shows the margin, and pods cover every seat",
+      'Table set about 1.5 m from the camera per Microsoft, with a "!" when a room is too short, and a backlight option for windows facing the camera',
+      'Drawings name each device (Rally Bar, Tap IP); cards and the parts list keep the bundle name and part number',
+      'Large rooms note far-end voice level; the drawing set states feet and inches',
+    ],
+  },
+  {
     date: '2026-12-17',
     items: [
       'Setups with fewer items to check (!) rank first; each card shows its fit score',
