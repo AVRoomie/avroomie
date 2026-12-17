@@ -45,7 +45,7 @@ export function Recommendations({ result, tierLabel, selectedId, onSelect }: Pro
           <article
             key={r.product.id}
             data-reveal=""
-            style={{ '--rd': `${i * 80}ms` } as React.CSSProperties}
+            style={{ '--rd': `${Math.min(i, 3) * 60}ms` } as React.CSSProperties}
             className={`card ${selectedId === r.product.id ? 'selected' : ''}`}
             aria-pressed={selectedId === r.product.id}
             {...clickable(() => onSelect(r.product.id))}

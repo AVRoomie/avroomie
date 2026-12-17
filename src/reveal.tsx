@@ -17,13 +17,15 @@ export function useReveal() {
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
-          if (e.isIntersecting) {
+          // In view (or about to be), or already scrolled past after a jump: show it, never leave it blank
+          if (e.isIntersecting || e.boundingClientRect.bottom < 0) {
             e.target.setAttribute('data-shown', '')
             io.unobserve(e.target)
           }
         }
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+      // Start the fade a little before the element scrolls in, so a fast scroll never lands on an empty section
+      { rootMargin: '0px 0px 15% 0px', threshold: 0 },
     )
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
