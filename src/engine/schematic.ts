@@ -312,13 +312,38 @@ export function buildSchematic(r: Recommendation, plan: RoomPlan, mode: Mode, di
   } else if (pd && ctl.model && pd.model.startsWith(ctl.model)) {
     // One table console that is both touch controller and laptop USB-C (e.g. Yealink CTP25)
     add({ tag: 'TP-01', title: 'Table console', maker: p.brand, model: ctl.model, zone: 'above-table' })
-    link('usb', ['LAP-01', 'USB-C', 'USB-C'], ['TP-01', 'USB-C', 'USB-C'], { type: 'USB-C', lengthFt: null, basis: 'not stated' })
-    const viaCat5e = /Cat5e/i.test(ctl.connection ?? '')
-    link('network', ['TP-01', 'LINK', viaCat5e ? 'RJ45' : '—'], ['VB-01', 'TABLE CONSOLE', viaCat5e ? 'RJ45' : '—'], {
-      type: viaCat5e ? 'Cat5e (min.), powered from the bar' : 'Per manufacturer',
+    const boxed = ctl.included_cables
+    const laptopM = boxed?.laptop_m
+    link('usb', ['LAP-01', 'USB-C', 'USB-C'], ['TP-01', 'USB-C', 'USB-C'], {
+      type: laptopM ? `USB-C cable, ${laptopM} m (in the ${ctl.model} box)` : 'USB-C',
+      lengthFt: laptopM ? Math.round(laptopM * 3.28084) : null,
+      basis: laptopM ? 'catalog' : 'not stated',
+      supply: laptopM ? 'included' : undefined,
+    })
+    const viaEthernet = /Cat5e|Ethernet/i.test(ctl.connection ?? '')
+    const fromBar = /from the bar/i.test(ctl.connection ?? '')
+    // The console's own Ethernet cable covers the run when it is long enough; otherwise buy one (task: site review)
+    const linkM = boxed?.link_m
+    const linkFt = linkM ? Math.floor(linkM * 3.28084) : null
+    const boxedReaches = linkFt !== null && run <= linkFt
+    link('network', ['TP-01', viaEthernet ? 'LAN (PoE)' : 'LINK', viaEthernet ? 'RJ45' : '—'], ['VB-01', 'TABLE CONSOLE', viaEthernet ? 'RJ45' : '—'], {
+      type: !viaEthernet
+        ? 'Per manufacturer'
+        : boxedReaches
+          ? `Ethernet cable, ${linkM} m / ${linkFt} ft (in the ${ctl.model} box)`
+          : `Cat5e or better${fromBar ? ', powered from the bar' : ''}`,
       lengthFt: run,
-      basis: viaCat5e ? 'catalog' : 'not stated',
-      note: viaCat5e ? (ctl.connection ?? undefined) : 'Connection method not stated in the datasheet',
+      basis: viaEthernet ? 'catalog' : 'not stated',
+      supply: boxedReaches ? 'included' : undefined,
+      note: viaEthernet
+        ? [
+            ctl.connection,
+            linkFt !== null && !boxedReaches ? `The included ${linkM} m (${linkFt} ft) cable is too short for this run: purchase Cat5e or better` : null,
+            ctl.poe ? `${ctl.model} power: PoE ${ctl.poe.value}` : null,
+          ]
+            .filter(Boolean)
+            .join('. ')
+        : 'Connection method not stated in the datasheet',
     })
     if (/PD power adapter/i.test(p.power?.controller ?? '')) {
       add({ tag: 'PSU-01', title: 'USB-C PD adapter', maker: p.brand, model: `In kit ${ctl.included_in_kit ?? ''}`.trim(), zone: 'below-table' })

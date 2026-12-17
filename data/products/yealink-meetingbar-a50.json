@@ -112,7 +112,20 @@
       "connection": "Cat5e from the bar (power + network)",
       "source": "datasheet + product_page",
       "verified": "2026-12-11",
-      "included_in_kit": "A50-031"
+      "included_in_kit": "A50-031",
+      "poe": {
+        "value": "IEEE 802.3af (RJ45 port); peak 15.2 W",
+        "source": "https://support.yealink.com/docs/ctp25/yealink-ctp25-datasheet/8e1c7daa8f2b48bb9fa2f972ff22f148",
+        "notes": "CTP25 datasheet: '1 x RJ45 port (PoE 802.3af)', 'PoE: IEEE 802.3af and above', 'Peak: 15.2 W' (average 7.3 W). PoE class not stated.",
+        "verified": "2026-12-17"
+      },
+      "included_cables": {
+        "link_m": 7.5,
+        "laptop_m": 1.8,
+        "source": "https://support.yealink.com/docs/ctp25/yealink-ctp25-datasheet/8e1c7daa8f2b48bb9fa2f972ff22f148",
+        "notes": "CTP25 package contents: '7.5m Ethernet Cable', '1.8m USB-C Cable', 'PD Power Adapter (65W)'.",
+        "verified": "2026-12-17"
+      }
     },
     "table_connectivity": {
       "options": [

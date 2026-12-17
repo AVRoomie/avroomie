@@ -77,10 +77,28 @@ describe('schematic', () => {
     expect(s.requirements.some((r) => r.item.startsWith('Data port (PoE)'))).toBe(true) // Tap IP
   })
 
-  it('Yealink A50: one CTP25 console on Cat5e from the bar', () => {
+  it('Yealink A50: one CTP25 console, linked to the bar over Ethernet', () => {
     const s = setup('yealink-meetingbar-a50', 16, 'MTR', 1)
     expect(s.devices.filter((d) => d.model === 'Yealink CTP25')).toHaveLength(1)
-    expect(s.cables.find((c) => c.from.tag === 'TP-01' && c.to.tag === 'VB-01')?.type).toMatch(/Cat5e/)
+    const link = s.cables.find((c) => c.from.tag === 'TP-01' && c.to.tag === 'VB-01')!
+    expect(link.from.port).toBe('LAN (PoE)')
+    expect(link.note).toContain('PoE IEEE 802.3af (RJ45 port); peak 15.2 W')
+  })
+
+  it('CTP25: the included 7.5 m (24 ft) Ethernet cable is used when it reaches, otherwise buy Cat5e or better', () => {
+    const tp = (seats: number) => setup('yealink-meetingbar-a40', seats, 'MTR', 1).cables.find((c) => c.from.tag === 'TP-01' && c.to.tag === 'VB-01')!
+    const short = tp(8)
+    expect(short.lengthFt).toBeLessThanOrEqual(24)
+    expect(short).toMatchObject({ supply: 'included', type: 'Ethernet cable, 7.5 m / 24 ft (in the Yealink CTP25 box)' })
+    const long = tp(28)
+    expect(long.lengthFt).toBeGreaterThan(24)
+    expect(long.type).toBe('Cat5e or better')
+    expect(long.note).toContain('The included 7.5 m (24 ft) cable is too short for this run')
+  })
+
+  it('CTP25: the laptop cable is the 1.8 m USB-C from the box', () => {
+    const c101 = setup('yealink-meetingbar-a40', 8, 'MTR', 1).cables.find((c) => c.from.tag === 'LAP-01')!
+    expect(c101).toMatchObject({ basis: 'catalog', supply: 'included', lengthFt: 6, type: 'USB-C cable, 1.8 m (in the Yealink CTP25 box)' })
   })
 
   it('Poly X32: powered over the network, laptop runs to the bar', () => {

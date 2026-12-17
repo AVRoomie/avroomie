@@ -110,7 +110,17 @@ export interface Product {
       /** Another part the mics need, named by the manufacturer (e.g. an audio bridge); no part number unless published. */
       requires?: string
     }
-    controller: { model: string | null; included: boolean; included_in_kit?: string; connection?: string | null; cable_note?: string }
+    controller: {
+      model: string | null
+      included: boolean
+      included_in_kit?: string
+      connection?: string | null
+      cable_note?: string
+      /** How the controller takes power over its network port, as published. */
+      poe?: { value: string; source: string; notes?: string; verified: string | null }
+      /** Cables in the controller's box: the link to the bar and the laptop cable, in metres. */
+      included_cables?: { link_m?: number; laptop_m?: number; source: string; notes?: string; verified: string | null }
+    }
     table_connectivity: {
       options: TableOption[]
       /** Last sentence of the 'no first-party kit' card line, when the bar has a better answer than a table outlet. */
