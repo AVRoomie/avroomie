@@ -13,9 +13,21 @@ unique AV room planner — learning happens along the way, not as a separate tra
 3. **Deep dives on request.** Teach a concept in depth only when Jonathan asks or when it's a real
    decision he needs to understand (e.g. a new dependency, a security trade-off).
 4. **Checkpoints.** After each feature, say how to see it (URL, browser action, test name).
-5. **Commits.** Claude prepares Conventional Commits; commit and push when Jonathan says so.
+5. **Commits.** Claude prepares Conventional Commits on a task branch; see Git workflow below.
 6. **Log learning.** At session end, add 3–5 bullets to docs/learning-log.md: what was built,
    decisions made, open questions.
+
+## Git workflow (main is protected)
+- Never commit to main. Start each task on a new branch from the latest main:
+  `feat/…`, `fix/…`, `docs/…`, `chore/…`, `test/…`.
+- One task per branch; Conventional Commits messages.
+- Ask Jonathan before pushing a branch or opening a PR (both are public).
+- Open the PR with `gh pr create`; link the task from docs/ in the PR description.
+- Wait for the required `check` job (`gh pr checks --watch`) and report pass/fail.
+- Jonathan merges. Never merge, force-push, or push to main.
+- After merge: confirm the `deploy` job succeeded and the live site updated.
+- If a PR falls behind main, update the branch from main and re-run `check`.
+- Dependabot PRs follow the same rules: review, wait for `check`, Jonathan merges.
 
 ## Ground rules
 - Never invent product specs. Catalog values need a manufacturer source URL; otherwise null.
