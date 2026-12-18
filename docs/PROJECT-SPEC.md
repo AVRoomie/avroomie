@@ -406,10 +406,17 @@ Act as an instructor first, coder second.
 
 - [x] **Name:** AVRoomie (chosen 2026-12-05). npm name `avroomie` was free on that date; confirm GitHub repo/org name when creating the repo.
 - [x] **Code license:** PolyForm Noncommercial 1.0.0 (chosen 2026-12-12; replaced MIT)
-- [ ] Exact Crestron and Yealink models in scope
-- [ ] Logitech Extend: confirm exactly what it is and which bars/modes it applies to
-- [ ] Per-brand USB-C table solution and PD capability (§9)
-- [ ] Per-bar dual-display support by mode (§12)
-- [ ] Obtain AVIXA DISCAS for display sizing implementation
-- [ ] Large-room seat cap for v1
-- [ ] Validate tier defaults (§6) against manufacturer guidance and field experience
+- [x] **Yealink and Crestron models in scope** (decided 2026-12-18): Yealink MeetingBar A40 and A50. Crestron is not in v1; moved to *Later* below.
+- [x] **Logitech Extend** (answered 2026-12-18): a table side (TX) and display side (RX) pair over one Cat6a link; laptop charging up to 100 W with an added USB-C power adapter (not included). Rally Bar 2 support is listed as coming soon. Sources: the Extend entries under `table_connectivity` in `data/products/logitech-*.json`.
+- [x] **USB-C table solution per brand, and charging (§9)** (answered 2026-12-18), each sourced in its `data/products/` entry:
+  - Logitech: Extend (see above).
+  - Yealink: the CTP25 table console's USB-C, 45 W with the kit's 65 W adapter, up to 60 W with a 100 W adapter.
+  - Cisco: the laptop connects at the bar's USB-C; charging over it is not stated by Cisco.
+  - HP Poly: no first-party table kit.
+- [x] **Two displays per bar and mode (§12)** (answered 2026-12-18): each bar's catalog entry; cards say "Drives two displays" where the manufacturer confirms it. In Teams Rooms, dual screen needs a Teams Rooms Pro license (Microsoft's licensing page, `MTR_LICENSING` in `src/engine/recommend.ts`).
+- [x] **Large-room seat limit for v1** (decided 2026-12-18): 20 seats, the top of the Large tier.
+- [ ] **Validate tier defaults (§6)** against manufacturer guidance and field experience. OPEN; owner: Jonathan.
+
+### Later (deferred, not v1)
+- Crestron video bars and room systems.
+- AVIXA DISCAS display sizing: deferred (held for later); v1 keeps the viewing-ratio rule of thumb on How it works.
