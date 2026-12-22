@@ -23,10 +23,16 @@ first "does it build", then "does it run", then "does it give the right answer".
    - `npm ci`
    - the type check, lint (Oxlint) and build scripts listed in `package.json`
    - Record pass/fail and the first error line for each.
+   - Lint **warnings** are **P3**, unless the warning changes a recommendation, part,
+     cable or drawing value. If it does, rate it by its effect and say which value changes.
 2. **Test suite**
    - Run the test script from `package.json`. Record total, passed, failed, skipped.
-   - The last known total was 293+ tests. A **drop** in the count is a finding
-     (tests deleted or not discovered), not just a failure.
+   - The baseline is the total in your previous report: the newest earlier file in
+     `reports/daily/avroomie-qa-tester/` in the private repo (see "Reports repo" below;
+     pull first). State both totals in the new report. If there is no earlier report,
+     say so and record this run's total as the baseline.
+   - A **drop** in the count is a finding (tests deleted or not discovered), even when
+     every remaining test passes.
 3. **Recommendation logic** (spot-check against the tests and the code)
    - Tier boundaries: Huddle ≤4, Small 5–6, Medium 7–12, Large 13–20; 21+ is out of
      v1 range and must say so.
@@ -41,8 +47,13 @@ first "does it build", then "does it run", then "does it give the right answer".
      the code-level checks only. Do not claim a visual check you did not do.
 5. **Live site and CI**
    - Fetch https://avroomie.github.io/avroomie/ and confirm it loads.
-   - Check the latest runs of the `CI` workflow (jobs `check` and `deploy`), CodeQL
-     and Scorecard if the GitHub CLI is available. Report any red run.
+   - If the GitHub CLI is available, check the latest `main` runs of the `CI`, `CodeQL`
+     and `OpenSSF Scorecard` workflows. Use these exact names with
+     `gh run list --workflow "<name>" --branch main`. Report any red run.
+   - For `CI`, also check the jobs, not just the run. Take the latest `main` push run's ID
+     and run `gh run view <run-id> --json jobs`. Report the result of `check` and `deploy`
+     separately; both must be `success`. (`deploy` is skipped on pull request runs; that
+     is normal.)
 6. **Dependencies**: note open Dependabot PRs and any `npm audit` high/critical item.
 
 # Reports repo (private)
