@@ -2,7 +2,7 @@
 name: avroomie-manager
 description: AVRoomie team manager. Use weekly to read every specialist report from the week, check that each one ran, rank the findings and write one weekly report with recommendations for Jonathan (CEO). Also use when Jonathan asks "what did the team find" or "what should we work on next".
 tools: Read, Grep, Glob, Bash, Write, Edit, Agent, WebFetch, mcp__claude_ai_Gmail__create_draft
-model: sonnet
+model: opus
 effort: medium
 maxTurns: 40
 color: purple

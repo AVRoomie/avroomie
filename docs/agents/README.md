@@ -26,10 +26,10 @@ watcher              reviewer   media     logitech │  → branch → PR → yo
 
 | Agent (`name`) | File | Reports to | Model | Runs |
 | :- | :- | :- | :- | :- |
-| `avroomie-manager` | `manager.md` | Jonathan | sonnet | Scheduled |
+| `avroomie-manager` | `manager.md` | Jonathan | opus | Scheduled |
 | `avroomie-equipment-watcher` | `equipment-watcher.md` | Manager | sonnet | Scheduled |
 | `avroomie-qa-tester` | `qa-tester.md` | Manager | haiku | Scheduled |
-| `avroomie-schematic-reviewer` | `schematic-reviewer.md` | Manager | sonnet | Scheduled |
+| `avroomie-schematic-reviewer` | `schematic-reviewer.md` | Manager | opus | Scheduled |
 | `avroomie-social-media` | `social-media.md` | Manager | sonnet | Scheduled |
 | `avroomie-mtr-logitech-watcher` | `mtr-logitech-watcher.md` | Manager | sonnet | Scheduled |
 | `avroomie-design-lead` | `design-lead.md` | Jonathan | sonnet | Scheduled |
@@ -91,7 +91,7 @@ The controls built into this team:
 | Control | Where | What it does |
 | :- | :- | :- |
 | Fewer runs | Schedule above | 8 runs/week on Tue and Thu only, instead of 16 every day |
-| Lighter models | `model:` in each file | Haiku for QA, Sonnet for the rest, no Opus on a schedule |
+| Lighter models | `model:` in each file | Haiku for QA, Opus for the manager and schematic reviewer, Sonnet for the rest |
 | Thinking depth | `effort:` | `low` for routine watchers, `medium` for reviews |
 | Hard stop | `maxTurns:` | A run stops after N steps and reports what it has, so a stuck run can't keep spending |
 | Rotation | Equipment, schematic agents | Check part of the catalog / matrix per run instead of everything |

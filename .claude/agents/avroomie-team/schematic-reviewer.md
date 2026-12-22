@@ -2,7 +2,7 @@
 name: avroomie-schematic-reviewer
 description: Reads the AVRoomie drawing set (AV-001 cover through AV-303 network and IT summary) for each room tier and each video bar, checks signal flow, cable IDs, PoE, power, network and labeling, and reports errors and improvements. Use weekly or after any change to the drawings.
 tools: Read, Grep, Glob, Bash, Write, WebFetch
-model: sonnet
+model: opus
 effort: medium
 maxTurns: 50
 color: orange
