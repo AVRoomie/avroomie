@@ -38,13 +38,17 @@ first "does it build", then "does it run", then "does it give the right answer".
      v1 range and must say so.
    - The 85% mic-coverage rule and margins still apply.
    - Ranking with fit score is stable: same input, same order.
-4. **3D view**
-   - If a headless browser is available (Playwright), load the built preview, enter
-     4, 6, 10 and 18 seats, and confirm: the canvas renders (non-blank screenshot),
-     no console errors, the room and bar appear, the drawing sheets open.
-   - Check at 375 px and 768 px wide for horizontal overflow.
-   - If no headless browser can run in this environment, say so in the report and do
-     the code-level checks only. Do not claim a visual check you did not do.
+4. **3D view** (real browser, against the built preview)
+   - `npx playwright install --only-shell chromium` (skips the download if it is already there)
+   - `npm run test:e2e`. It builds the site, serves it locally and checks: the 3D room and
+     bar are drawn at 4, 6, 10 and 18 seats, every drawing sheet opens, no console errors,
+     and no sideways scroll at 375 px and 768 px.
+   - Record total, passed and failed separately from the `npm test` count. A failed test is
+     a finding: give the test name and its first error line.
+   - If Chromium cannot be downloaded or started (cloud runs may block the download), do the
+     code-level checks only and write "3D not checked" with the error in the report's run
+     notes. Do not claim a visual check you did not do.
+   - Manufacturer photos are blocked in these tests, so they do not catch broken photo links.
 5. **Live site and CI**
    - Fetch https://avroomie.github.io/avroomie/ and confirm it loads.
    - If the GitHub CLI is available, check the latest `main` runs of the `CI`, `CodeQL`

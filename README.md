@@ -42,6 +42,7 @@ AVRoomie isn't accepting code contributions right now. See [CONTRIBUTING.md](CON
 npm install
 npm run dev     # local site
 npm test        # engine and catalog tests
+npm run test:e2e  # browser tests; first run: npx playwright install --only-shell chromium
 npm run lint
 npm run build
 ```
