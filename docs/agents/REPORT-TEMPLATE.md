@@ -7,7 +7,7 @@ same way.
 
 ## Daily (specialist) report
 
-File: `reports/daily/<agent-name>/<YYYY-MM-DD>.md` on branch `agent-reports`
+File: `reports/daily/<agent-name>/<YYYY-MM-DD>.md` in the private repo `AVRoomie/avroomie-reports`
 
 ```markdown
 # <Agent name>: <YYYY-MM-DD>
@@ -36,7 +36,7 @@ security) · **P2** next · **P3** later / idea / held-for-later.
 
 ## Weekly (manager) report
 
-File: `reports/weekly/<YYYY>-W<ww>-manager.md` on branch `agent-reports`
+File: `reports/weekly/<YYYY>-W<ww>-manager.md` in the private repo `AVRoomie/avroomie-reports`
 
 ```markdown
 # AVRoomie Weekly Report: <YYYY> week <ww> (<Fri date> – <Thu date>)
@@ -78,5 +78,6 @@ File: `reports/weekly/<YYYY>-W<ww>-manager.md` on branch `agent-reports`
 
 ## Weekly design report
 
-File: `reports/design/<YYYY>-W<ww>-design.md`. Structure is defined in
+File: `reports/design/<YYYY>-W<ww>-design.md` in the private repo
+`AVRoomie/avroomie-reports`. Structure is defined in
 `.claude/agents/avroomie-team/design-lead.md` (Top 3, Quick wins, Bigger ideas).

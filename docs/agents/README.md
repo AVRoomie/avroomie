@@ -73,7 +73,7 @@ Why this works:
   `check` job (tests, lint, build) before you can merge, so a broken change can't reach
   `main` unnoticed. The QA agent adds the live-site and 3D checks on top.
 - **Staggered start times** (about 20–25 minutes apart, all between 7:30 and 9:00 PM)
-  keep two agents from pushing to `agent-reports` at the same moment. The manager
+  keep two agents from pushing to `avroomie-reports` at the same moment. The manager
   goes last on Thursday so the other reports are in first.
 - **Heads-up:** runs share the same usage as your own sessions. If you code on Tuesday
   or Thursday evenings, the agents use part of that evening's usage too.
@@ -114,7 +114,7 @@ The controls built into this team:
 Thu   Manager writes weekly report ─┐
 Thu   Design lead writes report ────┤
                                     ▼
-You   Read reports on GitHub (agent-reports branch)
+You   Read reports on GitHub (private repo avroomie-reports)
       Pick items ── "approve P1 #1, Rec 3, Design Top3 #2"
                                     ▼
 You   In Claude Code:
@@ -133,12 +133,21 @@ keeps your "Protect main" ruleset and your final say on every change.
 
 ## 4. Where reports go
 
-Reports go to a separate branch, **`agent-reports`**, never to `main`. That keeps
-`main` clean, avoids a pull request for every report, and the "Protect main" ruleset
-stays as it is.
+Reports go to a separate **private** repo, **`AVRoomie/avroomie-reports`**, on its `main` branch.
+They never go in the public `avroomie` repo: not in files, issues, PRs or commit messages.
+That keeps findings and recommendations private, and avoids a pull request for every report.
 
 ```
-agent-reports branch
+AVRoomie/avroomie (public)             AVRoomie/avroomie-reports (private)
+app code, agent files, docs            reports only
+        │                                      ▲        │
+        │ read and check                       │ push   │ read approved items
+        ▼                                      │ (main) ▼
+   reporting agents ───────────────────────────┘     builders ──► PR on avroomie
+```
+
+```
+avroomie-reports (main)
 └── reports/
     ├── daily/
     │   ├── avroomie-qa-tester/2027-01-04.md
@@ -149,7 +158,12 @@ agent-reports branch
     └── state/                          ← baselines (equipment, MTR/Logitech)
 ```
 
-Read them on GitHub: **Code → branch dropdown → agent-reports → reports/**.
+Read them at https://github.com/AVRoomie/avroomie-reports/tree/main/reports (sign in to
+GitHub first; the repo is private).
+
+**Weekly review:** ask Claude in the Clint project to review this week's reports; it writes a
+Project doc and we approve items for the builders.
+
 Each run's full session is also in the task's **History** list at
 claude.ai/code/routines.
 
@@ -163,7 +177,9 @@ claude.ai/code/routines.
    company-standards mode, commissioning checklist, lifecycle view: reported as ideas
    only.
 4. **Never post or send.** Social media drafts only. Emails are drafts only.
-5. **"No changes" is still a report**, so the manager can tell a quiet week from a
+5. **Reports stay private.** Report content, findings and recommendations never go in the
+   public `avroomie` repo, its issues, PRs or commit messages.
+6. **"No changes" is still a report**, so the manager can tell a quiet week from a
    broken task.
 
 ## 6. Setup, step by step
@@ -176,19 +192,17 @@ claude.ai/code/routines.
 3. Checkpoint: in Claude Code, type `/agents`. You should see all nine
    `avroomie-*` agents.
 
-**Stage 2: Create the reports branch**
+**Stage 2: Get the private reports repo**
+
+Clone it next to the `avroomie` folder, not inside it:
 
 ```bash
-git switch main && git pull
-git switch -c agent-reports
-mkdir -p reports/daily reports/weekly reports/design reports/state
-touch reports/daily/.gitkeep reports/weekly/.gitkeep reports/design/.gitkeep reports/state/.gitkeep
-git add reports && git commit -m "Create agent-reports branch"
-git push -u origin agent-reports
-git switch main
+cd ~/Projects
+gh repo clone AVRoomie/avroomie-reports
+gh repo view AVRoomie/avroomie-reports --json visibility
 ```
 
-Checkpoint: the branch shows on GitHub with an empty `reports/` folder.
+Checkpoint: the last command shows `PRIVATE`, and the clone has a `reports/` folder.
 
 **Stage 3: Test each agent by hand once**
 
@@ -207,6 +221,8 @@ Use the prompts in `docs/agents/SCHEDULED-TASKS.md` with `/schedule` in Claude C
 - The cloud run cannot reach a manufacturer site → edit the task's cloud environment
   network access (add the domains, or set it to Full).
 - A report never appears → the task pushed to a `claude/...` branch instead. The task
-  prompt must say "push to `agent-reports`".
+  prompt must say "push to the main branch of avroomie-reports".
+- The run cannot find `avroomie-reports` → add it as the task's second repository, and check
+  that your GitHub connection can access the private repo.
 - The manager says an agent is missing → check that task's History for a usage-limit
   or permission stop.

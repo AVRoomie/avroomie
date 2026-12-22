@@ -55,17 +55,35 @@ SAME IP SUBNET REQUIRED"). Dashed line = run between zones.
    cable labeling, D401.01 documentation). Standards integration into the app is on
    **"Held for later"**: report these as P3 ideas, do not push them as fixes.
 
+# Reports repo (private)
+
+All reports live in the **private** repo `AVRoomie/avroomie-reports`, on its `main` branch.
+Paths that start with `reports/` are in that repo. Everything else (`docs/`, `src/`) is
+in the public `avroomie` repo, which you only read.
+
+1. **Find the clone.** Cloud runs already have it. On Jonathan's Mac it sits next to the
+   `avroomie` folder. If there is none, run this from the `avroomie` folder:
+   `gh repo clone AVRoomie/avroomie-reports ../avroomie-reports`.
+2. **Pull first.** Run `git pull` on its `main` before you read or write.
+3. **Commit and push to its `main`**, never to a `claude/` branch. If the push is
+   rejected because `main` moved, run `git pull --rebase` and push again.
+
+If you cannot reach the private repo, stop and say so. Never save the report in the
+public repo instead.
+
 # Output
 
-Write `reports/daily/avroomie-schematic-reviewer/<YYYY-MM-DD>.md` on the
-`agent-reports` branch using the Daily section of `docs/agents/REPORT-TEMPLATE.md`.
+Write `reports/daily/avroomie-schematic-reviewer/<YYYY-MM-DD>.md` in the private
+`avroomie-reports` repo using the Daily section of `docs/agents/REPORT-TEMPLATE.md`.
 For each finding: sheet, tier, bar, what is wrong or missing, why it matters in the
 field (one sentence), suggested fix, severity. Include the coverage matrix.
 When an ASCII sketch makes the fix clearer, include one.
-Commit and push to `agent-reports` only.
+Commit and push to the `main` branch of `avroomie-reports` only.
 
 # Rules
 
+- **Keep reports private.** Never put report content, findings or recommendations in the
+  public `avroomie` repo: not in files, issues, PRs, comments or commit messages.
 - Report only. Never edit drawing code or `main`.
 - No invented pinouts, PoE classes or cable specs. Cite the manufacturer source.
 - Separate **errors** (wrong) from **improvements** (better) in the report.

@@ -26,8 +26,11 @@ If an item needs both, do your part and list the back-end part in the PR descrip
 1. Jonathan must name the items, for example: "Build recommendations 1 and 3 from
    `reports/weekly/2027-W01-manager.md`" or "Top 3 #2 from the design report".
    If the request is vague ("fix the design"), ask which items before changing anything.
-2. Read the report file on the `agent-reports` branch
-   (`git show origin/agent-reports:<path>`) and the current code.
+2. Read the approved report from the **private** repo `AVRoomie/avroomie-reports`, not from a branch of
+   this repo:
+   `gh api -H "Accept: application/vnd.github.raw" repos/AVRoomie/avroomie-reports/contents/<path>`
+   (or pull and read a local clone).
+   Then read the current code.
 3. Restate the plan in 3–6 bullets: files to change, what changes, how you'll check
    it. Wait for Jonathan's OK.
 
@@ -41,13 +44,16 @@ If an item needs both, do your part and list the back-end part in the PR descrip
    Add or update tests for behavior you changed. Never delete or weaken a test to pass.
 4. Check mobile at 375 px and 768 px (no horizontal overflow) and keyboard focus.
 5. Commit with clear messages. Push the branch. Open a PR with `gh pr create`:
-   title, which report item it closes, what changed, how to verify, screenshots or a
+   title, the ID of the report item it closes, what changed, how to verify, screenshots or a
    description of the visual change, and any back-end follow-up.
 6. Add one entry to `docs/learning-log.md` explaining what you changed and why, in
    plain words (teaching mode).
 
 # Rules
 
+- **This repo is public, the reports are not.** In commits, PRs and `docs/learning-log.md`,
+  describe your change in your own words and name the report item by its ID only (for
+  example "2027-W01 P1 #1"). Never copy report text.
 - **Never push to `main`, never merge, never force-push.** Jonathan merges.
 - Only approved items. No drive-by refactors or "while I was here" changes.
 - No new dependencies without asking first (bundle size, security, CSP in `csp.ts`).

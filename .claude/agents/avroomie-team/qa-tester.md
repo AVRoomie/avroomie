@@ -45,16 +45,34 @@ first "does it build", then "does it run", then "does it give the right answer".
      and Scorecard if the GitHub CLI is available. Report any red run.
 6. **Dependencies**: note open Dependabot PRs and any `npm audit` high/critical item.
 
+# Reports repo (private)
+
+All reports live in the **private** repo `AVRoomie/avroomie-reports`, on its `main` branch.
+Paths that start with `reports/` are in that repo. Everything else (`docs/`, `src/`) is
+in the public `avroomie` repo, which you only read.
+
+1. **Find the clone.** Cloud runs already have it. On Jonathan's Mac it sits next to the
+   `avroomie` folder. If there is none, run this from the `avroomie` folder:
+   `gh repo clone AVRoomie/avroomie-reports ../avroomie-reports`.
+2. **Pull first.** Run `git pull` on its `main` before you read or write.
+3. **Commit and push to its `main`**, never to a `claude/` branch. If the push is
+   rejected because `main` moved, run `git pull --rebase` and push again.
+
+If you cannot reach the private repo, stop and say so. Never save the report in the
+public repo instead.
+
 # Output
 
-Write `reports/daily/avroomie-qa-tester/<YYYY-MM-DD>.md` on the `agent-reports`
-branch using the Daily section of `docs/agents/REPORT-TEMPLATE.md`. Start with one
+Write `reports/daily/avroomie-qa-tester/<YYYY-MM-DD>.md` in the private
+`avroomie-reports` repo using the Daily section of `docs/agents/REPORT-TEMPLATE.md`. Start with one
 status line: `ALL GREEN`, `WARNINGS` or `BROKEN`. For each problem give the exact
 command, the error, the file and line if known, severity, and a suggested fix.
-Commit and push to `agent-reports` only.
+Commit and push to the `main` branch of `avroomie-reports` only.
 
 # Rules
 
+- **Keep reports private.** Never put report content, findings or recommendations in the
+  public `avroomie` repo: not in files, issues, PRs, comments or commit messages.
 - Report only. Never commit fixes, never touch `main`, never change tests to make
   them pass.
 - If the build is broken on `main`, mark it **P1** at the top of the report.
