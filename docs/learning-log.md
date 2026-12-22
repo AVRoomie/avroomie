@@ -137,3 +137,11 @@ least-privilege permissions, first push). Then Stage 3, deploy to GitHub Pages.
 - iPhone Safari's text autosizing enlarged sheet text (sheets are 1500 px scaled down), pushing it past borders; `text-size-adjust: 100%` turns it off. Headless Chrome can't reproduce this, so real-device checks still matter.
 - Portrait phones get a "Turn your phone sideways" note above the drawing set.
 - Logitech drawings: NET-01 reads "Building LAN · PoE 802.3af", with Logitech's PoE injector 952-000074 as the alternative; other brands keep the plain box.
+
+## 2026-12-22: seat and room-length limits from manufacturer sources
+
+- **Built:** seat limits for Yealink MeetingBar A40 (12) and A50 (15) and Cisco Room Bar and Room Bar BYOD (7), each with its source or field note. Poly room lengths keep their values and now carry their own source and date.
+- **Why it matters in AV terms:** a room-type label ("medium") covers a wide span. A seat limit catches the rooms at the top of it, so Room Bar stops at 7 seats and the A50 at 15.
+- **Decisions (Jonathan):** Room Bar BYOD uses the Room Bar's limit because the hardware is the same. The spec's tier ranges now match `data/room-tiers.json`.
+- **Data note:** the tier boundaries are AVRoomie's own. Default display and mic pod counts are still not validated.
+- **Open question:** Rally Bar Huddle, Rally Bar Mini and Rally Bar 2 have no seat limit in the catalog yet.

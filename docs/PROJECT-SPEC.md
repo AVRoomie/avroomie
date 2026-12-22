@@ -92,14 +92,14 @@ The UI must always show which values are **user-entered** and which are **estima
 
 ## 6. Room Tiers (configurable data)
 
-Tiers live in `data/room-tiers.yaml`, **not hard-coded**. The values below are **starting defaults to be validated** against manufacturer room-size guidance and field experience. They are not facts.
+Tiers live in `data/room-tiers.json`, **not hard-coded**. The tier boundaries are **AVRoomie's own defaults**, not manufacturer facts. The seat ranges were checked against Yealink and Cisco sources on 2026-12-22 (URLs in the data file); the display and mic pod counts are **not validated yet**.
 
 | Tier | Seats (default) | Typical display count | Mic pods (default) |
 |---|---|---|---|
 | Huddle | 2–4 | 1 | 0 |
-| Small | 4–6 | 1 | 0 |
+| Small | 5–6 | 1 | 0 |
 | Medium | 7–12 | 1–2 | 1 |
-| Large | 13+ (cap TBD) | 1–2 | 2 |
+| Large | 13–20 | 1–2 | 2 |
 
 Mic-pod counts follow the owner's design rule (medium = 1, large = 2). Each product's actual coverage and expansion limits come from the catalog (§8) and override these defaults when they're stricter.
 
@@ -292,7 +292,7 @@ Every connection comes from catalog port data. **No invented pinouts or cable sp
 │   ├── decisions/            # architecture decision records (ADRs)
 │   └── learning-log.md       # what Jonathan learned, per session
 ├── data/
-│   ├── room-tiers.yaml
+│   ├── room-tiers.json
 │   ├── scoring.yaml
 │   └── products/*.yaml
 ├── public/models/*.glb       # generic 3D models

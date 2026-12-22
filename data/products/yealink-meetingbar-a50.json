@@ -21,11 +21,16 @@
       "medium",
       "large"
     ],
-    "max_seats": null,
+    "max_seats": 15,
+    "max_seats_check": {
+      "source": "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a50",
+      "verified": "2026-12-22",
+      "notes": "Yealink FAQ: 'MeetingBar A50 : 7–15 people (Medium to Large Meeting Room)'. The same product page also says 'Up to 16 people'; the FAQ range is used."
+    },
     "max_room_length_ft": null,
     "mic_pickup_range_ft": 26,
     "source": "datasheet",
-    "notes": "Datasheet title: 'for Medium to Large Rooms'; but its kit table labels both kits 'Small to Medium Meeting Room'. Pickup: '8-meter premium pickup range, 10-meter effective' (26 ft = 8 m premium, used here). No seat count published.",
+    "notes": "Datasheet title: 'for Medium to Large Rooms'; but its kit table labels both kits 'Small to Medium Meeting Room'. Pickup: '8-meter premium pickup range, 10-meter effective' (26 ft = 8 m premium, used here). No seat count in the datasheet; max_seats comes from the product page (see max_seats_check).",
     "verified": "2026-12-16",
     "field_note": {
       "by": "Project owner (AV field experience)",

@@ -20,7 +20,12 @@
       "small",
       "medium"
     ],
-    "max_seats": null,
+    "max_seats": 12,
+    "max_seats_check": {
+      "source": "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a50",
+      "verified": "2026-12-22",
+      "notes": "Yealink FAQ on the MeetingBar A50 page: 'MeetingBar A40 : 5–12 people (Small to Medium Meeting Room)'."
+    },
     "max_room_length_ft": null,
     "mic_pickup_range_ft": 13,
     "source": "datasheet",

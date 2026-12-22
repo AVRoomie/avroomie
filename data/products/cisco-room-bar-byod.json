@@ -17,7 +17,12 @@
       "small",
       "medium"
     ],
-    "max_seats": null,
+    "max_seats": 7,
+    "max_seats_field_note": {
+      "by": "Project owner (AV field experience)",
+      "date": "2026-12-22",
+      "note": "Same hardware as the Cisco Room Bar, so the same 7-person limit applies."
+    },
     "max_room_length_ft": null,
     "mic_pickup_range_ft": 9.8,
     "builtin_mic_max_seats": 5,

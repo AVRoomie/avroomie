@@ -17,7 +17,12 @@
       "small",
       "medium"
     ],
-    "max_seats": null,
+    "max_seats": 7,
+    "max_seats_check": {
+      "source": "https://cisco.com/c/dam/m/en_in/pdf/webex-room-kit-series.pdf",
+      "verified": "2026-12-22",
+      "notes": "Cisco Webex Room Kit Series At a Glance (April 2022), Room Bar: 'designed for huddle spaces and meeting rooms with up to seven people'."
+    },
     "max_room_length_ft": null,
     "mic_pickup_range_ft": 9.8,
     "builtin_mic_max_seats": 5,
