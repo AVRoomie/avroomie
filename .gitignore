@@ -173,3 +173,7 @@ dist-ssr
 
 # macOS metadata files on external drives
 ._*
+
+# Playwright output (npm run test:e2e)
+test-results/
+playwright-report/

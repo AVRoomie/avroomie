@@ -145,3 +145,11 @@ least-privilege permissions, first push). Then Stage 3, deploy to GitHub Pages.
 - **Decisions (Jonathan):** Room Bar BYOD uses the Room Bar's limit because the hardware is the same. The spec's tier ranges now match `data/room-tiers.json`.
 - **Data note:** the tier boundaries are AVRoomie's own. Default display and mic pod counts are still not validated.
 - **Open question:** Rally Bar Huddle, Rally Bar Mini and Rally Bar 2 have no seat limit in the catalog yet.
+
+## 2026-12-22 (later): browser tests with Playwright
+
+- **Built:** `npm run test:e2e` opens the built site in headless Chromium and checks the 3D room, the bar, every drawing sheet and sideways scroll on small screens. The QA agent now runs it.
+- **How it sees the bar:** it moves the mouse over the 3D view until the bar's tooltip appears, clicks it, and checks that the picture of the 3D model isn't blank.
+- **Decisions (Jonathan):** dev dependency only, exact version, Chromium only, software-drawn WebGL, no pixel-perfect screenshots, not in CI yet.
+- **Limits:** manufacturer photos are blocked in the tests, and iPhone Safari still needs a real-device check.
+- **Open question:** whether cloud QA runs can download Chromium. If not, they report "3D not checked".
