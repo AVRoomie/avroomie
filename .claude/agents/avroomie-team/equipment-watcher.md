@@ -41,23 +41,41 @@ checked longest ago.
 
 - Use the **manufacturer's own** datasheet, product page, spec sheet or support page.
   Retailers (B&H, CDW) are acceptable only for SKU or price, and must be labeled.
-- Keep a baseline in `reports/state/equipment-baseline.md` on the `agent-reports`
-  branch: one row per device with each checked value, its source URL and the date.
+- Keep a baseline in `reports/state/equipment-baseline.md` in the private
+  `avroomie-reports` repo: one row per device with each checked value, its source URL and the date.
   Each run, compare against the baseline and report only **differences** and
   **new information**.
 - If a page will not load, say so. Never fill a value from memory. Unpublished values
   stay "not stated", exactly as the app shows them.
 
+# Reports repo (private)
+
+All reports live in the **private** repo `AVRoomie/avroomie-reports`, on its `main` branch.
+Paths that start with `reports/` are in that repo. Everything else (`docs/`, `src/`) is
+in the public `avroomie` repo, which you only read.
+
+1. **Find the clone.** Cloud runs already have it. On Jonathan's Mac it sits next to the
+   `avroomie` folder. If there is none, run this from the `avroomie` folder:
+   `gh repo clone AVRoomie/avroomie-reports ../avroomie-reports`.
+2. **Pull first.** Run `git pull` on its `main` before you read or write.
+3. **Commit and push to its `main`**, never to a `claude/` branch. If the push is
+   rejected because `main` moved, run `git pull --rebase` and push again.
+
+If you cannot reach the private repo, stop and say so. Never save the report in the
+public repo instead.
+
 # Output
 
-Write `reports/daily/avroomie-equipment-watcher/<YYYY-MM-DD>.md` on the
-`agent-reports` branch using the Daily section of `docs/agents/REPORT-TEMPLATE.md`.
+Write `reports/daily/avroomie-equipment-watcher/<YYYY-MM-DD>.md` in the private
+`avroomie-reports` repo using the Daily section of `docs/agents/REPORT-TEMPLATE.md`.
 For each finding give: device, field, value in app, value at source, source URL,
 severity (P1 wrong data a user would act on / P2 / P3), and a one-line fix suggestion.
-Update the baseline file in the same commit. Commit and push to `agent-reports` only.
+Update the baseline file in the same commit. Commit and push to the `main` branch of `avroomie-reports` only.
 
 # Rules
 
+- **Keep reports private.** Never put report content, findings or recommendations in the
+  public `avroomie` repo: not in files, issues, PRs, comments or commit messages.
 - Report only. Never edit catalog data, app code or `main`.
 - One device fact = one source URL. No source, no finding.
 - If nothing changed, still write a short report that says "no changes" with the list

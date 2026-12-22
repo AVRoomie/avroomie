@@ -1,7 +1,7 @@
 # Set up the AVRoomie Agent Team in VS Code
 
 Goal: get the 9 agent files and the team docs into the AVRoomie repo, merged to `main`,
-create the `agent-reports` branch, test one agent, then schedule them.
+clone the private `avroomie-reports` repo, test one agent, then schedule them.
 
 ```
 LaCie/.../AV Roomie/avroomie-agents ──copy──► ~/Projects/avroomie (branch add-agent-team)
@@ -11,6 +11,7 @@ LaCie/.../AV Roomie/avroomie-agents ──copy──► ~/Projects/avroomie (bra
                                     GitHub PR ── CI check ── you merge ──► main
                                                                            │
                                   cloud scheduled tasks clone main ◄───────┘
+                                  and push reports to the private avroomie-reports repo
 ```
 
 ---
@@ -206,23 +207,20 @@ merged. It's safe once GitHub shows the PR as merged.
 
 ---
 
-## Stage 10: Create the `agent-reports` branch
+## Stage 10: Clone the private reports repo
+
+Reports go to the private repo `AVRoomie/avroomie-reports`, never to this public repo. Clone
+it next to the `avroomie` folder, not inside it:
 
 ```bash
-git switch -c agent-reports
-mkdir -p reports/daily reports/weekly reports/design reports/state
-touch reports/daily/.gitkeep reports/weekly/.gitkeep reports/design/.gitkeep reports/state/.gitkeep
-git add reports
-git commit -m "Create agent-reports branch"
-git push -u origin agent-reports
-git switch main
+cd ~/Projects
+gh repo clone AVRoomie/avroomie-reports
+gh repo view AVRoomie/avroomie-reports --json visibility
+cd avroomie
 ```
 
-`.gitkeep` is an empty placeholder: git doesn't store empty folders, so this keeps the
-folder structure on GitHub.
-
-✅ Checkpoint: on GitHub, the branch dropdown shows `agent-reports` with a `reports/`
-folder.
+✅ Checkpoint: the visibility line shows `PRIVATE`, and `ls ../avroomie-reports/reports`
+shows `daily`, `design`, `state` and `weekly`.
 
 ---
 
@@ -234,9 +232,9 @@ In the Claude Code panel (or `claude` in the terminal):
 Use the avroomie-qa-tester agent to run its checks and write its report.
 ```
 
-- It will switch to `agent-reports` to write the report. When it's done, make sure
-  you're back on `main` (bottom-left of VS Code).
-- Read the report on GitHub: branch `agent-reports` → `reports/daily/`.
+- It writes the report in the `avroomie-reports` clone and pushes it to that repo's `main`.
+  `git status` in `avroomie` should still be clean.
+- Read the report at https://github.com/AVRoomie/avroomie-reports → `reports/daily/`.
 - Test the others one at a time the same way. Do the manager last.
 
 This uses your normal usage, so test one or two a night, not all at once.
@@ -267,5 +265,5 @@ claude.ai/settings/usage.
 | `cp: ... No such file or directory` | LaCie not plugged in, or drive name differs | `ls /Volumes` and fix the `SRC` path |
 | Error 513 when unzipping | Archive Utility blocked on the external drive | Unzip with Terminal (Stage 1) |
 | Push rejected on `main` | Forgot the branch | `git switch -c add-agent-team`, commit there |
-| Report not on `agent-reports` | Agent pushed to a `claude/...` branch | Make sure the task prompt says "push to the agent-reports branch" |
+| Report not in `avroomie-reports` | Agent pushed to a `claude/...` branch, or the task is missing the second repository | Make sure the prompt says "push to the main branch of avroomie-reports" and the task lists both repositories |
 | `settings.local.json` in the commit | Staged everything with `.claude` | Unstage it; it's personal |

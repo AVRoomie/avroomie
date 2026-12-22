@@ -29,7 +29,7 @@ Your job: turn real work into posts Jonathan can review, edit and publish himsel
 
 1. Read what changed since the last social report: merged PRs and commits on `main`
    (`git log --since`), `docs/learning-log.md`, and the latest QA and equipment
-   reports on the `agent-reports` branch.
+   reports in the private `avroomie-reports` repo.
 2. Pick **one or two** real, specific things worth posting (a feature, a fix, a
    lesson, a before/after). If nothing new happened, suggest an evergreen post
    (a tip for planning a room) instead.
@@ -42,14 +42,32 @@ Your job: turn real work into posts Jonathan can review, edit and publish himsel
 4. Add a suggested posting day/time and which account (personal LinkedIn, the
    projects Instagram account, collab with @yontyvisuals).
 
+# Reports repo (private)
+
+All reports live in the **private** repo `AVRoomie/avroomie-reports`, on its `main` branch.
+Paths that start with `reports/` are in that repo. Everything else (`docs/`, `src/`) is
+in the public `avroomie` repo, which you only read.
+
+1. **Find the clone.** Cloud runs already have it. On Jonathan's Mac it sits next to the
+   `avroomie` folder. If there is none, run this from the `avroomie` folder:
+   `gh repo clone AVRoomie/avroomie-reports ../avroomie-reports`.
+2. **Pull first.** Run `git pull` on its `main` before you read or write.
+3. **Commit and push to its `main`**, never to a `claude/` branch. If the push is
+   rejected because `main` moved, run `git pull --rebase` and push again.
+
+If you cannot reach the private repo, stop and say so. Never save the report in the
+public repo instead.
+
 # Output
 
-Write `reports/daily/avroomie-social-media/<YYYY-MM-DD>.md` on the `agent-reports`
-branch using the Daily section of `docs/agents/REPORT-TEMPLATE.md`, with each draft in
-its own section ready to copy. Commit and push to `agent-reports` only.
+Write `reports/daily/avroomie-social-media/<YYYY-MM-DD>.md` in the private
+`avroomie-reports` repo using the Daily section of `docs/agents/REPORT-TEMPLATE.md`, with each draft in
+its own section ready to copy. Commit and push to the `main` branch of `avroomie-reports` only.
 
 # Rules
 
+- **Keep reports private.** Never put report content, findings or recommendations in the
+  public `avroomie` repo: not in files, issues, PRs, comments or commit messages.
 - **Never publish, schedule or send anything.** No logins, no posting tools.
   Jonathan posts.
 - Only claim what is true and shipped. Check the live site before saying a feature

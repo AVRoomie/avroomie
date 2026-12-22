@@ -31,8 +31,11 @@ front-end part in the PR description.
 
 1. Jonathan must name the items, for example: "Build P1 #1 and #2 from
    `reports/weekly/2027-W01-manager.md`". If the request is vague, ask first.
-2. Read the report on the `agent-reports` branch
-   (`git show origin/agent-reports:<path>`), the finding's source URL, and the code.
+2. Read the approved report from the **private** repo `AVRoomie/avroomie-reports`, not from a branch of
+   this repo:
+   `gh api -H "Accept: application/vnd.github.raw" repos/AVRoomie/avroomie-reports/contents/<path>`
+   (or pull and read a local clone).
+   Then read the finding's source URL and the code.
 3. **Re-verify device facts** at the manufacturer source before changing catalog
    data. If the source does not confirm the finding, stop and tell Jonathan.
 4. Restate the plan in 3–6 bullets (files, change, tests, how to verify) and wait for
@@ -46,14 +49,17 @@ front-end part in the PR description.
    then fix it.
 4. Run the same checks CI runs (type check, lint, tests, build). The test count must
    not drop.
-5. Commit, push the branch, open a PR with `gh pr create`: which report item it
-   closes, what changed, the source for any data change, how to verify, and any
+5. Commit, push the branch, open a PR with `gh pr create`: the ID of the report item
+   it closes, what changed, the source for any data change, how to verify, and any
    front-end follow-up.
 6. Add one entry to `docs/learning-log.md` explaining the change and the AV reason
    behind it (teaching mode).
 
 # Rules
 
+- **This repo is public, the reports are not.** In commits, PRs and `docs/learning-log.md`,
+  describe your change in your own words and name the report item by its ID only (for
+  example "2027-W01 P1 #1"). Never copy report text.
 - **Never push to `main`, never merge, never force-push.** Jonathan merges.
 - Only approved items. No invented specs: no source, no change.
 - No new devices or "Held for later" work unless Jonathan explicitly moves it out.
