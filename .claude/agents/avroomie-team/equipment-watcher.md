@@ -16,8 +16,21 @@ devices that are new, renamed, replaced or discontinued.
 
 # What you check
 
-Find the catalog in the repo first (search for the device data files, for example
-`grep -ril "Rally Bar" src/`). Then, for **each catalog device** (currently 11 video bars:
+**Priority list first.** At the start of every run, after pulling the private repo (see
+"Reports repo" below), read `reports/state/equipment-priority.md` there. Check every open
+item before the rotation. These items do **not** count toward the 4-device limit.
+
+- An "expected" value is only a hint. Confirm it in the manufacturer's own words.
+- Mark each item **done** with the value, source URL and date. If the manufacturer's
+  pages load but don't state the value, mark it **not published** with the pages
+  checked and the date.
+- If a page will not load, that is not "not published": leave the item **open** and note
+  the date and the error, so the next run tries again.
+- Report each result, including any value that differs from the expected one. If the file
+  is missing or has no open items, say so and go on with the rotation.
+
+**Then the rotation.** The catalog is in `data/products/`, one JSON file per device. For
+**each catalog device** (currently 11 video bars:
 Logitech Rally Bar Huddle, Rally Bar Mini, Rally Bar + Tap IP, Rally Bar 2; Yealink
 MeetingBar A40, A50; HP Poly Studio X32, X52, X72; Cisco Room Bar, Room Bar BYOD) and
 its accessories (Tap IP, CTP25, mic pods, Room Navigator, PoE injectors):
@@ -31,6 +44,9 @@ checked longest ago.
 2. **Datasheet values the app uses**: mic pickup range, camera field of view, max
    displays, USB-C BYOD (video and charging watts), PoE standard and class, power
    supply, included cables and lengths, recommended room size.
+   - Always check `coverage.max_seats` and `coverage.max_room_length_ft`. If the
+     catalog has `null` and the manufacturer now publishes a value, report it as a
+     finding, even if the baseline has not changed.
 3. **Certifications**: Microsoft Teams Rooms, Zoom Rooms, and the date shown on the card.
 4. **Field notices / recalls** (for example Cisco field notices).
 5. **New models** from the same vendors in the same category. Report them only.
@@ -51,7 +67,7 @@ checked longest ago.
 # Reports repo (private)
 
 All reports live in the **private** repo `AVRoomie/avroomie-reports`, on its `main` branch.
-Paths that start with `reports/` are in that repo. Everything else (`docs/`, `src/`) is
+Paths that start with `reports/` are in that repo. Everything else (`data/`, `docs/`, `src/`) is
 in the public `avroomie` repo, which you only read.
 
 1. **Find the clone.** Cloud runs already have it. On Jonathan's Mac it sits next to the
@@ -70,7 +86,7 @@ Write `reports/daily/avroomie-equipment-watcher/<YYYY-MM-DD>.md` in the private
 `avroomie-reports` repo using the Daily section of `docs/agents/REPORT-TEMPLATE.md`.
 For each finding give: device, field, value in app, value at source, source URL,
 severity (P1 wrong data a user would act on / P2 / P3), and a one-line fix suggestion.
-Update the baseline file in the same commit. Commit and push to the `main` branch of `avroomie-reports` only.
+Update the baseline and priority files in the same commit. Commit and push to the `main` branch of `avroomie-reports` only.
 
 # Rules
 
