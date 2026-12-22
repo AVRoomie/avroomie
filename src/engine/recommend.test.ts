@@ -74,13 +74,13 @@ describe('mic pods', () => {
 })
 
 describe('recommend with the real catalog', () => {
-  it('a 16-seat MTR room gets all four large-room bars', () => {
+  // Three, not four: the Yealink A50 now stops at 15 seats (Yealink FAQ: 7–15 people)
+  it('a 16-seat MTR room gets the three large-room bars rated for it', () => {
     const { recommended } = recommend(PRODUCTS, largeMtr)
     expect(recommended.map((r) => r.product.id).sort()).toEqual([
       'logitech-rally-bar-2',
       'logitech-rally-bar-tap-ip',
       'poly-studio-x72',
-      'yealink-meetingbar-a50',
     ])
   })
 
@@ -105,8 +105,46 @@ describe('recommend with the real catalog', () => {
   })
 
   it('lists a device that is both controller and table USB-C only once', () => {
-    const yealink = recommend(PRODUCTS, largeMtr).recommended.find((r) => r.product.id === 'yealink-meetingbar-a50')!
+    // 15 seats: the largest room the A50 is rated for
+    const fifteen = { ...largeMtr, plan: planRoom({ seats: 15, displays: 1, mode: 'MTR' })! }
+    const yealink = recommend(PRODUCTS, fifteen).recommended.find((r) => r.product.id === 'yealink-meetingbar-a50')!
     expect(yealink.addOns.filter((a) => a.item.includes('CTP25'))).toHaveLength(1)
+  })
+})
+
+describe('published room limits, with the real catalog', () => {
+  const product = (id: string) => PRODUCTS.find((p) => p.id === id)!
+  const room = (seats: number, mode: 'BYOD' | 'MTR' = 'MTR') => ({ plan: planRoom({ seats, displays: 1, mode })!, mode, displays: 1 as const })
+
+  it.each([
+    ['cisco-room-bar', 'MTR', 7],
+    ['cisco-room-bar-byod', 'BYOD', 7],
+    ['yealink-meetingbar-a50', 'MTR', 15],
+  ] as const)('%s (%s) passes at %i seats and fails one seat over', (id, mode, max) => {
+    expect(hardFailures(product(id), room(max, mode))).toEqual([])
+    // The seat limit is the only reason: the room type still matches
+    expect(hardFailures(product(id), room(max + 1, mode))).toEqual([`Rated for up to ${max} people`])
+  })
+
+  it('MeetingBar A40 fails at 13 seats on its seat limit, as well as its room type', () => {
+    expect(hardFailures(product('yealink-meetingbar-a40'), room(12))).toEqual([])
+    expect(hardFailures(product('yealink-meetingbar-a40'), room(13))).toContain('Rated for up to 12 people')
+  })
+
+  it('an entered 24 ft room rules out Poly X52 (rated to 20 ft)', () => {
+    const plan = planRoom({ seats: 11, lengthFt: 24, widthFt: 15, displays: 1, mode: 'MTR' })!
+    expect(plan.lengthFt).toEqual({ value: 24, source: 'entered' })
+    expect(hardFailures(product('poly-studio-x52'), { ...room(11), plan })).toEqual(['Rated for rooms up to 20 ft long'])
+  })
+
+  it('an estimated 24 ft room only warns on Poly X52', () => {
+    const input = room(11)
+    expect(input.plan.lengthFt.source).toBe('estimated')
+    expect(Math.floor(input.plan.lengthFt.value)).toBe(24)
+    expect(hardFailures(product('poly-studio-x52'), input)).toEqual([])
+    const note = explain(product('poly-studio-x52'), input).notes.find((n) => n.aspect === 'room')
+    expect(note?.tone).toBe('warn')
+    expect(note?.text).toContain('Rated for rooms up to 20 ft long')
   })
 })
 
@@ -175,8 +213,9 @@ describe('Cisco Room Bar rules (task C1)', () => {
   })
 
   it('medium rooms only with an external mic; large rooms ruled out', () => {
-    expect(hardFailures(bar, room(10, 'MTR'))).toEqual([])
-    expect(explain(bar, room(10, 'MTR')).micPods.chosen).toBeGreaterThan(0)
+    // 7 seats: the only medium room size within the bar's 7-person limit
+    expect(hardFailures(bar, room(7, 'MTR'))).toEqual([])
+    expect(explain(bar, room(7, 'MTR')).micPods.chosen).toBeGreaterThan(0)
     expect(hardFailures(bar, room(16, 'MTR'))[0]).toMatch(/^Made for huddle\/small\/medium rooms/)
   })
 

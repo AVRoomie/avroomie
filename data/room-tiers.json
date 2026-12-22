@@ -1,5 +1,10 @@
 {
-  "_status": "Starting defaults from PROJECT-SPEC §6. NOT validated: check against manufacturer room guidance and field experience.",
+  "_status": "Seat ranges checked 2026-12-22 against Yealink and Cisco sources; AVRoomie's own tier boundaries. Display and mic pod counts not validated.",
+  "_sources": [
+    "https://www.yealink.com/en/product-detail/microsoft-teams-rooms-meetingbar-a50",
+    "https://cisco.com/c/dam/m/en_in/pdf/webex-room-kit-series.pdf",
+    "https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/webex-room-series/webex-room-bar-ds.html"
+  ],
   "tiers": [
     { "id": "huddle", "label": "Huddle", "minSeats": 2, "maxSeats": 4, "displays": [1], "micPods": 0 },
     { "id": "small", "label": "Small", "minSeats": 5, "maxSeats": 6, "displays": [1], "micPods": 0 },

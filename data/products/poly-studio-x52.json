@@ -23,6 +23,11 @@
     ],
     "max_seats": null,
     "max_room_length_ft": 20,
+    "max_room_length_check": {
+      "source": "https://www.hp.com/us-en/poly/video-conferencing/all-in-one.html",
+      "verified": "2026-12-22",
+      "notes": "HP series page, 'Room size' row: '20 ft. x 15 ft.'."
+    },
     "max_room_width_ft": 15,
     "mic_pickup_range_ft": 20,
     "source": "series_page + datasheet",

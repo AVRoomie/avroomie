@@ -6,6 +6,12 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    date: '2026-12-22',
+    items: [
+      'Seat limits added: Cisco Room Bar and Room Bar BYOD up to 7 people, Yealink A40 up to 12 and A50 up to 15; bars over their limit are no longer recommended',
+    ],
+  },
+  {
     date: '2026-12-17 (review 2)',
     items: [
       "Mic design margin: seats count as covered within 85% of a bar's rated range (75% in reflective rooms); each card shows the margin, and pods cover every seat",
