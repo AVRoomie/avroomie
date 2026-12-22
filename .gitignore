@@ -170,3 +170,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# macOS metadata files on external drives
+._*
