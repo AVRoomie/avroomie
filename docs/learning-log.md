@@ -153,3 +153,12 @@ least-privilege permissions, first push). Then Stage 3, deploy to GitHub Pages.
 - **Decisions (Jonathan):** dev dependency only, exact version, Chromium only, software-drawn WebGL, no pixel-perfect screenshots, not in CI yet.
 - **Limits:** manufacturer photos are blocked in the tests, and iPhone Safari still needs a real-device check.
 - **Open question:** whether cloud QA runs can download Chromium. If not, they report "3D not checked".
+
+## 2026-12-26: property-based tests for the engine
+
+- **Built:** `src/engine/properties.test.ts`, using fast-check. A normal test checks rooms we picked; a property test generates hundreds of random rooms and checks that a rule holds for all of them. A failure prints the simplest room that breaks the rule and a seed to replay it.
+- **Rules covered:** 2 to 20 seats is always exactly one tier; mic pod counts are never negative; the same room on the same day gives the same result; no recommended bar exceeds its seat limit or its rated room length.
+- **Why it matters in AV terms:** a bar past its rated seats or length leaves people unheard or out of frame. The length rule covers entered sizes only, because an estimated size warns instead of ruling a bar out.
+- **Worth knowing:** results depend on the date (certification end, stale specs), so the repeat test holds the clock still.
+- **Gotcha:** in fast-check 5, `fc.assert` returns a promise. Without `await`, the test itself is marked as passed even when the rule is broken. Breaking the engine on purpose is what showed this.
+- **Decisions (Jonathan):** fast-check only, dev dependency, exact version.
